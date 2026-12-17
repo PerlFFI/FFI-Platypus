@@ -156,7 +156,9 @@ subtest 'changing values at one call site' => sub {
       [ '9223372036854775807', '1' => '9223372036854775808' ],
     ],
     float  => [ [ 1, 2 => 3 ], [ 0.5, 0.25 => 0.75 ], [ -1.5, -0.25 => -1.75 ], [ 0, 0 => 0 ] ],
-    double => [ [ 1, 2 => 3 ], [ 0.5, 0.25 => 0.75 ], [ -1.5, -0.25 => -1.75 ], [ 1e300, 0 => 1e300 ], [ 0, 0 => 0 ] ],
+    # large values must be exactly representable as a C double, since
+    # perls built with long doubles or quadmath have a more precise NV
+    double => [ [ 1, 2 => 3 ], [ 0.5, 0.25 => 0.75 ], [ -1.5, -0.25 => -1.75 ], [ 2**1000, 0 => 2**1000 ], [ 0, 0 => 0 ] ],
   );
 
   foreach my $type (sort keys %cases)
