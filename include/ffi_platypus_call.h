@@ -690,7 +690,26 @@
     fflush(stderr);
 #endif
 
-    ffi_call(&self->ffi_cif, self->address, RESULT, ffi_pl_arguments_pointers(arguments));
+    /*
+     * If this call was made from inside a custom type handler, that
+     * handler's arguments are reachable through current_argv.  Hide
+     * them from anything the native function calls back into (such as
+     * a closure) for the duration of the native call, and put them back
+     * afterwards, also if an exception unwinds through here.  Ordinary
+     * calls (current_argv == NULL) pay only for the test.
+     */
+    if(MY_CXT.current_argv != NULL)
+    {
+      ENTER;
+      SAVEVPTR(MY_CXT.current_argv);
+      MY_CXT.current_argv = NULL;
+      ffi_call(&self->ffi_cif, self->address, RESULT, ffi_pl_arguments_pointers(arguments));
+      LEAVE;
+    }
+    else
+    {
+      ffi_call(&self->ffi_cif, self->address, RESULT, ffi_pl_arguments_pointers(arguments));
+    }
 
 /*
  * ARGUMENT OUT

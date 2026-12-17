@@ -139,6 +139,107 @@ subtest 'nested call inside a handler' => sub {
   outside_handler_ok 'after nested call';
 };
 
+subtest 'closure called from a nested call inside a handler' => sub {
+
+  # closure_call_closure_immediate(closure, arg) calls closure(arg)
+  $ffi->type( '(sint32)->sint32' => 'closure_t' );
+  my %inner = (
+    plain => $ffi->function( closure_call_closure_immediate => [ 'closure_t', 'sint32' ] => 'sint32' ),
+    ret   => $ffi->function( closure_call_closure_immediate => [ 'closure_t', 'sint32' ] => 'ret_t' ),
+  );
+  my %inner_attached = map { $_ => $inner{$_}->sub_ref } keys %inner;
+
+  # what the closure saw when it tried to use the API
+  my @seen;
+  my $probe = $ffi->closure(sub {
+    my($x) = @_;
+    foreach my $code (
+      sub { arguments_count() },
+      sub { arguments_get_sint32(0) },
+      sub { arguments_set_sint32(0, 42) },
+    )
+    {
+      local $@ = '';
+      eval { $code->() };
+      push @seen, $@;
+    }
+    $x;
+  });
+
+  my $dies = $ffi->closure(sub { die "die in closure\n" });
+
+  foreach my $how ('call', 'attach')
+  {
+    subtest $how => sub {
+
+      my %c = map {
+        my $name = $_;
+        $name => $how eq 'call'
+          ? sub { $inner{$name}->call(@_) }
+          : $inner_attached{$name}
+      } keys %inner;
+
+      # the outer handler runs one of these while its own arguments are
+      # current, then sets its second slot to the result
+      my $nested;
+
+      $ffi->custom_type( "outer_${how}_t" => {
+        native_type    => 'sint32',
+        argument_count => 2,
+        perl_to_native => sub {
+          my($value, $i) = @_;
+          arguments_set_sint32($i, $value);
+          my $r = $nested->();
+          arguments_set_sint32($i+1, $r);
+          return;
+        },
+      });
+
+      my $outer = $ffi->function( sint32_add => [ "outer_${how}_t" ] => 'sint32' );
+
+      subtest 'closure cannot reach the outer arguments' => sub {
+        @seen = ();
+        $nested = sub { $c{plain}->($probe, 5) };
+        is $outer->call(100), 105, 'outer handler still sees its arguments';
+        is scalar(@seen), 3, 'closure tried the accessors';
+        like $_, qr/^Not in custom type handler/, 'closure was rejected' for @seen;
+        outside_handler_ok 'after nested call';
+      };
+
+      subtest 'closure dies' => sub {
+        my @warnings;
+        local $SIG{__WARN__} = sub { push @warnings, @_ };
+        $nested = sub { $c{plain}->($dies, 5) };
+        is $outer->call(100), 100, 'outer handler still sees its arguments';
+        like \@warnings, bag { item qr/^die in closure/; etc; }, 'closure exception became a warning';
+        outside_handler_ok 'after nested call';
+      };
+
+      subtest 'nested call dies after the native call' => sub {
+        @seen = ();
+        # the closure returns 666, which ret_t's native_to_perl dies on
+        $nested = sub {
+          local $@ = '';
+          my $r = eval { $c{ret}->($probe, 666) };
+          die "expected an exception" unless $@ =~ /^die in native_to_perl/;
+          7;
+        };
+        is $outer->call(100), 107, 'outer handler still sees its arguments';
+        like $_, qr/^Not in custom type handler/, 'closure was rejected' for @seen;
+        outside_handler_ok 'after nested call';
+      };
+
+      subtest 'closure outside any handler' => sub {
+        @seen = ();
+        is $c{plain}->($probe, 5), 5, 'call works';
+        is scalar(@seen), 3, 'closure tried the accessors';
+        like $_, qr/^Not in custom type handler/, 'closure was rejected' for @seen;
+      };
+
+    };
+  }
+};
+
 done_testing;
 
 package DiesOnNumify;
