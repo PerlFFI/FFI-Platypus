@@ -16,8 +16,57 @@ env:
   ALIEN_BUILD_PLUGIN_PKGCONFIG_COMMANDLINE_TEST: 1 # Test Alien::Build::Plugin::PkgConfig::CommandLine
 
 jobs:
+
+  # Build the dist tarball on Linux, so that the Windows job does not
+  # need Dist::Zilla (and its SSL dependencies, which do not currently
+  # build against the OpenSSL shipped by MSYS2).
+  dist:
+    name: msys2-mingw dist
+
+    runs-on: ubuntu-latest
+
+    env:
+      CIP_TAG: "5.42"
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Bootstrap CIP
+        run: |
+          curl -L https://raw.githubusercontent.com/uperl/cip/main/bin/github-bootstrap | bash
+
+      - name: Cache-Key
+        id: cache-key
+        run: |
+          echo "key=$(cip cache-key)" >> $GITHUB_OUTPUT
+
+      - name: Cache CPAN modules
+        uses: actions/cache@v4
+        with:
+          path: ~/.cip
+          key: ${{ runner.os }}-build-${{ steps.cache-key.outputs.key }}
+          restore-keys: |
+            ${{ runner.os }}-build-${{ steps.cache-key.outputs.key }}
+
+      - name: Start-Container
+        run: |
+          cip start
+
+      - name: Build dist
+        run: |
+          cip install
+          ls -l *.tar.gz
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: "*.tar.gz"
+          if-no-files-found: error
+
   perl:
     name: msys2-mingw
+
+    needs: dist
 
     runs-on: windows-latest
 
@@ -26,14 +75,6 @@ jobs:
         shell: msys2 {0}
 
     steps:
-      - name: Set git to use LF
-        run: |
-          git config --global core.autocrlf false
-          git config --global core.eol lf
-        shell: powershell
-
-      - uses: actions/checkout@v4
-
       - name: Set up Perl
         uses: msys2/setup-msys2@v2
         with:
@@ -41,6 +82,7 @@ jobs:
           install: >-
             base-devel
             mingw-w64-x86_64-toolchain
+            mingw-w64-x86_64-make
             mingw-w64-x86_64-perl
             mingw-w64-x86_64-libffi
             mingw-w64-x86_64-libarchive
@@ -58,24 +100,37 @@ jobs:
         uses: actions/cache@v4
         with:
           path: c:\cx
-          key: ${{ runner.os }}-build-msys2-${{ hashFiles('perlversion.txt') }}
+          key: ${{ runner.os }}-build-msys2-dist-${{ hashFiles('perlversion.txt') }}
           restore-keys: |
-            ${{ runner.os }}-build-msys2-${{ hashFiles('perlversion.txt') }}
+            ${{ runner.os }}-build-msys2-dist-${{ hashFiles('perlversion.txt') }}
 
-      - name: Install Static Dependencies
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+
+      - name: Unpack dist
+        run: |
+          tar xzf *.tar.gz
+          rm *.tar.gz
+          ls -d */
+
+      - name: Install Dependencies
         run: |
           export PATH="/c/cx/bin:$PATH"
           yes | cpan App::cpanminus || true
-          cpanm -n Dist::Zilla
-          perl -S dzil authordeps --missing | perl -S cpanm -n
-          perl -S dzil listdeps --missing   | perl -S cpanm -n
-
-      - name: Install Dynamic Dependencies
-        run: |
-          export PATH="/c/cx/bin:$PATH"
-          perl -S dzil run --no-build 'perl -S cpanm --installdeps .'
+          cd */
+          perl -S cpanm -n --installdeps .
 
       - name: Run Tests
         run: |
           export PATH="/c/cx/bin:$PATH"
-          perl -S dzil test -v
+          cd */
+          MAKE=$(perl -MConfig -e 'print $Config{make}')
+          perl Makefile.PL
+          $MAKE
+          $MAKE test TEST_VERBOSE=1
+
+      - name: CPAN log
+        if: ${{ failure() }}
+        run: |
+          cat ~/.cpanm/latest-build/build.log || true
