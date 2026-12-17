@@ -10,6 +10,9 @@ Revision history for {{$dist->name}}
     converting an argument), they could be left pointing at that
     call's arguments; and a handler that made another FFI call
     could no longer reach its own arguments afterwards
+  - Return integer and floating point values through the XSUB's
+    target SV instead of a new mortal SV on every call, speeding
+    up calls that return numbers
 
 2.14_01   2026-10-21 10:37:10 -0600
   - Added FAQ entry about crashes when loading more than one
