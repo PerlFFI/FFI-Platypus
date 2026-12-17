@@ -52,7 +52,7 @@
                     sizeof(void*) * self->ffi_cif.nargs +
                     sizeof(ffi_pl_arguments);
       Newx_or_alloca(buffer, buffer_size, char);
-      MY_CXT.current_argv = arguments = (ffi_pl_arguments*) buffer;
+      arguments = (ffi_pl_arguments*) buffer;
     }
 
     arguments->count = self->ffi_cif.nargs;
@@ -74,7 +74,8 @@
       {
         arg = ffi_pl_custom_perl(
           self->argument_types[i]->extra[0].custom_perl.perl_to_native,
-          arg, i
+          arg, i,
+          &MY_CXT.current_argv, arguments
         );
         if(arg == NULL)
         {
@@ -689,15 +690,11 @@
     fflush(stderr);
 #endif
 
-    MY_CXT.current_argv = NULL;
-
     ffi_call(&self->ffi_cif, self->address, RESULT, ffi_pl_arguments_pointers(arguments));
 
 /*
  * ARGUMENT OUT
  */
-
-    MY_CXT.current_argv = arguments;
 
     for(i=self->ffi_cif.nargs-1,perl_arg_index--; i >= 0; i--, perl_arg_index--)
     {
@@ -947,7 +944,7 @@
                   if(coderef != NULL)
                   {
                     arg = perl_arg_index < items ? ST(perl_arg_index) : &PL_sv_undef;
-                    ffi_pl_custom_perl_cb(coderef, arg, i);
+                    ffi_pl_custom_perl_cb(coderef, arg, i, &MY_CXT.current_argv, arguments);
                   }
                 }
                 {
@@ -974,8 +971,6 @@
       if((type_code & FFI_PL_SHAPE_MASK) != FFI_PL_SHAPE_CUSTOM_PERL
       &&  type_code != FFI_PL_TYPE_RECORD_VALUE)
         ffi_pl_heap_free();
-
-      MY_CXT.current_argv = NULL;
 
 /*
  * RETURN VALUE
@@ -1009,15 +1004,12 @@
             ref = sv_2mortal(newRV_noinc(value));
             sv_bless(ref, gv_stashpv(self->return_type->extra[0].record.class, GV_ADD));
 
-            MY_CXT.current_argv = arguments;
-
             ST(0) = ffi_pl_custom_perl(
               self->return_type->extra[0].custom_perl.native_to_perl,
               ref,
-              -1
+              -1,
+              &MY_CXT.current_argv, arguments
             );
-
-            MY_CXT.current_argv = NULL;
 
             ffi_pl_heap_free();
             XSRETURN(1);
@@ -1172,15 +1164,13 @@
           {
             if((type_code & FFI_PL_SHAPE_MASK) == FFI_PL_SHAPE_CUSTOM_PERL)
             {
-              MY_CXT.current_argv = arguments;
-
               ST(0) = ffi_pl_custom_perl(
                 self->return_type->extra[0].custom_perl.native_to_perl,
                 &PL_sv_undef,
-                -1
+                -1,
+                &MY_CXT.current_argv, arguments
               );
 
-              MY_CXT.current_argv = NULL;
               ffi_pl_heap_free();
               XSRETURN(1);
             }
@@ -1210,15 +1200,13 @@
 
             if((type_code & FFI_PL_SHAPE_MASK) == FFI_PL_SHAPE_CUSTOM_PERL)
             {
-              MY_CXT.current_argv = arguments;
-
               ST(0) = ffi_pl_custom_perl(
                 self->return_type->extra[0].custom_perl.native_to_perl,
                 ref,
-                -1
+                -1,
+                &MY_CXT.current_argv, arguments
               );
 
-              MY_CXT.current_argv = NULL;
               ffi_pl_heap_free();
             }
             else
@@ -1606,15 +1594,12 @@
                     XSRETURN_EMPTY;
                 }
 
-                MY_CXT.current_argv = arguments;
-
                 ret_out = ffi_pl_custom_perl(
                   self->return_type->extra[0].custom_perl.native_to_perl,
                   ret_in != NULL ? ret_in : &PL_sv_undef,
-                  -1
+                  -1,
+                  &MY_CXT.current_argv, arguments
                 );
-
-                MY_CXT.current_argv = NULL;
 
                 ffi_pl_heap_free();
 
