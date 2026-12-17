@@ -1,6 +1,9 @@
 Revision history for {{$dist->name}}
 
 {{$NEXT}}
+  - Allocate the per-call argument buffer on the stack (when alloca
+    is available) instead of with two heap allocations, speeding up
+    calls to attached and non-attached functions
 
 2.14_01   2026-10-21 10:37:10 -0600
   - Added FAQ entry about crashes when loading more than one

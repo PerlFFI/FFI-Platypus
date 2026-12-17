@@ -51,7 +51,7 @@
       size_t buffer_size = sizeof(ffi_pl_argument) * self->ffi_cif.nargs +
                     sizeof(void*) * self->ffi_cif.nargs +
                     sizeof(ffi_pl_arguments);
-      ffi_pl_heap_add(buffer, buffer_size, char);
+      Newx_or_alloca(buffer, buffer_size, char);
       MY_CXT.current_argv = arguments = (ffi_pl_arguments*) buffer;
     }
 
