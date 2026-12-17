@@ -198,7 +198,7 @@ sub dynamic_lib
 
     my @deps = ($cfile, '_mm/config');
 
-    if(-d ".git")
+    if(-e ".git")
     {
       # for a development build, lets go ahead and compute the .h
       # dependencies to make it easier to do a partial rebuild.
