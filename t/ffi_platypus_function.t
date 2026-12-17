@@ -211,4 +211,31 @@ subtest 'single void arg treated as no args' => sub {
 
 };
 
+subtest 'scalar return values are independent' => sub {
+  # scalar return values may be returned through the XSUB's target
+  # SV, make sure values from the same call site do not alias
+  my $ffi = FFI::Platypus->new( api => 2, lib => [$libtest] );
+
+  foreach my $type (qw( sint32 uint64 double ))
+  {
+    my $add = $ffi->function("${type}_add" => [ $type, $type ] => $type);
+    $ffi->attach( [ "${type}_add" => "main::targ_${type}_add" ] => [ $type, $type ] => $type);
+    my $attached = \&{"main::targ_${type}_add"};
+
+    is [ map { $attached->($_, 1) } 1..3 ], [ 2, 3, 4 ], "$type attach map";
+    is [ map { $add->call($_, 1) } 1..3 ], [ 2, 3, 4 ], "$type function map";
+
+    my @list = map { \ $attached->($_, 1) } 1..3;
+    is [ map { $$_ } @list ], [ 2, 3, 4 ], "$type attach refs";
+
+    my $x = $attached->(1, 1);
+    my $y = $attached->(2, 1);
+    is [ $x, $y ], [ 2, 3 ], "$type attach copies";
+
+    my $sum = 0;
+    $sum += $attached->($_, 0) for 1..4;
+    is $sum, 10, "$type attach loop";
+  }
+};
+
 done_testing;

@@ -21,6 +21,17 @@
  * with XS tbh.
  */
 
+#ifndef FFI_PL_XSRETURN_TARG_NV
+/*
+ * return a numeric value through the XSUB's target SV (as with dXSTARG
+ * and PUSHn / PUSHi / PUSHu) rather than allocating a new mortal SV on
+ * every call.
+ */
+#define FFI_PL_XSRETURN_TARG_NV(v) STMT_START { dXSTARG; sv_setnv(TARG, (NV)(v)); SvSETMAGIC(TARG); ST(0) = TARG; XSRETURN(1); } STMT_END
+#define FFI_PL_XSRETURN_TARG_IV(v) STMT_START { dXSTARG; sv_setiv(TARG, (IV)(v)); SvSETMAGIC(TARG); ST(0) = TARG; XSRETURN(1); } STMT_END
+#define FFI_PL_XSRETURN_TARG_UV(v) STMT_START { dXSTARG; sv_setuv(TARG, (UV)(v)); SvSETMAGIC(TARG); ST(0) = TARG; XSRETURN(1); } STMT_END
+#endif
+
     ffi_pl_heap *heap = NULL;
 
 #if FFI_PL_CALL_NO_RECORD_VALUE
@@ -1041,65 +1052,73 @@
           break;
         case FFI_PL_TYPE_UINT8:
 #if defined FFI_PL_PROBE_BIGENDIAN
-          XSRETURN_UV(result.uint8_array[3]);
+          FFI_PL_XSRETURN_TARG_UV(result.uint8_array[3]);
 #elif defined FFI_PL_PROBE_BIGENDIAN64
-          XSRETURN_UV(result.uint8_array[7]);
+          FFI_PL_XSRETURN_TARG_UV(result.uint8_array[7]);
 #else
-          XSRETURN_UV(result.uint8);
+          FFI_PL_XSRETURN_TARG_UV(result.uint8);
 #endif
           break;
         case FFI_PL_TYPE_SINT8:
 #if defined FFI_PL_PROBE_BIGENDIAN
-          XSRETURN_IV(result.sint8_array[3]);
+          FFI_PL_XSRETURN_TARG_IV(result.sint8_array[3]);
 #elif defined FFI_PL_PROBE_BIGENDIAN64
-          XSRETURN_IV(result.sint8_array[7]);
+          FFI_PL_XSRETURN_TARG_IV(result.sint8_array[7]);
 #else
-          XSRETURN_IV(result.sint8);
+          FFI_PL_XSRETURN_TARG_IV(result.sint8);
 #endif
           break;
         case FFI_PL_TYPE_UINT16:
 #if defined FFI_PL_PROBE_BIGENDIAN
-          XSRETURN_UV(result.uint16_array[1]);
+          FFI_PL_XSRETURN_TARG_UV(result.uint16_array[1]);
 #elif defined FFI_PL_PROBE_BIGENDIAN64
-          XSRETURN_UV(result.uint16_array[3]);
+          FFI_PL_XSRETURN_TARG_UV(result.uint16_array[3]);
 #else
-          XSRETURN_UV(result.uint16);
+          FFI_PL_XSRETURN_TARG_UV(result.uint16);
 #endif
           break;
         case FFI_PL_TYPE_SINT16:
 #if defined FFI_PL_PROBE_BIGENDIAN
-          XSRETURN_IV(result.sint16_array[1]);
+          FFI_PL_XSRETURN_TARG_IV(result.sint16_array[1]);
 #elif defined FFI_PL_PROBE_BIGENDIAN64
-          XSRETURN_IV(result.sint16_array[3]);
+          FFI_PL_XSRETURN_TARG_IV(result.sint16_array[3]);
 #else
-          XSRETURN_IV(result.sint16);
+          FFI_PL_XSRETURN_TARG_IV(result.sint16);
 #endif
           break;
         case FFI_PL_TYPE_UINT32:
 #if defined FFI_PL_PROBE_BIGENDIAN64
-          XSRETURN_UV(result.uint32_array[1]);
+          FFI_PL_XSRETURN_TARG_UV(result.uint32_array[1]);
 #else
-          XSRETURN_UV(result.uint32);
+          FFI_PL_XSRETURN_TARG_UV(result.uint32);
 #endif
           break;
         case FFI_PL_TYPE_SINT32:
 #if defined FFI_PL_PROBE_BIGENDIAN64
-          XSRETURN_IV(result.sint32_array[1]);
+          FFI_PL_XSRETURN_TARG_IV(result.sint32_array[1]);
 #else
-          XSRETURN_IV(result.sint32);
+          FFI_PL_XSRETURN_TARG_IV(result.sint32);
 #endif
           break;
         case FFI_PL_TYPE_UINT64:
+#ifdef HAVE_IV_IS_64
+          FFI_PL_XSRETURN_TARG_UV(result.uint64);
+#else
           XSRETURN_U64(result.uint64);
+#endif
           break;
         case FFI_PL_TYPE_SINT64:
+#ifdef HAVE_IV_IS_64
+          FFI_PL_XSRETURN_TARG_IV(result.sint64);
+#else
           XSRETURN_I64(result.sint64);
+#endif
           break;
         case FFI_PL_TYPE_FLOAT:
-          XSRETURN_NV(result.xfloat);
+          FFI_PL_XSRETURN_TARG_NV(result.xfloat);
           break;
         case FFI_PL_TYPE_DOUBLE:
-          XSRETURN_NV(result.xdouble);
+          FFI_PL_XSRETURN_TARG_NV(result.xdouble);
           break;
         case FFI_PL_TYPE_OPAQUE:
         case FFI_PL_TYPE_STRING:
