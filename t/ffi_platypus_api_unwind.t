@@ -145,4 +145,5 @@ package DiesOnNumify;
 
 use overload
   '0+'     => sub { die "die in numify\n" },
+  bool     => sub { 1 },
   fallback => 1;
