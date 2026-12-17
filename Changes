@@ -1,6 +1,15 @@
 Revision history for {{$dist->name}}
 
 {{$NEXT}}
+  - Allocate the per-call argument buffer on the stack (when alloca
+    is available) instead of with two heap allocations, speeding up
+    calls to attached and non-attached functions
+  - The FFI::Platypus::API argument accessors are now only usable
+    while a custom type handler is running.  Previously, if a call
+    died part way through (in a custom type handler, or while
+    converting an argument), they could be left pointing at that
+    call's arguments; and a handler that made another FFI call
+    could no longer reach its own arguments afterwards
 
 2.14_01   2026-10-21 10:37:10 -0600
   - Added FAQ entry about crashes when loading more than one
