@@ -476,6 +476,7 @@ sub _bundle
     or Carp::croak "error loading bundle code: $lib @{[ FFI::Platypus::DL::dlerror() ]}";
 
   $self->{handles}->{$lib} =  $handle;
+  $self->_handle_acquired($lib) if FFI::Platypus::_ITHREADS;
 
   $self->lib($lib);
 
@@ -493,11 +494,11 @@ sub _bundle
 
   if(my $address = $self->find_symbol( 'ffi_pl_bundle_fini' ))
   {
-    push @{ $self->{fini} }, sub {
+    $self->_push_fini(sub {
       my $self = shift;
       $self->function( $address => [ 'string' ] => 'void' )
            ->call( $package );
-    };
+    });
   }
 
   $self;

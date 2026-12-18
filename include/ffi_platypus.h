@@ -226,6 +226,9 @@ typedef union _ffi_pl_type_extra {
 typedef struct _ffi_pl_type {
   unsigned short type_code;
   unsigned short sub_type;
+#ifdef USE_ITHREADS
+  void *owner; /* the PerlInterpreter that created this type */
+#endif
   ffi_pl_type_extra extra[0];
 } ffi_pl_type;
 
@@ -241,8 +244,28 @@ typedef struct _ffi_pl_function {
   int has_argument_out;
   ffi_cif ffi_cif;
   ffi_pl_type *return_type;
+#ifdef USE_ITHREADS
+  void *owner;    /* the PerlInterpreter that created this function */
+  int uses_perl;  /* has a custom type, whose handlers are SVs owned by owner */
+#endif
   ffi_pl_type *argument_types[0];
 } ffi_pl_function;
+
+/*
+ * Under ithreads a function that was cloned into a child thread (as an
+ * attached xsub, for example) may not use the perl data of its parent.
+ * Without ithreads these compile to nothing.
+ */
+#ifdef USE_ITHREADS
+#define FFI_PL_CHECK_FUNCTION_OWNER(f) \
+  STMT_START { \
+    if((f)->uses_perl && (f)->owner != (void*)aTHX) \
+      croak("function with custom types was created in another thread and cannot be called from this one"); \
+  } STMT_END
+#define FFI_PL_TYPE_IS_OWNED_ELSEWHERE(t) ((t)->owner != (void*)aTHX)
+#else
+#define FFI_PL_CHECK_FUNCTION_OWNER(f)
+#endif
 
 typedef struct _ffi_pl_closure {
   ffi_closure *ffi_closure;

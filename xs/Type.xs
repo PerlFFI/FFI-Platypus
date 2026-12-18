@@ -287,6 +287,11 @@ void
 DESTROY(self)
     ffi_pl_type *self
   CODE:
+#ifdef USE_ITHREADS
+    /* cloned into this thread from its parent, which still owns it */
+    if(self->owner != (void*)aTHX)
+      XSRETURN_EMPTY;
+#endif
     if(self->type_code == FFI_PL_TYPE_CLOSURE)
     {
       if(!PL_dirty)

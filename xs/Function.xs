@@ -35,6 +35,11 @@ new(class, platypus, address, abi, var_fixed_args, return_type, ...)
     }
 #endif
     ffi_abi = abi == -1 ? FFI_DEFAULT_ABI : abi;
+#ifdef USE_ITHREADS
+    if((return_type->type_code & FFI_PL_SHAPE_MASK) == FFI_PL_SHAPE_CUSTOM_PERL
+    && FFI_PL_TYPE_IS_OWNED_ELSEWHERE(return_type))
+      croak("custom type was created in another thread and cannot be used from this one");
+#endif
 
     for(i=0,extra_arguments=0; i<(items-6); i++)
     {
@@ -48,7 +53,13 @@ new(class, platypus, address, abi, var_fixed_args, return_type, ...)
       if(arg_type->type_code == FFI_PL_TYPE_VOID)
         croak("void not allowed as argument type");
       if((arg_type->type_code & FFI_PL_SHAPE_MASK) == FFI_PL_SHAPE_CUSTOM_PERL)
+      {
+#ifdef USE_ITHREADS
+        if(FFI_PL_TYPE_IS_OWNED_ELSEWHERE(arg_type))
+          croak("custom type was created in another thread and cannot be used from this one");
+#endif
         extra_arguments += arg_type->extra[0].custom_perl.argument_count;
+      }
     }
 
     Newx(buffer, (sizeof(ffi_pl_function) + sizeof(ffi_pl_type*)*(items-6+extra_arguments)), char);
@@ -65,6 +76,16 @@ new(class, platypus, address, abi, var_fixed_args, return_type, ...)
 
     self->address = address;
     self->return_type = return_type;
+#ifdef USE_ITHREADS
+    self->owner = (void*)aTHX;
+    self->uses_perl = (return_type->type_code & FFI_PL_SHAPE_MASK) == FFI_PL_SHAPE_CUSTOM_PERL;
+    for(i=0; i<(items-6); i++)
+    {
+      ffi_pl_type *t = INT2PTR(ffi_pl_type*, SvIV((SV*) SvRV(ST(i+6))));
+      if((t->type_code & FFI_PL_SHAPE_MASK) == FFI_PL_SHAPE_CUSTOM_PERL)
+        self->uses_perl = 1;
+    }
+#endif
     ffi_return_type = ffi_pl_type_to_libffi_type(return_type);
 
     for(i=0,n=0; i<(items-6); i++,n++)
@@ -210,6 +231,7 @@ call(self, ...)
     dMY_CXT;
   CODE:
 #define EXTRA_ARGS 1
+    FFI_PL_CHECK_FUNCTION_OWNER(self);
     {
 #include "ffi_platypus_call.h"
     }
@@ -291,6 +313,11 @@ void
 DESTROY(self)
     ffi_pl_function *self
   CODE:
+#ifdef USE_ITHREADS
+    /* cloned into this thread from its parent, which still owns it */
+    if(self->owner != (void*)aTHX)
+      XSRETURN_EMPTY;
+#endif
     SvREFCNT_dec(self->platypus_sv);
     if(!PL_dirty)
     {

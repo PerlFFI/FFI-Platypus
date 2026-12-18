@@ -93,6 +93,7 @@ XS(ffi_pl_sub_call)
   dVAR; dXSARGS;
 
   self = (ffi_pl_function*) CvXSUBANY(cv).any_ptr;
+  FFI_PL_CHECK_FUNCTION_OWNER(self);
 
   {
 #define EXTRA_ARGS 0
@@ -113,6 +114,7 @@ XS(ffi_pl_sub_call_rv)
   dVAR; dXSARGS;
 
   self = (ffi_pl_function*) CvXSUBANY(cv).any_ptr;
+  FFI_PL_CHECK_FUNCTION_OWNER(self);
 
   {
 #define EXTRA_ARGS 0

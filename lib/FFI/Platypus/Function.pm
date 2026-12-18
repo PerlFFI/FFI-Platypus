@@ -66,12 +66,6 @@ package FFI::Platypus::Function::Function;
 
 use parent qw( FFI::Platypus::Function );
 
-# The C structure behind a function object (and the raw pointer it holds
-# to the parent's FFI::Platypus object) belongs to the thread that created
-# it, so a child thread must not use it, or free it when the child exits.
-# This only has any effect under ithreads; an unthreaded perl never calls it.
-sub CLONE_SKIP { 1 }
-
 sub attach
 {
   my($self, $perl_name, $proto) = @_;

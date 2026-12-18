@@ -4,6 +4,7 @@ use strict;
 use warnings;
 use 5.008004;
 use Carp qw( croak );
+use Config ();
 use FFI::Platypus::Function;
 use FFI::Platypus::Type;
 
@@ -241,11 +242,15 @@ Set the L<lang|/lang> attribute.
 
 =cut
 
-# Incremented in each new thread (see CLONE below).  An object whose
-# generation differs from the current one was cloned from another thread.
-# Under an unthreaded perl CLONE is never called, so this never changes.
-# (FFI::Platypus itself already has an XS CLONE, so this one is in its
-# own package.)
+# True if this perl was built with ithreads.  It is a constant, so all of
+# the thread specific code below that is guarded by it is removed by the
+# perl compiler on an unthreaded perl.
+use constant _ITHREADS => $Config::Config{useithreads} ? 1 : 0;
+
+# Incremented in each new thread (see CLONE below).  Libraries and
+# finalizers acquired in an earlier generation were acquired by a parent
+# thread, and are not released by a child thread.  (FFI::Platypus itself
+# already has an XS CLONE, so this one is in its own package.)
 my $clone_generation = 0;
 
 package FFI::Platypus::CloneGeneration;
@@ -256,6 +261,21 @@ sub CLONE
 }
 
 package FFI::Platypus;
+
+# Record that a library handle was acquired by this thread.
+sub _handle_acquired
+{
+  my($self, $key) = @_;
+  $self->{handle_generation}->{$key} = $clone_generation;
+}
+
+# Add a finalizer, run when the object is destroyed by this thread.
+sub _push_fini
+{
+  my($self, $fini) = @_;
+  push @{ $self->{fini} }, $fini;
+  push @{ $self->{fini_generation} }, $clone_generation if _ITHREADS;
+}
 
 sub new
 {
@@ -324,7 +344,6 @@ sub new
     api              => $api,
     tp               => $tp->new,
     fini             => [],
-    clone_generation => $clone_generation,
     ignore_not_found => defined $args{ignore_not_found} ? $args{ignore_not_found} : 0,
   }, $class;
 
@@ -1202,6 +1221,17 @@ sub find_symbol
 
   foreach my $path (@{ $self->{lib} })
   {
+    if(_ITHREADS)
+    {
+      # a handle inherited from a parent thread is borrowed, so take our own
+      # reference to the library, so it is not unloaded under us.
+      my $key = $path||0;
+      if($self->{handles}->{$key} && ($self->{handle_generation}->{$key}||0) != $clone_generation)
+      {
+        $self->{handles}->{$key} = FFI::Platypus::DL::dlopen($path, FFI::Platypus::DL::RTLD_PLATYPUS_DEFAULT());
+        $self->_handle_acquired($key);
+      }
+    }
     my $handle = do { no warnings; $self->{handles}->{$path||0} } || FFI::Platypus::DL::dlopen($path, FFI::Platypus::DL::RTLD_PLATYPUS_DEFAULT());
     unless($handle)
     {
@@ -1213,6 +1243,7 @@ sub find_symbol
     if($address)
     {
       $self->{handles}->{$path||0} = $handle;
+      $self->_handle_acquired($path||0) if _ITHREADS;
       return $address;
     }
     else
@@ -1326,9 +1357,26 @@ sub DESTROY
 {
   my($self) = @_;
 
-  # The libraries and finalizers of an object cloned into a thread belong
-  # to the thread that created it, so don't release them here.
-  return if $self->{clone_generation} != $clone_generation;
+  if(_ITHREADS)
+  {
+    # only release what this thread acquired, not what it inherited
+    my $fini_generation = $self->{fini_generation} || [];
+    my $i = 0;
+    foreach my $fini (@{ $self->{fini} })
+    {
+      $fini->($self) if ($fini_generation->[$i++]||0) == $clone_generation;
+    }
+    my $handle_generation = $self->{handle_generation} || {};
+    foreach my $key (keys %{ $self->{handles} })
+    {
+      my $handle = $self->{handles}->{$key};
+      next unless $handle;
+      next unless ($handle_generation->{$key}||0) == $clone_generation;
+      FFI::Platypus::DL::dlclose($handle);
+    }
+    delete $self->{handles};
+    return;
+  }
 
   foreach my $fini (@{ $self->{fini} })
   {
