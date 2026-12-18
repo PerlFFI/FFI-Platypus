@@ -1144,6 +1144,15 @@
           }
           else
           {
+            /*
+             * Unlike the numeric types, these return a new mortal SV rather
+             * than the target SV.  When the result is returned out of an
+             * enclosing Perl sub (as in most bindings), a mortal can be
+             * passed on as it is, but the target has to be copied, string
+             * buffer included.  Using the target was faster only when the
+             * result was assigned directly, and slower through a sub (by
+             * up to 20% for strings), so it was not worth it (gh#430).
+             */
             switch(type_code)
             {
               case FFI_PL_TYPE_OPAQUE:
