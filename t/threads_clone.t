@@ -232,7 +232,7 @@ subtest 'attachments inherited by a thread that outlives its creator' => sub {
     $ffi->attach( [ f0 => 'nest_custom' ] => ['thr_plus1']   => 'uint8' );
 
     my $b = threads->create(sub {
-      $from_b->enqueue('ready');
+      $from_b->enqueue(threads->tid);
       $to_b->dequeue;  # the thread that created the attachments has gone
 
       my $result = join ',',
@@ -250,14 +250,16 @@ subtest 'attachments inherited by a thread that outlives its creator' => sub {
 
       $from_b->enqueue(join ';', $result, map { "$_=$count{$_}" } sort keys %count);
     });
-    $b->detach;
     1;
   });
 
-  is $from_b->dequeue, 'ready', 'nested thread started';
+  my $tid = $from_b->dequeue;
+  ok $tid, 'nested thread started';
   $a->join;  # the creator of the attachments exits, and is destroyed
+  my $b = threads->object($tid);
   $to_b->enqueue('go');
   is $from_b->dequeue, '1,2,refused;refused=20', 'attachments still work, custom types are refused, in every thread';
+  $b->join;
 };
 
 done_testing;
