@@ -218,6 +218,15 @@
               ffi_pl_closure *closure;
               ffi_status ffi_status;
 
+              /*
+               * the closure data is kept in the closure object's hash, so
+               * make sure it is one before treating it as a hash.
+               */
+              if(SvTYPE(SvRV(arg)) != SVt_PVHV)
+              {
+                ffi_pl_croak("Closure argument %d must be an FFI::Platypus::Closure object", i);
+              }
+
               SvREFCNT_inc(arg);
               SvREFCNT_inc(SvRV(arg));
 
