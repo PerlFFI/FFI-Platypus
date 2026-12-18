@@ -78,6 +78,50 @@ subtest 'string results at one call site' => sub {
   }
 };
 
+subtest 'direct named calls' => sub {
+  # The other subtests call the attached functions through code
+  # references.  Here each call is written out, so each call site is its
+  # own op with its own target, as in ordinary code.
+  my @inputs = ( 'foo', '', $long, 'x', "\xe9\xe8", $long . 'z' );
+
+  my(@immediate, @kept, @refs);
+  foreach my $in (@inputs)
+  {
+    my $r = str_same($in, '');
+    push @immediate, "$r";
+    push @kept, $r;
+    push @refs, \ str_same($in, '');
+  }
+  is \@immediate, \@inputs, 'immediate';
+  is \@kept, \@inputs, 'retained';
+  is [ map { $$_ } @refs ], \@inputs, 'refs';
+  is [ map { str_same($_, '') } @inputs ], \@inputs, 'map';
+  my @list = ( str_same('a', ''), str_same('bb', ''), str_same('a', '') );
+  is \@list, [ 'a', 'bb', 'a' ], 'one expression';
+
+  my(@from, @from_refs);
+  foreach my $c ('b' .. 'e')
+  {
+    push @from, str_from('abcdef', ord $c);
+    push @from_refs, \ str_from('abcdef', ord $c);
+  }
+  is \@from, [ 'bcdef', 'cdef', 'def', 'ef' ], 'pointing into an argument, retained';
+  is [ map { $$_ } @from_refs ], [ 'bcdef', 'cdef', 'def', 'ef' ], 'pointing into an argument, refs';
+
+  # each result is passed back in to the same call site
+  my $expected = $long;
+  my $r = \ ( my $start = $expected );
+  for (1..5)
+  {
+    $r = \ str_from($$r, ord substr($$r, 1, 1));
+    $expected = substr($expected, 1);
+  }
+  is $$r, $expected, 'passed back';
+
+  my @ptrs_kept = map { ptr_from($_, 0) } @ptrs;
+  is \@ptrs_kept, [ map { $ptrs[$_] + length $bufs[$_] } 0..$#bufs ], 'opaque map';
+};
+
 subtest 'string pointing into an argument' => sub {
   foreach my $path (sort keys %str_from)
   {
@@ -163,7 +207,16 @@ subtest 'assigned to a tied scalar' => sub {
   tie my $t, 'CountingScalar';
   $t = ptr_from($ptrs[0], 0);
   $t = ptr_from($ptrs[1], ord 'b');
-  is [ tied($t)->stores ], [ $ptrs[0] + length $bufs[0], $ptrs[1] ], 'STORE called once per assignment';
+  is [ tied($t)->stores ], [ $ptrs[0] + length $bufs[0], $ptrs[1] ], 'opaque: STORE called once per assignment';
+
+  tie my $s, 'CountingScalar';
+  $s = str_same('foo', '');
+  $s = str_same('', '');
+  $s = str_same($long, '');
+  $s = str_from('abc', ord 'z');
+  $s = str_from('abc', ord 'b');
+  is [ tied($s)->stores ], [ 'foo', '', $long, undef, 'bc' ], 'string: STORE called once per assignment';
+  is "$s", 'bc', 'string: FETCH';
 };
 
 subtest 'nested calls' => sub {
@@ -203,6 +256,21 @@ subtest 'called from C with call_sv (no target SV)' => sub {
   my $wrapped = $ffi->closure(sub { ptr_from($_[0], 0) });
   $set->call($wrapped);
   is [ map { $call->call($_) } @ptrs ], [ map { $ptrs[$_] + length $bufs[$_] } 0..$#bufs ], 'through a Perl callback';
+
+  # A string result through call_sv: strdup is attached as opaque ->
+  # string and called by the native code directly.  The closure returns
+  # the string to C as an opaque, so a numeric string comes back as that
+  # number.  (strdup's copies are not freed.)
+  SKIP: {
+    skip 'strdup not found', 2 unless $ffi->find_symbol('strdup');
+    $ffi->attach( [ strdup => 'main::str_dup' ] => [ 'opaque' ] => 'string' );
+    my $dup = $ffi->closure(\&str_dup);
+    $set->call($dup);
+    my @numbers = ( '101', '20202', '3', '404040' );
+    my @strings = map { "$_" } @numbers;
+    is [ map { $call->call($ffi->cast( 'string' => 'opaque', $_ )) } @strings ], \@numbers, 'string directly';
+    is str_dup($ffi->cast( 'string' => 'opaque', $strings[1] )), '20202', 'string from Perl';
+  }
 };
 
 done_testing;
