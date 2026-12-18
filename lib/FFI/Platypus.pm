@@ -241,6 +241,22 @@ Set the L<lang|/lang> attribute.
 
 =cut
 
+# Incremented in each new thread (see CLONE below).  An object whose
+# generation differs from the current one was cloned from another thread.
+# Under an unthreaded perl CLONE is never called, so this never changes.
+# (FFI::Platypus itself already has an XS CLONE, so this one is in its
+# own package.)
+my $clone_generation = 0;
+
+package FFI::Platypus::CloneGeneration;
+
+sub CLONE
+{
+  $clone_generation++;
+}
+
+package FFI::Platypus;
+
 sub new
 {
   my($class, %args) = @_;
@@ -308,6 +324,7 @@ sub new
     api              => $api,
     tp               => $tp->new,
     fini             => [],
+    clone_generation => $clone_generation,
     ignore_not_found => defined $args{ignore_not_found} ? $args{ignore_not_found} : 0,
   }, $class;
 
@@ -1308,6 +1325,11 @@ sub abi
 sub DESTROY
 {
   my($self) = @_;
+
+  # The libraries and finalizers of an object cloned into a thread belong
+  # to the thread that created it, so don't release them here.
+  return if $self->{clone_generation} != $clone_generation;
+
   foreach my $fini (@{ $self->{fini} })
   {
     $fini->($self);

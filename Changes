@@ -1,6 +1,10 @@
 Revision history for {{$dist->name}}
 
 {{$NEXT}}
+  - Make type and function objects safe under ithreads.  A thread no
+    longer frees (or uses) the C structures cloned from its parent,
+    which caused a double free and a corrupted reference count
+    (gh#417).  This has no effect on a perl built without threads
 
 2.15_01   2026-12-18 04:12:30 -0700
   - Skip the walk over the arguments after the native call for
