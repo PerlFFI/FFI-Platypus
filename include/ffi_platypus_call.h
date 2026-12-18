@@ -32,7 +32,7 @@
 #define FFI_PL_XSRETURN_TARG_UV(v) STMT_START { dXSTARG; sv_setuv(TARG, (UV)(v)); SvSETMAGIC(TARG); ST(0) = TARG; XSRETURN(1); } STMT_END
 #endif
 
-    ffi_pl_heap *heap = NULL;
+    ffi_pl_heap_list *heap = NULL;
 
 #if FFI_PL_CALL_NO_RECORD_VALUE
 #define RESULT &result
@@ -415,77 +415,77 @@
                     switch(type_code & (FFI_PL_BASE_MASK|FFI_PL_SIZE_MASK))
                     {
                       case FFI_PL_TYPE_UINT8:
-                        Newx(ptr, count, uint8_t);
+                        ffi_pl_heap_add(ptr, count, uint8_t);
                         for(n=0; n<count; n++)
                         {
                           ((uint8_t*)ptr)[n] = SvUV(*av_fetch(av, n, 1));
                         }
                         break;
                       case FFI_PL_TYPE_SINT8:
-                        Newx(ptr, count, int8_t);
+                        ffi_pl_heap_add(ptr, count, int8_t);
                         for(n=0; n<count; n++)
                         {
                           ((int8_t*)ptr)[n] = SvIV(*av_fetch(av, n, 1));
                         }
                         break;
                       case FFI_PL_TYPE_UINT16:
-                        Newx(ptr, count, uint16_t);
+                        ffi_pl_heap_add(ptr, count, uint16_t);
                         for(n=0; n<count; n++)
                         {
                           ((uint16_t*)ptr)[n] = SvUV(*av_fetch(av, n, 1));
                         }
                         break;
                       case FFI_PL_TYPE_SINT16:
-                        Newx(ptr, count, int16_t);
+                        ffi_pl_heap_add(ptr, count, int16_t);
                         for(n=0; n<count; n++)
                         {
                           ((int16_t*)ptr)[n] = SvIV(*av_fetch(av, n, 1));
                         }
                         break;
                       case FFI_PL_TYPE_UINT32:
-                        Newx(ptr, count, uint32_t);
+                        ffi_pl_heap_add(ptr, count, uint32_t);
                         for(n=0; n<count; n++)
                         {
                           ((uint32_t*)ptr)[n] = SvUV(*av_fetch(av, n, 1));
                         }
                         break;
                       case FFI_PL_TYPE_SINT32:
-                        Newx(ptr, count, int32_t);
+                        ffi_pl_heap_add(ptr, count, int32_t);
                         for(n=0; n<count; n++)
                         {
                           ((int32_t*)ptr)[n] = SvIV(*av_fetch(av, n, 1));
                         }
                         break;
                       case FFI_PL_TYPE_UINT64:
-                        Newx(ptr, count, uint64_t);
+                        ffi_pl_heap_add(ptr, count, uint64_t);
                         for(n=0; n<count; n++)
                         {
                           ((uint64_t*)ptr)[n] = SvU64(*av_fetch(av, n, 1));
                         }
                         break;
                       case FFI_PL_TYPE_SINT64:
-                        Newx(ptr, count, int64_t);
+                        ffi_pl_heap_add(ptr, count, int64_t);
                         for(n=0; n<count; n++)
                         {
                           ((int64_t*)ptr)[n] = SvI64(*av_fetch(av, n, 1));
                         }
                         break;
                       case FFI_PL_TYPE_FLOAT:
-                        Newx(ptr, count, float);
+                        ffi_pl_heap_add(ptr, count, float);
                         for(n=0; n<count; n++)
                         {
                           ((float*)ptr)[n] = SvNV(*av_fetch(av, n, 1));
                         }
                         break;
                       case FFI_PL_TYPE_DOUBLE:
-                        Newx(ptr, count, double);
+                        ffi_pl_heap_add(ptr, count, double);
                         for(n=0; n<count; n++)
                         {
                           ((double*)ptr)[n] = SvNV(*av_fetch(av, n, 1));
                         }
                         break;
                       case FFI_PL_TYPE_OPAQUE:
-                        Newx(ptr, count, void*);
+                        ffi_pl_heap_add(ptr, count, void*);
                         for(n=0; n<count; n++)
                         {
                           SV *sv = *av_fetch(av, n, 1);
@@ -497,11 +497,11 @@
                         /* gh#236: lets hope the compiler is smart enough to opitmize this */
                         if(sizeof(long double) >= 16)
                         {
-                          Newx(ptr, count, long double);
+                          ffi_pl_heap_add(ptr, count, long double);
                         }
                         else
                         {
-                          Newx(ptr, count*16, char);
+                          ffi_pl_heap_add(ptr, count*16, char);
                         }
                         for(n=0; n<count; n++)
                         {
@@ -512,7 +512,7 @@
 #endif
 #ifdef FFI_PL_PROBE_COMPLEX
                       case FFI_PL_TYPE_COMPLEX_FLOAT:
-                        Newx(ptr, count, float complex);
+                        ffi_pl_heap_add(ptr, count, float complex);
                         for(n=0; n<count; n++)
                         {
                           SV *sv = *av_fetch(av, n, 1);
@@ -520,7 +520,7 @@
                         }
                         break;
                       case FFI_PL_TYPE_COMPLEX_DOUBLE:
-                        Newx(ptr, count, double complex);
+                        ffi_pl_heap_add(ptr, count, double complex);
                         for(n=0; n<count; n++)
                         {
                           SV *sv = *av_fetch(av, n, 1);
@@ -529,7 +529,7 @@
                         break;
 #endif
                       case FFI_PL_TYPE_STRING:
-                        Newx(ptr, count, char *);
+                        ffi_pl_heap_add(ptr, count, char *);
                         for(n=0; n<count; n++)
                         {
                           SV *sv = *av_fetch(av, n, 1);
@@ -552,10 +552,10 @@
                         break;
                       default:
                         Newxz(ptr, count*(1 << ((type_code & FFI_PL_SIZE_MASK)-1)), char);
+                        ffi_pl_heap_add_ptr(ptr);
                         warn("argument type not supported (%d)", i);
                         break;
                     }
-                    ffi_pl_heap_add_ptr(ptr);
                   }
                   else
                   {
@@ -1430,68 +1430,77 @@
                     count++;
                 }
                 AV *av;
-                SV **sv;
-                Newx(sv, count, SV*);
+                SV *rv;
+                /*
+                 * Build the array in place, already owned by a mortal
+                 * reference, so that if anything throws while the elements
+                 * are converted the partial array is freed with the rest
+                 * of the scope; there is no temporary buffer to leak.
+                 */
+                av = newAV();
+                rv = sv_2mortal(newRV_noinc((SV*)av));
+                if(count > 0)
+                  av_extend(av, count-1);
                 switch(type_code)
                 {
                   case FFI_PL_TYPE_UINT8 | FFI_PL_SHAPE_ARRAY:
                     for(i=0; i<count; i++)
                     {
-                      sv[i] = sv_2mortal( newSVuv( ((uint8_t*)result.pointer)[i] ));
+                      av_store(av, i, newSVuv( ((uint8_t*)result.pointer)[i] ));
                     }
                     break;
                   case FFI_PL_TYPE_SINT8 | FFI_PL_SHAPE_ARRAY:
                     for(i=0; i<count; i++)
                     {
-                      sv[i] = sv_2mortal( newSViv( ((int8_t*)result.pointer)[i] ) );
+                      av_store(av, i, newSViv( ((int8_t*)result.pointer)[i] ));
                     }
                     break;
                   case FFI_PL_TYPE_UINT16 | FFI_PL_SHAPE_ARRAY:
                     for(i=0; i<count; i++)
                     {
-                      sv[i] = sv_2mortal( newSVuv( ((uint16_t*)result.pointer)[i] ) );
+                      av_store(av, i, newSVuv( ((uint16_t*)result.pointer)[i] ));
                     }
                     break;
                   case FFI_PL_TYPE_SINT16 | FFI_PL_SHAPE_ARRAY:
                     for(i=0; i<count; i++)
                     {
-                      sv[i] = sv_2mortal( newSViv( ((int16_t*)result.pointer)[i] ) );
+                      av_store(av, i, newSViv( ((int16_t*)result.pointer)[i] ));
                     }
                     break;
                   case FFI_PL_TYPE_UINT32 | FFI_PL_SHAPE_ARRAY:
                     for(i=0; i<count; i++)
                     {
-                      sv[i] = sv_2mortal( newSVuv( ((uint32_t*)result.pointer)[i] ) );
+                      av_store(av, i, newSVuv( ((uint32_t*)result.pointer)[i] ));
                     }
                     break;
                   case FFI_PL_TYPE_SINT32 | FFI_PL_SHAPE_ARRAY:
                     for(i=0; i<count; i++)
                     {
-                      sv[i] = sv_2mortal( newSViv( ((int32_t*)result.pointer)[i] ) );
+                      av_store(av, i, newSViv( ((int32_t*)result.pointer)[i] ));
                     }
                     break;
                   case FFI_PL_TYPE_UINT64 | FFI_PL_SHAPE_ARRAY:
                     for(i=0; i<count; i++)
                     {
-                      sv[i] = sv_2mortal( newSVu64( ((uint64_t*)result.pointer)[i] ) );
+                      av_store(av, i, newSVu64( ((uint64_t*)result.pointer)[i] ));
                     }
                     break;
                   case FFI_PL_TYPE_SINT64 | FFI_PL_SHAPE_ARRAY:
                     for(i=0; i<count; i++)
                     {
-                      sv[i] = sv_2mortal( newSVi64( ((int64_t*)result.pointer)[i] ) );
+                      av_store(av, i, newSVi64( ((int64_t*)result.pointer)[i] ));
                     }
                     break;
                   case FFI_PL_TYPE_FLOAT | FFI_PL_SHAPE_ARRAY:
                     for(i=0; i<count; i++)
                     {
-                      sv[i] = sv_2mortal( newSVnv( ((float*)result.pointer)[i] ) );
+                      av_store(av, i, newSVnv( ((float*)result.pointer)[i] ));
                     }
                     break;
                   case FFI_PL_TYPE_DOUBLE | FFI_PL_SHAPE_ARRAY:
                     for(i=0; i<count; i++)
                     {
-                      sv[i] = sv_2mortal( newSVnv( ((double*)result.pointer)[i] ) );
+                      av_store(av, i, newSVnv( ((double*)result.pointer)[i] ));
                     }
                     break;
                   case FFI_PL_TYPE_STRING | FFI_PL_SHAPE_ARRAY:
@@ -1500,16 +1509,16 @@
                     {
                       if( ((void**)result.pointer)[i] == NULL)
                       {
-                        sv[i] = &PL_sv_undef;
+                        av_store(av, i, newSV(0));
                       }
                       else
                       {
                         switch(type_code) {
                           case FFI_PL_TYPE_STRING | FFI_PL_SHAPE_ARRAY:
-                            sv[i] = sv_2mortal( newSVpv( ((char**)result.pointer)[i], 0 ) );
+                            av_store(av, i, newSVpv( ((char**)result.pointer)[i], 0 ));
                             break;
                           case FFI_PL_TYPE_OPAQUE | FFI_PL_SHAPE_ARRAY:
-                            sv[i] = sv_2mortal( newSViv( PTR2IV( ((void**)result.pointer)[i] )) );
+                            av_store(av, i, newSViv( PTR2IV( ((void**)result.pointer)[i] )));
                             break;
                         }
                       }
@@ -1519,8 +1528,9 @@
                   case FFI_PL_TYPE_LONG_DOUBLE | FFI_PL_SHAPE_ARRAY:
                     for(i=0; i<count; i++)
                     {
-                      sv[i] = sv_2mortal(newSV(0));
-                      ffi_pl_long_double_to_perl(sv[i], &((long double*)result.pointer)[i]);
+                      SV *value = newSV(0);
+                      av_store(av, i, value);
+                      ffi_pl_long_double_to_perl(value, &((long double*)result.pointer)[i]);
                     }
                     break;
 #endif
@@ -1529,22 +1539,18 @@
                     for(i=0; i<count; i++)
                     {
                       SV *c[2];
-                      AV *av;
                       c[0] = sv_2mortal(newSVnv(((float*)result.pointer)[i*2]));
                       c[1] = sv_2mortal(newSVnv(((float*)result.pointer)[i*2+1]));
-                      av = av_make(2, c);
-                      sv[i] = sv_2mortal(newRV_noinc((SV*)av));
+                      av_store(av, i, newRV_noinc((SV*)av_make(2, c)));
                     }
                     break;
                   case FFI_PL_TYPE_COMPLEX_DOUBLE | FFI_PL_SHAPE_ARRAY:
                     for(i=0; i<count; i++)
                     {
                       SV *c[2];
-                      AV *av;
                       c[0] = sv_2mortal(newSVnv(((double*)result.pointer)[i*2]));
                       c[1] = sv_2mortal(newSVnv(((double*)result.pointer)[i*2+1]));
-                      av = av_make(2, c);
-                      sv[i] = sv_2mortal(newRV_noinc((SV*)av));
+                      av_store(av, i, newRV_noinc((SV*)av_make(2, c)));
                     }
                     break;
 #endif
@@ -1552,9 +1558,7 @@
                     warn("return type not supported");
                     XSRETURN_EMPTY;
                 }
-                av = av_make(count, sv);
-                Safefree(sv);
-                ST(0) = sv_2mortal(newRV_noinc((SV*)av));
+                ST(0) = rv;
                 XSRETURN(1);
               }
               break;

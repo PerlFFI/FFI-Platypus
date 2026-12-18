@@ -17,9 +17,69 @@ typedef struct {
    */
   int loaded_math_longdouble;
   AV* custom_keepers;
+  /*
+   * number of temporary heap allocations (see ffi_pl_heap_list in
+   * ffi_platypus.h) and lists of them that have not yet been freed.
+   * Used by the test suite to check that nothing leaks.
+   */
+  IV heap_live;
+  IV heap_lists_live;
 } my_cxt_t;
 
 START_MY_CXT
+
+static void
+ffi_pl_heap_list_clear(pTHX_ ffi_pl_heap_list *list)
+{
+  dMY_CXT;
+  while(list->head != NULL)
+  {
+    ffi_pl_heap *old = list->head;
+    list->head = old->_next;
+    Safefree(old->_this);
+    if(old != &list->first)
+      Safefree(old);
+    MY_CXT.heap_live--;
+  }
+}
+
+/*
+ * Runs when the scope the call was made in is left, whether normally
+ * or because an exception is unwinding it.
+ */
+static void
+ffi_pl_heap_list_destroy(pTHX_ void *ptr)
+{
+  dMY_CXT;
+  ffi_pl_heap_list *list = (ffi_pl_heap_list*) ptr;
+  ffi_pl_heap_list_clear(aTHX_ list);
+  Safefree(list);
+  MY_CXT.heap_lists_live--;
+}
+
+static ffi_pl_heap_list *
+ffi_pl_heap_list_push(pTHX_ ffi_pl_heap_list *list, void *ptr)
+{
+  dMY_CXT;
+  ffi_pl_heap *n;
+  if(list == NULL)
+  {
+    Newx(list, 1, ffi_pl_heap_list);
+    list->head = NULL;
+    MY_CXT.heap_lists_live++;
+    SAVEDESTRUCTOR_X(ffi_pl_heap_list_destroy, list);
+    n = &list->first;
+  }
+  else
+  {
+    Newx(n, 1, ffi_pl_heap);
+  }
+  n->_this = ptr;
+  n->_next = list->head;
+  list->head = n;
+  MY_CXT.heap_live++;
+  return list;
+}
 
 XS(ffi_pl_sub_call)
 {
@@ -70,6 +130,8 @@ BOOT:
   MY_CXT.current_argv           = NULL;
   MY_CXT.loaded_math_longdouble = 0;
   MY_CXT.custom_keepers         = get_av("FFI::Platypus::keep", GV_ADD);
+  MY_CXT.heap_live              = 0;
+  MY_CXT.heap_lists_live        = 0;
   PERL_MATH_INT64_LOAD_OR_CROAK;
 
   stash = gv_stashpv("FFI::Platypus", TRUE);
@@ -82,6 +144,8 @@ CLONE(...)
   CODE:
     MY_CXT_CLONE;
     MY_CXT.custom_keepers         = get_av("FFI::Platypus::keep", GV_ADD);
+    MY_CXT.heap_live              = 0;
+    MY_CXT.heap_lists_live        = 0;
 
 INCLUDE: ../../xs/DL.xs
 INCLUDE: ../../xs/Internal.xs

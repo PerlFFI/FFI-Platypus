@@ -355,37 +355,50 @@ typedef struct _ffi_pl_record_member {
 
 #define ffi_pl_arguments_pointers(arguments) ((void**)&arguments->slot[arguments->count])
 
+/*
+ * Temporary heap allocations made while dispatching one call (argument
+ * arrays, and everything Newx_or_alloca allocates when alloca is not
+ * available) are kept on a list owned by that call.  The list is
+ * created on the first allocation, and a destructor that frees whatever
+ * is still on it is put on the savestack, so that the allocations are
+ * released even if a Perl exception unwinds through the call (from
+ * argument conversion, magic, overloading or a custom type handler).
+ * On the normal path ffi_pl_heap_free() releases the allocations
+ * eagerly, and the destructor later finds the list empty.  Calls that
+ * make no heap allocations (the usual case with alloca) pay nothing.
+ *
+ * The dispatch code in ffi_platypus_call.h declares
+ *
+ *   ffi_pl_heap_list *heap = NULL;
+ *
+ * and the functions used here are defined in lib/FFI/Platypus.xs.
+ */
+
 typedef struct _ffi_pl_heap {
   void *_this;
-  void *_next;
+  struct _ffi_pl_heap *_next;
 } ffi_pl_heap;
 
-#define ffi_pl_heap_add(ptr, count, type) { \
-  ffi_pl_heap *n;                           \
-  Newx(ptr, count, type);                   \
-  Newx(n, 1, ffi_pl_heap);                  \
-  n->_this = ptr;                           \
-  n->_next = (void*) heap;                  \
-  heap = n;                                 \
-}
+typedef struct _ffi_pl_heap_list {
+  ffi_pl_heap *head;
+  /* the first node lives here, so a call with just one allocation does not need another */
+  ffi_pl_heap first;
+} ffi_pl_heap_list;
 
-#define ffi_pl_heap_add_ptr(ptr) {          \
-  ffi_pl_heap *n;                           \
-  Newx(n, 1, ffi_pl_heap);                  \
-  n->_this = ptr;                           \
-  n->_next = (void*) heap;                  \
-  heap = n;                                 \
-}
+#define ffi_pl_heap_add_ptr(ptr) STMT_START {                 \
+  heap = ffi_pl_heap_list_push(aTHX_ heap, (void*)(ptr));     \
+} STMT_END
 
-#define ffi_pl_heap_free() {                \
-  while(heap != NULL)                       \
-  {                                         \
-    ffi_pl_heap *old = heap;                \
-    heap = (ffi_pl_heap *) old->_next;      \
-    Safefree(old->_this);                   \
-    Safefree(old);                          \
-  }                                         \
-}
+/* register the allocation before anything that might die can run */
+#define ffi_pl_heap_add(ptr, count, type) STMT_START {        \
+  Newx(ptr, count, type);                                     \
+  ffi_pl_heap_add_ptr(ptr);                                   \
+} STMT_END
+
+#define ffi_pl_heap_free() STMT_START {                       \
+  if(heap != NULL)                                            \
+    ffi_pl_heap_list_clear(aTHX_ heap);                       \
+} STMT_END
 
 #define ffi_pl_croak                        \
   ffi_pl_heap_free();                       \
