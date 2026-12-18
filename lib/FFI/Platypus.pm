@@ -1343,6 +1343,14 @@ sub abi
   $self;
 }
 
+# See _interpreter in Platypus.xs.  Objects of this class are never
+# copied into a new thread.
+package FFI::Platypus::_Interp;
+
+sub CLONE_SKIP { 1 }
+
+package FFI::Platypus;
+
 sub DESTROY
 {
   my($self) = @_;
@@ -1363,6 +1371,9 @@ sub DESTROY
       my $handle = $self->{handles}->{$key};
       next unless $handle;
       next unless ($handle_owner->{$key}||0) == $me;
+      # while this interpreter is being destroyed a thread it created may
+      # still call functions attached from this library, so leave it loaded
+      next if _global_destruction();
       FFI::Platypus::DL::dlclose($handle);
     }
     delete $self->{handles};

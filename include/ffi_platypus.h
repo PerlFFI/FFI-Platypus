@@ -242,7 +242,7 @@ typedef struct _ffi_pl_function {
   ffi_cif ffi_cif;
   ffi_pl_type *return_type;
 #ifdef USE_ITHREADS
-  void *owner;    /* the PerlInterpreter that created this function */
+  UV owner;       /* id of the interpreter that created this function, see ffi_pl_interpreter_id */
   int uses_perl;  /* has a custom type, whose handlers are SVs owned by owner */
 #endif
   ffi_pl_type *argument_types[0];
@@ -251,16 +251,32 @@ typedef struct _ffi_pl_function {
 /*
  * Under ithreads an attached function can be called from a child thread,
  * but if it has custom types it would use SVs owned by the interpreter
- * that created it, so refuse.  An attached function is never freed, so
- * reading its fields from a child is safe.  (Function and type objects
+ * that created it, so refuse.  The owner is a process-wide unique id
+ * (never reused, unlike the address of the interpreter), so it is still
+ * correct if the creator has exited.  An attached function and what it
+ * depends on are never freed by the creating interpreter's destruction
+ * (see DESTROY in xs/Type.xs and FFI::Platypus), so reading its fields
+ * from a child is safe.  (Function and type objects
  * themselves are not cloned into a child, see CLONE_SKIP in
  * FFI::Platypus::Function and FFI::Platypus::Type.)  Without ithreads
  * this compiles to nothing.
  */
+/*
+ * Class names are used by attached functions that a child thread may still
+ * call after the interpreter that made them has exited, so under ithreads
+ * they are not freed when an interpreter is being destroyed.  Without
+ * ithreads this is plain free.
+ */
+#ifdef USE_ITHREADS
+#define FFI_PL_FREE_CLASS(p) STMT_START { if(!PL_dirty) free(p); } STMT_END
+#else
+#define FFI_PL_FREE_CLASS(p) free(p)
+#endif
+
 #ifdef USE_ITHREADS
 #define FFI_PL_CHECK_FUNCTION_OWNER(f) \
   STMT_START { \
-    if((f)->uses_perl && (f)->owner != (void*)aTHX) \
+    if((f)->uses_perl && (f)->owner != ffi_pl_interpreter_id(aTHX)) \
       croak("function with custom types was created in another thread and cannot be called from this one"); \
   } STMT_END
 #else

@@ -8,8 +8,12 @@ Revision history for {{$dist->name}}
     reference count (gh#417).  Types that are cached or aliased in the
     parent are parsed again in the child, except for aliases, which
     are reported as unavailable.  An attached function with custom
-    types croaks when called from another thread.  None of this is
-    built or run on a perl without threads
+    types croaks when called from another thread, including after the
+    thread that attached it has exited.  Threads that attached functions
+    leave the libraries and class names they use in place when they exit,
+    as a thread they created may still call them.  Ownership is tracked
+    with an id that is never reused.  None of this is built or run on a
+    perl without threads
 
 2.15_01   2026-12-18 04:12:30 -0700
   - Skip the walk over the arguments after the native call for

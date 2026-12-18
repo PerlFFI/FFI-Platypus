@@ -66,7 +66,7 @@ new(class, platypus, address, abi, var_fixed_args, return_type, ...)
     self->address = address;
     self->return_type = return_type;
 #ifdef USE_ITHREADS
-    self->owner = (void*)aTHX;
+    self->owner = ffi_pl_interpreter_id(aTHX);
     self->uses_perl = (return_type->type_code & FFI_PL_SHAPE_MASK) == FFI_PL_SHAPE_CUSTOM_PERL;
     for(i=0; i<(items-6); i++)
     {

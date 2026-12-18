@@ -28,6 +28,42 @@ typedef struct {
 
 START_MY_CXT
 
+#ifdef USE_ITHREADS
+
+/*
+ * A process-wide unique id for the interpreter running the code, assigned on
+ * first use and never reused.  (The address of an interpreter is reused once
+ * the interpreter has been destroyed, which is not good enough for an
+ * ownership tag that can outlive its interpreter.)  It is kept as a blessed
+ * reference in PL_modglobal.  FFI::Platypus::_Interp has CLONE_SKIP, so a
+ * new interpreter gets a placeholder that is not an object instead of a copy
+ * and assigns its own id when it is first asked.  That does not depend on
+ * the order in which CLONE hooks run.
+ */
+static UV ffi_pl_next_interpreter_id = 0;
+
+static UV
+ffi_pl_interpreter_id(pTHX)
+{
+  SV **svp = hv_fetch(PL_modglobal, "FFI::Platypus::_interpreter", 27, 1);
+  if(svp == NULL)
+    croak("unable to identify the interpreter");
+  if(!(SvROK(*svp) && SvOBJECT(SvRV(*svp))))
+  {
+    UV id;
+    SV *rv;
+    OP_REFCNT_LOCK;
+    id = ++ffi_pl_next_interpreter_id;
+    OP_REFCNT_UNLOCK;
+    rv = sv_bless(newRV_noinc(newSVuv(id)), gv_stashpv("FFI::Platypus::_Interp", GV_ADD));
+    sv_setsv(*svp, rv);
+    SvREFCNT_dec(rv);
+  }
+  return SvUV(SvRV(*svp));
+}
+
+#endif
+
 static void
 ffi_pl_heap_list_clear(pTHX_ ffi_pl_heap_list *list)
 {
@@ -147,7 +183,15 @@ UV
 _interpreter()
   CODE:
     /* identifies the interpreter (thread) running this code; see FFI::Platypus::DESTROY */
-    RETVAL = PTR2UV(aTHX);
+    RETVAL = ffi_pl_interpreter_id(aTHX);
+  OUTPUT:
+    RETVAL
+
+int
+_global_destruction()
+  CODE:
+    /* true once this interpreter is being torn down (and another thread may still use what it made) */
+    RETVAL = PL_dirty ? 1 : 0;
   OUTPUT:
     RETVAL
 

@@ -296,7 +296,7 @@ DESTROY(self)
     ||      self->type_code == FFI_PL_TYPE_RECORD_VALUE)
     {
       if(self->extra[0].record.class != NULL)
-        free(self->extra[0].record.class);
+        FFI_PL_FREE_CLASS(self->extra[0].record.class);
     }
     else
     {
@@ -315,13 +315,13 @@ DESTROY(self)
             if(custom->native_to_perl != NULL)
               SvREFCNT_dec(custom->native_to_perl);
             if(self->extra[0].record.class != NULL)
-              free(self->extra[0].record.class);
+              FFI_PL_FREE_CLASS(self->extra[0].record.class);
           }
           break;
         case FFI_PL_SHAPE_OBJECT:
           {
             if(self->extra[0].object.class != NULL)
-              free(self->extra[0].object.class);
+              FFI_PL_FREE_CLASS(self->extra[0].object.class);
           }
           break;
         default:

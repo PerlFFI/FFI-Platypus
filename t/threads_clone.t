@@ -199,4 +199,65 @@ subtest 'resources acquired in CLONE hooks' => sub {
   is $hook_ffi->function( f0 => ['uint8'] => 'uint8' )->call(5), 5, 'parent library still loaded';
 };
 
+subtest 'interpreter identities are never reused' => sub {
+  my %seen = ( FFI::Platypus::_interpreter() => 1 );
+  my $reused = 0;
+  # threads that are created and joined one after another tend to be
+  # given the same interpreter address, which is not an identity
+  foreach (1..30)
+  {
+    my $id = in_thread { FFI::Platypus::_interpreter() };
+    $reused++ if $seen{$id}++;
+  }
+  is $reused, 0, 'every thread has its own id';
+  is FFI::Platypus::_interpreter(), FFI::Platypus::_interpreter(), 'stable within a thread';
+};
+
+subtest 'attachments inherited by a thread that outlives its creator' => sub {
+  {
+    package ThrObj;
+    sub new { my($class, $v) = @_; bless \$v, $class }
+  }
+
+  my $to_b   = Thread::Queue->new;
+  my $from_b = Thread::Queue->new;
+
+  my $a = threads->create(sub {
+    # a library that only this thread has loaded
+    my $ffi = FFI::Platypus->new( api => 2, lib => $lib );
+    $ffi->type( 'object(ThrObj,uint8)' => 'thr_obj_t' );
+    $ffi->custom_type( thr_plus1 => { native_type => 'uint8', perl_to_native => sub { $_[0] + 1 } } );
+    $ffi->attach( [ f0 => 'nest_plain'  ] => ['uint8']       => 'uint8' );
+    $ffi->attach( [ f0 => 'nest_obj'    ] => ['thr_obj_t']   => 'uint8' );
+    $ffi->attach( [ f0 => 'nest_custom' ] => ['thr_plus1']   => 'uint8' );
+
+    my $b = threads->create(sub {
+      $from_b->enqueue('ready');
+      $to_b->dequeue;  # the thread that created the attachments has gone
+
+      my $result = join ',',
+        nest_plain(1),
+        nest_obj(ThrObj->new(2)),
+        (eval { nest_custom(3); 'ok' } ? 'ok' : "$@" =~ /another thread/ ? 'refused' : "unexpected: $@");
+
+      # more threads, made from this one after the creator has gone
+      my @refused = map {
+        my $thr = threads->create(sub { eval { nest_custom(1); 'ok' } ? 'ok' : "$@" =~ /another thread/ ? 'refused' : "unexpected: $@" });
+        $thr->join;
+      } 1..20;
+      my %count;
+      $count{$_}++ for @refused;
+
+      $from_b->enqueue(join ';', $result, map { "$_=$count{$_}" } sort keys %count);
+    });
+    $b->detach;
+    1;
+  });
+
+  is $from_b->dequeue, 'ready', 'nested thread started';
+  $a->join;  # the creator of the attachments exits, and is destroyed
+  $to_b->enqueue('go');
+  is $from_b->dequeue, '1,2,refused;refused=20', 'attachments still work, custom types are refused, in every thread';
+};
+
 done_testing;
