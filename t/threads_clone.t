@@ -336,9 +336,13 @@ package Foo::ThrBundle;
 use strict;
 use warnings;
 use FFI::Platypus;
-my $ffi = FFI::Platypus->new( api => 2 );
-$ffi->bundle;
-$ffi->attach( bundle_state => [] => 'sint32' );
+sub load
+{
+  my($class, $name) = @_;
+  my $ffi = FFI::Platypus->new( api => 2 );
+  $ffi->bundle;
+  $ffi->attach( [ bundle_state => $name ] => [] => 'sint32' );
+}
 1;
 EOF
 
@@ -359,15 +363,16 @@ our $DIR;
 { export => ['ffi_pl_bundle_init','ffi_pl_bundle_fini','bundle_state'], source => ["$DIR/*.c"] };
 EOF
 
-  # the module is loaded, and its library built, by the thread that
-  # creates the second one
+  # build the library here, not in a thread
+  local @INC = ("$root/lib", @INC);
+  my $out = capture_merged { require Foo::ThrBundle; Foo::ThrBundle->load('main_state') };
+  is Foo::ThrBundle::main_state(), 42, 'bundle initialized' or diag $out;
+
+  # the thread that creates the second one loads it again, and its
+  # finalizer is run when that thread is destroyed
   my $result = after_creator_exits(
-    sub {
-      unshift @INC, "$root/lib";
-      my $out = capture_merged { require Foo::ThrBundle };
-      die "unable to load the bundle: $out" unless Foo::ThrBundle::bundle_state() == 42;
-    },
-    sub { Foo::ThrBundle::bundle_state() },
+    sub { Foo::ThrBundle->load('thr_state') },
+    sub { Foo::ThrBundle::thr_state() },
   );
   is $result, 42, 'finalizer has not run while a descendant of its thread can use the library';
 };
