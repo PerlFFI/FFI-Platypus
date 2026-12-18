@@ -23,7 +23,19 @@ Reverse-dependency lists were fetched from MetaCPAN on 2026-12-18 (`data/list-*.
   Output: `data/static.tsv`.
 * `table-B-scripts/` plus `data/table-B.tsv`: bindings built from tables and loops in 30 dists,
   recovered by reading the source (text parsers and hand transcription).
-* `aggregate.pl` merges these into `data/bindings-platypus.tsv` and `data/aggregate.txt`.
+* `data/table-dyn.tsv`: 12 table-driven dists recorded by loading them under `SurveyRecorder.pm`
+  in its stubbed-library mode, where every native symbol points at `stub.c` (it returns 0, or a
+  high version number for version queries). The dists are AI-TensorFlow-Libtensorflow, DBD-DuckDB,
+  DBIO-DuckDB, Git-Libgit2, RDF-Cowl, Raylib-FFI, SDL2-FFI, Sodium-FFI, Term-Caca, Termbox,
+  Wasm and Z3-FFI. Nothing was built or installed from them.
+  - `SURVEY_CALL=Git::Libgit2::FFI::ffi` triggers that dist's lazy binding.
+  - `SURVEY_PRE=SodiumConst.pl` predefines Sodium-FFI's build-time constants.
+  - SDL2-FFI's `experimental => 2` is dropped, because Platypus 2.x refuses it.
+  - FFI::C's internal struct accessors are filtered out.
+  - Load logs are in `data/dyn-status/`.
+* `aggregate.pl` merges these into `data/bindings-platypus.tsv` and `data/aggregate.txt`, with
+  `table-dyn.tsv` and `table-B.tsv` taking precedence over `static.tsv`. The `*-v1` files are
+  the first version, which used static extraction only.
 * `SurveyRecorder.pm` is a recorder that hooks `FFI::Platypus::function`/`attach`. It has a
   stubbed-library mode, which was written but **not** run across all of CPAN, and a
   `SURVEY_REAL=1` mode that counts calls per binding against the real libraries

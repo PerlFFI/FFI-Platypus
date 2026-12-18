@@ -61,11 +61,20 @@ our @STUBBED;
 require FFI::Platypus;
 require FFI::Platypus::Function;
 require FFI::Platypus::DL;
+require FFI::Platypus::Bundle;
+require FFI::Platypus::Constant;
 
 my $stub_addr = do {
   my $h = FFI::Platypus::DL::dlopen($STUB_LIB, FFI::Platypus::DL::RTLD_PLATYPUS_DEFAULT()) or die "dlopen stub";
   FFI::Platypus::DL::dlsym($h, 'ffi_survey_stub') or die "dlsym stub";
 };
+my($stub_vstr, $stub_99) = do {
+  my $h = FFI::Platypus::DL::dlopen($STUB_LIB, FFI::Platypus::DL::RTLD_PLATYPUS_DEFAULT());
+  (FFI::Platypus::DL::dlsym($h, 'ffi_survey_stub_version_string'), FFI::Platypus::DL::dlsym($h, 'ffi_survey_stub_99'));
+};
+# stand-in for a missing symbol: version queries get a high version so
+# version-gated bindings are still created; everything else returns 0
+sub _stub_for { my $n = shift // ''; $n =~ /version_string|version_str$/i ? $stub_vstr : $n =~ /version_(major|minor)|_version$|version_number/i ? $stub_99 : $stub_addr }
 
 sub norm
 {
@@ -125,15 +134,23 @@ package FFI::Platypus {
   no warnings 'redefine';
 
   unless($SurveyRecorder::REAL) {
-    *FFI::Platypus::find_symbol = sub { $stub_addr };
+    my $orig_find_symbol = \&FFI::Platypus::find_symbol;
+    *FFI::Platypus::find_symbol = sub { my $a = eval { $orig_find_symbol->(@_) }; defined $a ? $a : SurveyRecorder::_stub_for($_[1]) };
     *FFI::Platypus::lib = sub {
       my($self, @new) = @_;
       push @{ $self->{lib} }, map { ref $_ eq 'CODE' ? (eval { $_->() } // $STUB_LIB) : $_ } @new if @new;
       @{ $self->{lib} || [] };
     };
-    *FFI::Platypus::bundle = sub { my $self = shift; push @{$self->{lib}}, $STUB_LIB; $self };
+    my $orig_bundle = \&FFI::Platypus::bundle;
+    *FFI::Platypus::bundle = sub {
+      my $pkg = ref $_[1] eq 'ARRAY' ? $_[1][0] : (defined $_[1] && !ref $_[1] ? $_[1] : caller);
+      goto &$orig_bundle if $pkg =~ /^FFI::(Platypus|C|Build)\b/;
+      my $self = shift; push @{$self->{lib}}, $STUB_LIB; $self };
     *FFI::Platypus::find_lib = sub { my $self = shift; $self->lib($STUB_LIB); $self };
   }
+
+  my $orig_new = \&FFI::Platypus::new;
+  *FFI::Platypus::new = sub { my($class, %args) = @_; delete $args{experimental}; $orig_new->($class, %args) };
 
   my $orig_function = \&FFI::Platypus::function;
   *FFI::Platypus::function = sub {

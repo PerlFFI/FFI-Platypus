@@ -1,0 +1,7 @@
+Raylib-FFI	OK	Raylib::App
+Raylib-FFI	OK	Raylib::Color
+Raylib-FFI	OK	Raylib::FFI
+Raylib-FFI	OK	Raylib::Keyboard
+Raylib-FFI	OK	Raylib::Text
+Raylib-FFI	OK	Raylib::Texture
+Raylib-FFI	STUBBED	

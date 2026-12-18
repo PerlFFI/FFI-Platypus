@@ -1,0 +1,132 @@
+
+== consumer: 3654 bindings, 2799 resolved, 855 unresolved, 63 dists
+  tier (exclusive): numeric=246, +opaque=950, +string=509, +object=234, variadic=40, ineligible=820
+  cumulative arity<=3, % of resolved: numeric 8.4%, +opaque 37.8%, +string 53.4%, +object 60.8%
+  cumulative arity<=4, % of resolved: numeric 8.6%, +opaque 39.5%, +string 56.8%, +object 64.5%
+  Affix v1.4.4 fast set would cover: 77 (2.8% of resolved)
+  ineligible reasons: custom type=438, pointer to data=300, array=42, closure=40
+  top signatures:
+      183  sint32(opaque)                                     +opaque
+      125  sint32(custom<opaque>)                             ineligible
+      120  opaque(opaque)                                     +opaque
+       86  void(opaque)                                       +opaque
+       70  string(opaque)                                     +string
+       63  sint32(opaque,string)                              +string
+       55  sint32(opaque,opaque)                              +opaque
+       38  sint32()                                           numeric
+       36  opaque(opaque,opaque)                              +opaque
+       34  string()                                           +string
+       33  sint32(opaque,sint32)                              +opaque
+       30  sint32(sint32)                                     numeric
+       28  uint32(object<opaque>,uint32)                      +object
+       26  void(opaque,string)                                +string
+       25  opaque()                                           +opaque
+       24  void(opaque,opaque)                                +opaque
+       23  opaque(opaque,string)                              +string
+       23  void()                                             numeric
+       22  sint32(custom<opaque>,string)                      ineligible
+       21  opaque(opaque,sint32)                              +opaque
+
+== infra: 74 bindings, 60 resolved, 14 unresolved, 15 dists
+  tier (exclusive): numeric=0, +opaque=9, +string=7, +object=25, variadic=0, ineligible=19
+  cumulative arity<=3, % of resolved: numeric 0.0%, +opaque 15.0%, +string 26.7%, +object 65.0%
+  cumulative arity<=4, % of resolved: numeric 0.0%, +opaque 15.0%, +string 26.7%, +object 68.3%
+  Affix v1.4.4 fast set would cover: 0 (0.0% of resolved)
+  ineligible reasons: custom type=10, pointer to data=4, other=2, array=2, closure=1
+  top signatures:
+        7  sint64(object<opaque>)                             +object
+        5  sint32(object<opaque>)                             +object
+        4  uint64(object<opaque>)                             +object
+        3  uint32(object<opaque>)                             +object
+        3  void(object<opaque>)                               +object
+        2  opaque()                                           +opaque
+        2  opaque(opaque)                                     +opaque
+        2  opaque(string)                                     +string
+        2  uint64(string,uint64,uint64,object<opaque>)        +object
+        2  void(custom<opaque>,string,string)                 ineligible
+        2  void(opaque)                                       +opaque
+        1  <member>*(opaque)                                  ineligible
+        1  <member>*(opaque,<member>*,uint64)                 ineligible
+        1  custom<opaque>()                                   ineligible
+        1  opaque(custom<opaque>,string)                      ineligible
+        1  opaque(opaque,<member>*,uint64)                    ineligible
+        1  opaque(opaque,<member>[],uint64)                   ineligible
+        1  opaque(opaque,sint32,uint64)                       +opaque
+        1  opaque(opaque,uint8[],uint64)                      ineligible
+        1  opaque(sint32)                                     +opaque
+
+== RiceMath: 90 bindings, 24 resolved, 66 unresolved, 47 dists
+  tier (exclusive): numeric=5, +opaque=0, +string=19, +object=0, variadic=0, ineligible=0
+  cumulative arity<=3, % of resolved: numeric 20.8%, +opaque 20.8%, +string 100.0%, +object 100.0%
+  cumulative arity<=4, % of resolved: numeric 20.8%, +opaque 20.8%, +string 100.0%, +object 100.0%
+  Affix v1.4.4 fast set would cover: 5 (20.8% of resolved)
+  ineligible reasons: 
+  top signatures:
+       17  string(sint32)                                     +string
+        5  sint32(sint32)                                     numeric
+        2  string()                                           +string
+
+== per dist (consumer)
+  Geo-GDAL-FFI                         n=1104 unres=  1 num= 44 +opq=623 +str=230 +obj=  0 va=  0 inel= 206 affix=11
+  RDF-Cowl                             n= 429 unres=419 num=  0 +opq=  1 +str=  0 +obj=  7 va=  0 inel=   2 affix=0
+  Archive-Libarchive                   n= 389 unres=  4 num=  1 +opq=  7 +str= 25 +obj=  2 va=  1 inel= 349 affix=0
+  TCOD                                 n= 189 unres=144 num= 30 +opq=  3 +str=  8 +obj=  0 va=  0 inel=   4 affix=7
+  PDFio-FFI                            n= 183 unres=  0 num=  0 +opq=  0 +str=  0 +obj=183 va=  0 inel=   0 affix=0
+  AI-TensorFlow-Libtensorflow          n= 135 unres=118 num=  2 +opq=  1 +str=  1 +obj= 11 va=  0 inel=   2 affix=0
+  Crypto-Utils                         n=  97 unres=  0 num=  0 +opq= 55 +str= 23 +obj=  0 va=  0 inel=  19 affix=0
+  ZMQ-FFI                              n=  96 unres=  0 num=  4 +opq= 54 +str= 29 +obj=  0 va=  0 inel=   9 affix=0
+  Wasm                                 n=  95 unres= 48 num=  0 +opq=  3 +str=  0 +obj=  0 va=  0 inel=  44 affix=0
+  GlusterFS-GFAPI-FFI                  n=  90 unres= 17 num=  2 +opq= 27 +str= 34 +obj=  0 va=  0 inel=  10 affix=0
+  Audio-SunVox-FFI                     n=  87 unres=  0 num= 58 +opq=  7 +str= 17 +obj=  0 va=  0 inel=   5 affix=38
+  Udev-FFI                             n=  67 unres=  0 num=  0 +opq= 36 +str= 31 +obj=  0 va=  0 inel=   0 affix=0
+  Geo-H3-FFI                           n=  52 unres=  7 num= 31 +opq=  0 +str=  2 +obj=  0 va=  0 inel=  12 affix=3
+  CurlEasy                             n=  43 unres=  1 num=  0 +opq=  3 +str=  2 +obj=  6 va= 28 inel=   3 affix=0
+  Term-Caca                            n=  41 unres= 12 num=  0 +opq= 22 +str=  4 +obj=  0 va=  0 inel=   3 affix=0
+  NewFangle                            n=  39 unres=  0 num=  0 +opq=  0 +str=  4 +obj= 20 va=  0 inel=  15 affix=0
+  Geo-LibProj-FFI                      n=  39 unres= 13 num=  1 +opq= 13 +str=  4 +obj=  0 va=  0 inel=   8 affix=0
+  AI-XGBoost                           n=  36 unres=  0 num=  0 +opq=  6 +str=  6 +obj=  0 va=  0 inel=  24 affix=0
+  Termbox                              n=  33 unres=  7 num= 18 +opq=  0 +str=  5 +obj=  0 va=  0 inel=   3 affix=5
+  KeyNub-LicDongle                     n=  30 unres=  0 num=  5 +opq=  8 +str=  4 +obj=  0 va=  0 inel=  13 affix=4
+  Text-Bidi                            n=  27 unres=  0 num=  9 +opq= 11 +str=  3 +obj=  0 va=  0 inel=   4 affix=6
+  MIDI-RtMidi-FFI                      n=  27 unres=  0 num=  0 +opq=  1 +str=  5 +obj=  0 va=  0 inel=  21 affix=0
+  Lib-CPUInfo                          n=  26 unres= 12 num= 14 +opq=  0 +str=  0 +obj=  0 va=  0 inel=   0 affix=0
+  SDL2-FFI                             n=  23 unres=  7 num=  0 +opq=  4 +str=  3 +obj=  0 va=  9 inel=   0 affix=0
+  GS1-SyntaxEngine-FFI                 n=  23 unres=  0 num=  1 +opq= 13 +str=  9 +obj=  0 va=  0 inel=   0 affix=0
+  NewRelic-Agent-FFI                   n=  20 unres=  0 num=  9 +opq=  1 +str= 10 +obj=  0 va=  0 inel=   0 affix=1
+  Audio-Chromaprint                    n=  20 unres=  0 num=  0 +opq= 12 +str=  4 +obj=  0 va=  0 inel=   4 affix=0
+  LibYAML-FFI                          n=  19 unres= 19 num=  0 +opq=  0 +str=  0 +obj=  0 va=  0 inel=   0 affix=0
+  POSIX-At                             n=  16 unres=  0 num=  0 +opq=  0 +str=  0 +obj=  0 va=  0 inel=  16 affix=0
+  Tailscale                            n=  13 unres=  0 num=  0 +opq= 10 +str=  3 +obj=  0 va=  0 inel=   0 affix=0
+  Time-FFI                             n=  13 unres=  0 num=  0 +opq=  0 +str=  0 +obj=  0 va=  0 inel=  13 affix=0
+  Lib-PWQuality                        n=  11 unres= 10 num=  0 +opq=  0 +str=  1 +obj=  0 va=  0 inel=   0 affix=0
+  Log-Any-Adapter-MacOS-OSLog          n=  11 unres=  0 num=  0 +opq=  0 +str= 11 +obj=  0 va=  0 inel=   0 affix=0
+  UUID-FFI                             n=  11 unres=  0 num=  0 +opq= 10 +str=  1 +obj=  0 va=  0 inel=   0 affix=0
+  Games-Mahjongg-Solver-deBondt-FFI    n=  10 unres=  0 num=  1 +opq=  0 +str=  0 +obj=  0 va=  0 inel=   9 affix=0
+  Text-Hunspell-FFI                    n=   9 unres=  0 num=  0 +opq=  1 +str=  3 +obj=  0 va=  0 inel=   5 affix=0
+  Sodium-FFI                           n=   8 unres=  2 num=  5 +opq=  0 +str=  1 +obj=  0 va=  0 inel=   0 affix=1
+  YaraFFI                              n=   8 unres=  0 num=  2 +opq=  2 +str=  1 +obj=  0 va=  0 inel=   3 affix=0
+  Finance-Libdogecoin                  n=   8 unres=  0 num=  2 +opq=  0 +str=  6 +obj=  0 va=  0 inel=   0 affix=0
+  Intertangle-API-Gtk3                 n=   7 unres=  0 num=  0 +opq=  7 +str=  0 +obj=  0 va=  0 inel=   0 affix=0
+  YAMLStar                             n=   7 unres=  0 num=  0 +opq=  1 +str=  5 +obj=  0 va=  0 inel=   1 affix=0
+  Acme-Color-Rust                      n=   6 unres=  6 num=  0 +opq=  0 +str=  0 +obj=  0 va=  0 inel=   0 affix=0
+  JavonetPerlSdk                       n=   6 unres=  0 num=  0 +opq=  0 +str=  4 +obj=  0 va=  0 inel=   2 affix=0
+  Memcached-RateLimit                  n=   6 unres=  0 num=  0 +opq=  0 +str=  1 +obj=  5 va=  0 inel=   0 affix=0
+  File-LibMagic-FFI                    n=   5 unres=  0 num=  0 +opq=  2 +str=  3 +obj=  0 va=  0 inel=   0 affix=0
+  SQL-AST-Simple                       n=   5 unres=  0 num=  0 +opq=  1 +str=  0 +obj=  0 va=  0 inel=   4 affix=0
+  Unix-Groups-FFI                      n=   4 unres=  0 num=  0 +opq=  0 +str=  1 +obj=  0 va=  0 inel=   3 affix=0
+  STRling                              n=   3 unres=  0 num=  1 +opq=  2 +str=  0 +obj=  0 va=  0 inel=   0 affix=0
+  Environment-Is                       n=   3 unres=  0 num=  3 +opq=  0 +str=  0 +obj=  0 va=  0 inel=   0 affix=0
+  Bio-SeqAlignment-Components-Libraries-edlib n=   3 unres=  3 num=  0 +opq=  0 +str=  0 +obj=  0 va=  0 inel=   0 affix=0
+  Git-Libgit2                          n=   3 unres=  1 num=  0 +opq=  0 +str=  0 +obj=  0 va=  2 inel=   0 affix=0
+  YAMLScript                           n=   3 unres=  0 num=  0 +opq=  1 +str=  1 +obj=  0 va=  0 inel=   1 affix=0
+  DBIO-DuckDB                          n=   2 unres=  0 num=  0 +opq=  1 +str=  0 +obj=  0 va=  0 inel=   1 affix=0
+  SQL-Formatter                        n=   2 unres=  0 num=  0 +opq=  1 +str=  1 +obj=  0 va=  0 inel=   0 affix=0
+  Phash-FFI                            n=   2 unres=  0 num=  1 +opq=  0 +str=  0 +obj=  0 va=  0 inel=   1 affix=1
+  YAMLScript-FFI                       n=   2 unres=  0 num=  0 +opq=  0 +str=  1 +obj=  0 va=  0 inel=   1 affix=0
+  Z3-FFI                               n=   2 unres=  2 num=  0 +opq=  0 +str=  0 +obj=  0 va=  0 inel=   0 affix=0
+  DBD-DuckDB                           n=   1 unres=  1 num=  0 +opq=  0 +str=  0 +obj=  0 va=  0 inel=   0 affix=0
+  Sys-GetRandom-FFI                    n=   1 unres=  0 num=  0 +opq=  0 +str=  1 +obj=  0 va=  0 inel=   0 affix=0
+  Raylib-FFI                           n=   1 unres=  1 num=  0 +opq=  0 +str=  0 +obj=  0 va=  0 inel=   0 affix=0
+  Acme-Ford-Prefect2-FFI               n=   1 unres=  0 num=  1 +opq=  0 +str=  0 +obj=  0 va=  0 inel=   0 affix=0
+  Acme-Ford-Prefect-FFI                n=   1 unres=  0 num=  1 +opq=  0 +str=  0 +obj=  0 va=  0 inel=   0 affix=0
+  Regexp-Melody                        n=   1 unres=  0 num=  0 +opq=  0 +str=  1 +obj=  0 va=  0 inel=   0 affix=0

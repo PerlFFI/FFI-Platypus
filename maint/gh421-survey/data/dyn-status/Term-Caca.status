@@ -1,0 +1,16 @@
+Term-Caca	OK	Term::Caca
+Term-Caca	OK	Term::Caca::Bitmap
+Term-Caca	OK	Term::Caca::Constants
+Term-Caca	OK	Term::Caca::Event
+Term-Caca	OK	Term::Caca::Event::Key
+Term-Caca	OK	Term::Caca::Event::Key::Press
+Term-Caca	OK	Term::Caca::Event::Key::Release
+Term-Caca	OK	Term::Caca::Event::Mouse::Button
+Term-Caca	OK	Term::Caca::Event::Mouse::Button::Press
+Term-Caca	OK	Term::Caca::Event::Mouse::Button::Release
+Term-Caca	OK	Term::Caca::Event::Mouse::Motion
+Term-Caca	OK	Term::Caca::Event::Quit
+Term-Caca	OK	Term::Caca::Event::Resize
+Term-Caca	OK	Term::Caca::FFI
+Term-Caca	OK	Term::Caca::Sprite
+Term-Caca	STUBBED	Alien::caca

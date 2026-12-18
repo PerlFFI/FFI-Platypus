@@ -1,0 +1,6 @@
+DBD-DuckDB	OK	DBD::DuckDB
+DBD-DuckDB	OK	DBD::DuckDB::Appender
+DBD-DuckDB	OK	DBD::DuckDB::Constants
+DBD-DuckDB	OK	DBD::DuckDB::FFI
+DBD-DuckDB	OK	DBD::DuckDB::GetInfo
+DBD-DuckDB	STUBBED	

@@ -1,0 +1,5 @@
+Git-Libgit2	OK	Git::Libgit2
+Git-Libgit2	OK	Git::Libgit2::Error
+Git-Libgit2	OK	Git::Libgit2::FFI
+Git-Libgit2	OK	call:Git::Libgit2::FFI::ffi
+Git-Libgit2	STUBBED	Alien::Libgit2

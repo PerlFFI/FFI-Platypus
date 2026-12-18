@@ -1,0 +1,25 @@
+DBIO-DuckDB	OK	DBIO::DuckDB
+DBIO-DuckDB	OK	DBIO::DuckDB::Arrow
+DBIO-DuckDB	OK	DBIO::DuckDB::DDL
+DBIO-DuckDB	OK	DBIO::DuckDB::DDL::Emit
+DBIO-DuckDB	OK	DBIO::DuckDB::Deploy
+DBIO-DuckDB	OK	DBIO::DuckDB::Diff
+DBIO-DuckDB	OK	DBIO::DuckDB::Diff::Column
+DBIO-DuckDB	OK	DBIO::DuckDB::Diff::Index
+DBIO-DuckDB	OK	DBIO::DuckDB::Diff::Rebuild
+DBIO-DuckDB	OK	DBIO::DuckDB::Diff::Table
+DBIO-DuckDB	OK	DBIO::DuckDB::Diff::View
+DBIO-DuckDB	OK	DBIO::DuckDB::Extension
+DBIO-DuckDB	OK	DBIO::DuckDB::Introspect
+DBIO-DuckDB	OK	DBIO::DuckDB::Introspect::Columns
+DBIO-DuckDB	OK	DBIO::DuckDB::Introspect::ForeignKeys
+DBIO-DuckDB	OK	DBIO::DuckDB::Introspect::Indexes
+DBIO-DuckDB	OK	DBIO::DuckDB::Introspect::Tables
+DBIO-DuckDB	OK	DBIO::DuckDB::Introspect::Uniques
+DBIO-DuckDB	OK	DBIO::DuckDB::SQLMaker
+DBIO-DuckDB	OK	DBIO::DuckDB::Storage
+DBIO-DuckDB	OK	DBIO::DuckDB::Test
+DBIO-DuckDB	OK	DBIO::DuckDB::Test::Conformance
+DBIO-DuckDB	OK	DBIO::DuckDB::Util
+DBIO-DuckDB	OK	DBIO::Shortcut::du
+DBIO-DuckDB	STUBBED	

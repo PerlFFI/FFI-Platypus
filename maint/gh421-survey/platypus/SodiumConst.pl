@@ -1,0 +1,36 @@
+package Sodium::FFI;
+sub HAVE_AEAD_DETACHED () { 1 }
+sub HAVE_AESGCM () { 1 }
+sub SIZE_MAX () { 32 }
+sub SODIUM_LIBRARY_MINIMAL () { 32 }
+sub SODIUM_LIBRARY_VERSION_MAJOR () { 99 }
+sub SODIUM_LIBRARY_VERSION_MINOR () { 99 }
+sub SODIUM_VERSION_STRING () { "99.0" }
+sub crypto_aead_aes256gcm_ABYTES () { 32 }
+sub crypto_aead_aes256gcm_KEYBYTES () { 32 }
+sub crypto_aead_aes256gcm_NPUBBYTES () { 32 }
+sub crypto_aead_chacha20poly1305_ABYTES () { 32 }
+sub crypto_aead_chacha20poly1305_IETF_ABYTES () { 32 }
+sub crypto_aead_chacha20poly1305_IETF_KEYBYTES () { 32 }
+sub crypto_aead_chacha20poly1305_IETF_NPUBBYTES () { 32 }
+sub crypto_aead_chacha20poly1305_KEYBYTES () { 32 }
+sub crypto_aead_chacha20poly1305_NPUBBYTES () { 32 }
+sub crypto_auth_BYTES () { 32 }
+sub crypto_auth_KEYBYTES () { 32 }
+sub crypto_box_BEFORENMBYTES () { 32 }
+sub crypto_box_MACBYTES () { 32 }
+sub crypto_box_NONCEBYTES () { 32 }
+sub crypto_box_PUBLICKEYBYTES () { 32 }
+sub crypto_box_SEALBYTES () { 32 }
+sub crypto_box_SECRETKEYBYTES () { 32 }
+sub crypto_box_SEEDBYTES () { 32 }
+sub crypto_sign_BYTES () { 32 }
+sub crypto_sign_PUBLICKEYBYTES () { 32 }
+sub crypto_sign_SECRETKEYBYTES () { 32 }
+sub crypto_sign_SEEDBYTES () { 32 }
+sub randombytes_SEEDBYTES () { 32 }
+sub sodium_base64_VARIANT_ORIGINAL () { 32 }
+sub sodium_base64_VARIANT_ORIGINAL_NO_PADDING () { 32 }
+sub sodium_base64_VARIANT_URLSAFE () { 32 }
+sub sodium_base64_VARIANT_URLSAFE_NO_PADDING () { 32 }
+1;

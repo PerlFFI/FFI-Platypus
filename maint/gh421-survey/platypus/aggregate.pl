@@ -3,7 +3,7 @@
 # eligibility and signature histograms for FFI::Platypus consumers.
 use strict; use warnings;
 my %replaced; my @rows;
-for my $t (qw( table-A.tsv table-B.tsv )) {
+for my $t (qw( table-A.tsv table-B.tsv table-dyn.tsv )) {
   next unless -f $t;
   open my $fh, '<', $t or die; my $hdr = <$fh>;
   while(<$fh>) { chomp; my @f = split /\t/, $_, -1; next unless @f >= 8; $replaced{$f[0]} = 1; push @rows, { src => $t, dist => $f[0], kind => $f[2], name => $f[3], ret => $f[4], args => $f[5], va => $f[6], status => $f[7], wrapper => $f[8] // 0 } }
