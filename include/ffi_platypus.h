@@ -264,11 +264,12 @@ typedef struct _ffi_pl_function {
 /*
  * Class names are used by attached functions that a child thread may still
  * call after the interpreter that made them has exited, so under ithreads
- * they are not freed when an interpreter is being destroyed.  Without
+ * they are not freed when an interpreter is being destroyed while another
+ * interpreter exists (see ffi_pl_dying_with_others in Platypus.xs).  Without
  * ithreads this is plain free.
  */
 #ifdef USE_ITHREADS
-#define FFI_PL_FREE_CLASS(p) STMT_START { if(!PL_dirty) free(p); } STMT_END
+#define FFI_PL_FREE_CLASS(p) STMT_START { if(!ffi_pl_dying_with_others(aTHX)) free(p); } STMT_END
 #else
 #define FFI_PL_FREE_CLASS(p) free(p)
 #endif

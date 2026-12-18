@@ -5,6 +5,9 @@ use FFI::CheckLib;
 use FFI::Platypus;
 use FFI::Platypus::Closure;
 use Thread::Queue;
+use FFI::Temp;
+use File::Path qw( mkpath );
+use Capture::Tiny qw( capture_merged );
 
 # gh#417: objects that exist when a thread is created are cloned into it,
 # and must not be freed (or their parent owned data used) by the child.
@@ -265,6 +268,108 @@ subtest 'attachments inherited by a thread that outlives its creator' => sub {
   $to_b->enqueue('go');
   is $from_b->dequeue, '1,2,refused;refused=5', 'attachments still work, custom types are refused, in every thread';
   $b->join;
+};
+
+# Runs $setup in a thread, which then creates a second thread and exits.
+# Once it has gone, the second thread runs $use and its result is returned.
+sub after_creator_exits
+{
+  my($setup, $use) = @_;
+  my $to_b   = Thread::Queue->new;
+  my $from_b = Thread::Queue->new;
+
+  my $a = threads->create(sub {
+    $setup->();
+    threads->create(sub {
+      $from_b->enqueue(threads->tid);
+      $to_b->dequeue;
+      $from_b->enqueue($use->());
+    });
+    1;
+  });
+
+  my $tid = $from_b->dequeue;
+  $a->join;
+  my $b = threads->object($tid);
+  $to_b->enqueue('go');
+  my $result = $from_b->dequeue;
+  $b->join;
+  $result;
+}
+
+subtest 'record metadata used by an inherited attachment' => sub {
+  my $result = after_creator_exits(
+    sub {
+      eval q{
+        package ThrRec;
+        use FFI::Platypus::Record;
+        record_layout(qw( string(16) name sint32 value ));
+        1;
+      } or die $@;
+      my $ffi = FFI::Platypus->new( api => 2, lib => $lib );
+      $ffi->type( 'record(ThrRec)' => 'thr_rec_t' );
+      $ffi->attach( [ foo_value_get_value => 'nest_rec_value' ] => ['thr_rec_t'] => 'sint32' );
+      $ffi->attach( [ foo_value_get_name  => 'nest_rec_name'  ] => ['thr_rec_t'] => 'string' );
+    },
+    sub {
+      my $rec = ThrRec->new( name => 'hello', value => 42 );
+      join ',', nest_rec_value($rec), nest_rec_name($rec);
+    },
+  );
+  is $result, '42,hello', 'record passed by value after the thread that made its metadata has exited';
+};
+
+subtest 'bundle finalizers' => sub {
+  my $root = FFI::Temp->newdir;
+  mkpath "$root/lib/Foo", 0, oct(755);
+  mkpath "$root/ffi", 0, oct(755);
+
+  my $spew = sub {
+    my($fn, $content) = @_;
+    open my $fh, '>', $fn or die "unable to write $fn: $!";
+    print $fh $content;
+    close $fh;
+  };
+
+  $spew->("$root/lib/Foo/ThrBundle.pm", <<'EOF');
+package Foo::ThrBundle;
+use strict;
+use warnings;
+use FFI::Platypus;
+my $ffi = FFI::Platypus->new( api => 2 );
+$ffi->bundle;
+$ffi->attach( bundle_state => [] => 'sint32' );
+1;
+EOF
+
+  $spew->("$root/ffi/foo.c", <<'EOF');
+#include <ffi_platypus_bundle.h>
+
+static int state = 0;
+
+void ffi_pl_bundle_init(const char *package, int c, void **args) { state = 42; }
+void ffi_pl_bundle_fini(const char *package) { state = -1; }
+int bundle_state(void) { return state; }
+EOF
+
+  $spew->("$root/ffi/foo.fbx", <<'EOF');
+use strict;
+use warnings;
+our $DIR;
+{ export => ['ffi_pl_bundle_init','ffi_pl_bundle_fini','bundle_state'], source => ["$DIR/*.c"] };
+EOF
+
+  # the module is loaded, and its library built, by the thread that
+  # creates the second one
+  my $result = after_creator_exits(
+    sub {
+      unshift @INC, "$root/lib";
+      my $out = capture_merged { require Foo::ThrBundle };
+      die "unable to load the bundle: $out" unless Foo::ThrBundle::bundle_state() == 42;
+    },
+    sub { Foo::ThrBundle::bundle_state() },
+  );
+  is $result, 42, 'finalizer has not run while a descendant of its thread can use the library';
 };
 
 done_testing;

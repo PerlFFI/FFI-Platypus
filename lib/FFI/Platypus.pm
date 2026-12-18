@@ -1360,10 +1360,13 @@ sub DESTROY
     # only release what this thread acquired, not what it inherited
     my $me = _interpreter();
     my $fini_owner = $self->{fini_owner} || [];
+    # likewise, a bundle finalizer may tear down state that the attached
+    # functions of a surviving descendant use
+    my $skip_fini = _dying_with_others();
     my $i = 0;
     foreach my $fini (@{ $self->{fini} })
     {
-      $fini->($self) if ($fini_owner->[$i++]||0) == $me;
+      $fini->($self) if ($fini_owner->[$i++]||0) == $me && !$skip_fini;
     }
     my $handle_owner = $self->{handle_owner} || {};
     foreach my $key (keys %{ $self->{handles} })
@@ -1371,9 +1374,9 @@ sub DESTROY
       my $handle = $self->{handles}->{$key};
       next unless $handle;
       next unless ($handle_owner->{$key}||0) == $me;
-      # while this interpreter is being destroyed a thread it created may
-      # still call functions attached from this library, so leave it loaded
-      next if _global_destruction();
+      # while this interpreter is being destroyed a thread descended from it
+      # may still call functions attached from this library, so leave it loaded
+      next if _dying_with_others();
       FFI::Platypus::DL::dlclose($handle);
     }
     delete $self->{handles};

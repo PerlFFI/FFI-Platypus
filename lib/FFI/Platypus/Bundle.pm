@@ -494,11 +494,26 @@ sub _bundle
 
   if(my $address = $self->find_symbol( 'ffi_pl_bundle_fini' ))
   {
-    $self->_push_fini(sub {
-      my $self = shift;
-      $self->function( $address => [ 'string' ] => 'void' )
-           ->call( $package );
-    });
+    if(FFI::Platypus::_ITHREADS)
+    {
+      # While an interpreter is destroyed perl takes the references to objects
+      # apart in no particular order, which can happen before this instance is
+      # destroyed and finalized.  A code reference is not taken apart, and this
+      # one does not need anything else from $self.  (It is made with an
+      # instance of its own so that it does not keep $self alive.)
+      my $fini = FFI::Platypus->new( api => 2 )
+                              ->function( $address => [ 'string' ] => 'void' )
+                              ->sub_ref;
+      $self->_push_fini(sub { $fini->($package) });
+    }
+    else
+    {
+      $self->_push_fini(sub {
+        my $self = shift;
+        $self->function( $address => [ 'string' ] => 'void' )
+             ->call( $package );
+      });
+    }
   }
 
   $self;
