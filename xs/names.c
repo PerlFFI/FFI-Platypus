@@ -1,5 +1,3 @@
-#include "EXTERN.h"
-#include "perl.h"
 #include "ffi_platypus.h"
 #include <stdio.h>
 

@@ -278,9 +278,6 @@ ffi_pl_type *ffi_pl_type_new(size_t size)
   self = (ffi_pl_type*) buffer;
   self->type_code = 0;
   self->sub_type = 0;
-#ifdef USE_ITHREADS
-  self->owner = (void*) PERL_GET_THX;
-#endif
 
   return self;
 }

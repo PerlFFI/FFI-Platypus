@@ -40,14 +40,17 @@ subtest 'same Platypus instance after the type caches are populated' => sub {
   is(
     in_thread {
       my $closure = FFI::Platypus::Closure->new(sub { $_[0] * 2 });
+      my $alias = eval { $ffi->function( f0 => ['my_alias'] => 'my_alias' ); 'ok' } ? 'ok' : "$@";
+      $ffi->type('uint8' => 'my_alias');  # can be redefined in the child
       join ',',
         $ffi->function( f0 => ['uint8'] => 'uint8' )->call(5),
         $ffi->function( f0 => ['my_alias'] => 'my_alias' )->call(6),
         $ffi->function( closure_call_closure_immediate => ['(int)->int', 'int'] => 'int' )->call($closure, 3),
-        defined $ffi->cast('opaque' => 'uint8*', 0) ? 'defined' : 'undef';
+        $ffi->function( f0 => ['uint8'] => 'uint8*' ) ? 'ptr' : 'noptr',
+        $alias =~ /another thread/ ? 'lost' : "unexpected: $alias";
     },
-    '5,6,6,undef',
-    'cached types still usable in the child',
+    '5,6,6,ptr,lost',
+    'cached types usable in the child, a parent alias reports that it is unavailable',
   );
 
   my $closure = FFI::Platypus::Closure->new(sub { $_[0] * 3 });
@@ -70,7 +73,12 @@ subtest 'attached functions called in a child' => sub {
 
 subtest 'custom types' => sub {
   my $ffi = FFI::Platypus->new( api => 2, lib => $lib );
-  $ffi->custom_type( plus1 => { native_type => 'uint8', perl_to_native => sub { $_[0] + 1 } } );
+  my @cb = (
+    perl_to_native      => sub { $_[0] + 1 },
+    perl_to_native_post => sub { },
+    native_to_perl      => sub { $_[0] },
+  );
+  $ffi->custom_type( plus1 => { native_type => 'uint8', @cb } );
   $ffi->attach( [ f0 => 'thr_custom' ] => ['plus1'] => 'uint8' );
   my $f = $ffi->function( f0 => ['plus1'] => 'uint8' );
 
@@ -78,18 +86,47 @@ subtest 'custom types' => sub {
 
   my $results = in_thread {
     [
-      eval { thr_custom(1); 1 } ? 'ok' : $@,
-      eval { $f->call(1); 1 }   ? 'ok' : $@,
-      eval { $ffi->function( f0 => ['plus1'] => 'uint8' ); 1 } ? 'ok' : $@,
+      eval { thr_custom(1); 1 } ? 'ok' : "$@",
+      eval { $f->call(1); 1 }   ? 'ok' : "$@",
+      eval { $ffi->function( f0 => ['plus1'] => 'uint8' ); 1 } ? 'ok' : "$@",
+      eval { $ffi->type_meta('plus1'); 1 } ? 'ok' : "$@",
     ]
   };
-  my($attached, $method, $new) = @$results;
+  my($attached, $method, $new, $meta) = @$results;
   like $attached, qr/another thread/, 'attached function with custom type is refused in child';
-  like $method,   qr/another thread/, 'function object with custom type is refused in child';
-  like $new,      qr/another thread/, 'parent custom type is refused for a new function in child';
+  like $method,   qr/unblessed/,      'function object is not available in the child';
+  like $new,      qr/another thread/, 'parent custom type is not available for a new function in child';
+  like $meta,     qr/another thread/, 'parent custom type metadata is not available in child';
 
   is thr_custom(2), 3, 'parent attached still works';
   is $f->call(3), 4, 'parent function still works';
+  my $meta_parent = $ffi->type_meta('plus1');
+  # (the key names are truncated by ffi_pl_get_type_meta, so match on the prefix)
+  my @callbacks = map { ${ $meta_parent->{$_} } } grep { /^custom_/ } keys %$meta_parent;
+  is [ map { ref } @callbacks ], [ 'CODE', 'CODE', 'CODE' ], 'parent can still inspect all three callbacks';
+};
+
+subtest 'parent drops its objects while the child keeps its copies' => sub {
+  my $to_child  = Thread::Queue->new;
+  my $to_parent = Thread::Queue->new;
+  my $ffi = FFI::Platypus->new( api => 2, lib => $lib );
+  my $f   = $ffi->function( f0 => ['uint8'] => 'uint8' );
+  my $cb  = $ffi->function( closure_call_closure_immediate => ['(int)->int', 'int'] => 'int' );
+  $ffi->custom_type( plus2 => { native_type => 'uint8', perl_to_native => sub { $_[0] + 2 } } );
+  my $cf  = $ffi->function( f0 => ['plus2'] => 'uint8' );
+  my $thr = threads->create(sub {
+    $to_parent->enqueue('ready');
+    $to_child->dequeue;
+    # the child's copies are destroyed, without ever having been called, as it exits
+    return 1;
+  });
+  $to_parent->dequeue;
+  undef $f;
+  undef $cb;
+  undef $cf;
+  undef $ffi;
+  $to_child->enqueue('go');
+  is $thr->join, 1, 'child exits cleanly';
 };
 
 subtest 'library handles' => sub {
@@ -135,15 +172,31 @@ subtest 'finalizers run only for the thread that registered them' => sub {
   is \@log, ['parent'], 'parent finalizer run by the parent';
 };
 
-subtest 'binding created in a CLONE hook' => sub {
-  our($hook_ffi, $hook_result);
+subtest 'resources acquired in CLONE hooks' => sub {
+  our($hook_ffi, @hook_log);
+  require threads::shared;
+  threads::shared::share(@hook_log);
   $hook_ffi = FFI::Platypus->new( api => 2, lib => $lib );
+  $hook_ffi->function( f0 => ['uint8'] => 'uint8' )->call(1);  # the parent acquires the library first
+
+  # CLONE hooks run in no particular order relative to this module's, so
+  # use packages that sort both before and after it.
+  foreach my $pkg (qw( AAA::CloneHook ZZZ::CloneHook ))
   {
-    package My::CloneHook;
-    sub CLONE { return unless $main::hook_ffi; $main::hook_result = $main::hook_ffi->function( f0 => ['uint8'] => 'uint8' )->call(4) }
+    no strict 'refs';
+    *{"${pkg}::CLONE"} = sub {
+      return unless $main::hook_ffi;
+      my $result = $main::hook_ffi->function( f0 => ['uint8'] => 'uint8' )->call(4);
+      $main::hook_ffi->_push_fini(sub { push @main::hook_log, "$pkg fini in child" });
+      push @main::hook_log, "$pkg result $result";
+    };
   }
-  is( in_thread { $hook_result }, 4, 'binding created while the thread starts' );
-  is $hook_ffi->function( f0 => ['uint8'] => 'uint8' )->call(5), 5, 'parent';
+
+  in_thread { undef $hook_ffi; 1 };
+  is [ sort @hook_log ],
+     [ 'AAA::CloneHook fini in child', 'AAA::CloneHook result 4', 'ZZZ::CloneHook fini in child', 'ZZZ::CloneHook result 4' ],
+     'child acquisitions made in CLONE hooks are used and released by the child';
+  is $hook_ffi->function( f0 => ['uint8'] => 'uint8' )->call(5), 5, 'parent library still loaded';
 };
 
 done_testing;

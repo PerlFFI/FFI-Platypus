@@ -247,26 +247,16 @@ Set the L<lang|/lang> attribute.
 # perl compiler on an unthreaded perl.
 use constant _ITHREADS => $Config::Config{useithreads} ? 1 : 0;
 
-# Incremented in each new thread (see CLONE below).  Libraries and
-# finalizers acquired in an earlier generation were acquired by a parent
-# thread, and are not released by a child thread.  (FFI::Platypus itself
-# already has an XS CLONE, so this one is in its own package.)
-my $clone_generation = 0;
-
-package FFI::Platypus::CloneGeneration;
-
-sub CLONE
-{
-  $clone_generation++;
-}
-
-package FFI::Platypus;
+# Under ithreads, libraries and finalizers are tagged with the interpreter
+# (thread) that acquired them (see _interpreter), which does not depend on
+# the order in which CLONE hooks run.  A child thread takes its own
+# reference to a library it inherited, and only releases what it acquired.
 
 # Record that a library handle was acquired by this thread.
 sub _handle_acquired
 {
   my($self, $key) = @_;
-  $self->{handle_generation}->{$key} = $clone_generation;
+  $self->{handle_owner}->{$key} = _interpreter();
 }
 
 # Add a finalizer, run when the object is destroyed by this thread.
@@ -274,7 +264,7 @@ sub _push_fini
 {
   my($self, $fini) = @_;
   push @{ $self->{fini} }, $fini;
-  push @{ $self->{fini_generation} }, $clone_generation if _ITHREADS;
+  push @{ $self->{fini_owner} }, _interpreter() if _ITHREADS;
 }
 
 sub new
@@ -1226,7 +1216,7 @@ sub find_symbol
       # a handle inherited from a parent thread is borrowed, so take our own
       # reference to the library, so it is not unloaded under us.
       my $key = $path||0;
-      if($self->{handles}->{$key} && ($self->{handle_generation}->{$key}||0) != $clone_generation)
+      if($self->{handles}->{$key} && ($self->{handle_owner}->{$key}||0) != _interpreter())
       {
         $self->{handles}->{$key} = FFI::Platypus::DL::dlopen($path, FFI::Platypus::DL::RTLD_PLATYPUS_DEFAULT());
         $self->_handle_acquired($key);
@@ -1360,18 +1350,19 @@ sub DESTROY
   if(_ITHREADS)
   {
     # only release what this thread acquired, not what it inherited
-    my $fini_generation = $self->{fini_generation} || [];
+    my $me = _interpreter();
+    my $fini_owner = $self->{fini_owner} || [];
     my $i = 0;
     foreach my $fini (@{ $self->{fini} })
     {
-      $fini->($self) if ($fini_generation->[$i++]||0) == $clone_generation;
+      $fini->($self) if ($fini_owner->[$i++]||0) == $me;
     }
-    my $handle_generation = $self->{handle_generation} || {};
+    my $handle_owner = $self->{handle_owner} || {};
     foreach my $key (keys %{ $self->{handles} })
     {
       my $handle = $self->{handles}->{$key};
       next unless $handle;
-      next unless ($handle_generation->{$key}||0) == $clone_generation;
+      next unless ($handle_owner->{$key}||0) == $me;
       FFI::Platypus::DL::dlclose($handle);
     }
     delete $self->{handles};

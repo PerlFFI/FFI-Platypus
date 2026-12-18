@@ -8,6 +8,14 @@ use FFI::Platypus;
 # ABSTRACT: An FFI function object
 # VERSION
 
+# The C structure behind a function object belongs to the thread that
+# created it, and the thread may free it while a child still has a clone
+# of the object, so a child thread gets no copy of it at all.  (Functions
+# that were attached as subs can still be called, see FFI::Platypus::Function
+# attach.)  This only has any effect under ithreads; an unthreaded perl never
+# calls it.
+sub CLONE_SKIP { 1 }
+
 =head1 SYNOPSIS
 
  use FFI::Platypus 2.00;

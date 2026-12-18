@@ -141,6 +141,18 @@ BOOT:
   newCONSTSUB(stash, "_cast1", newSVuv(PTR2UV(cast1)));
 }
 
+#ifdef USE_ITHREADS
+
+UV
+_interpreter()
+  CODE:
+    /* identifies the interpreter (thread) running this code; see FFI::Platypus::DESTROY */
+    RETVAL = PTR2UV(aTHX);
+  OUTPUT:
+    RETVAL
+
+#endif
+
 void
 CLONE(...)
   CODE:
