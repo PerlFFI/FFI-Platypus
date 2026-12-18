@@ -112,6 +112,28 @@ new(class, platypus, address, abi, var_fixed_args, return_type, ...)
       }
     }
 
+    /*
+     * This must cover every argument type that the argument-out part of
+     * ffi_platypus_call.h does anything for.  Custom types that use more
+     * than one native argument repeat their type in each slot, so every
+     * slot is checked.
+     */
+    self->has_argument_out = 0;
+    for(n=0; n < items-6+extra_arguments; n++)
+    {
+      int type_code = self->argument_types[n]->type_code;
+      if(type_code == FFI_PL_TYPE_CLOSURE)
+        self->has_argument_out = 1;
+      switch(type_code & FFI_PL_SHAPE_MASK)
+      {
+        case FFI_PL_SHAPE_POINTER:
+        case FFI_PL_SHAPE_ARRAY:
+        case FFI_PL_SHAPE_CUSTOM_PERL:
+          self->has_argument_out = 1;
+          break;
+      }
+    }
+
     if(
         (return_type->type_code & (FFI_PL_BASE_MASK|FFI_PL_SIZE_MASK)) == FFI_PL_TYPE_LONG_DOUBLE
       )
