@@ -148,4 +148,40 @@ subtest 'closure passing into a closure' => sub {
 
 };
 
+subtest 'not a closure object' => sub {
+  my $ffi = FFI::Platypus->new( api => 2 );
+  $ffi->lib($libtest);
+
+  $ffi->attach( [ closure_set_closure2 => 'attached_set_closure2' ] => ['(int)->int'] => 'void');
+  my $set_closure2  = $ffi->function( closure_set_closure2 => ['(int)->int'] => 'void');
+  my $call_closure2 = $ffi->function( closure_call_closure2 => ['int'] => 'int');
+
+  my %bad = (
+    'code reference'   => sub { $_[0] * 2 },
+    'array reference'  => [],
+    'scalar reference' => \"foo",
+  );
+
+  foreach my $name (sort keys %bad)
+  {
+    my $arg = $bad{$name};
+
+    like
+      dies { $set_closure2->call($arg) },
+      qr/Closure argument 0 must be an FFI::Platypus::Closure object/,
+      "\$f->call with $name";
+
+    like
+      dies { attached_set_closure2($arg) },
+      qr/Closure argument 0 must be an FFI::Platypus::Closure object/,
+      "attached with $name";
+  }
+
+  my $closure = $ffi->closure(sub { $_[0] * 3 });
+  $set_closure2->call($closure);
+  is $call_closure2->call(7), 21, '$f->call still works after the errors';
+  attached_set_closure2($closure);
+  is $call_closure2->call(5), 15, 'attached still works after the errors';
+};
+
 done_testing;

@@ -1,6 +1,9 @@
 Revision history for {{$dist->name}}
 
 {{$NEXT}}
+  - Look up the native function pointer for a closure object in C
+    instead of calling into Perl, making calls that pass a closure
+    much faster
   - Allocate the per-call argument buffer on the stack (when alloca
     is available) instead of with two heap allocations, speeding up
     calls to attached and non-attached functions
