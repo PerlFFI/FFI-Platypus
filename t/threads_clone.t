@@ -223,6 +223,7 @@ subtest 'attachments inherited by a thread that outlives its creator' => sub {
   my $from_b = Thread::Queue->new;
 
   my $a = threads->create(sub {
+    print STDERR "# DBG A start\n";
     # a library that only this thread has loaded
     my $ffi = FFI::Platypus->new( api => 2, lib => $lib );
     $ffi->type( 'object(ThrObj,uint8)' => 'thr_obj_t' );
@@ -231,20 +232,25 @@ subtest 'attachments inherited by a thread that outlives its creator' => sub {
     $ffi->attach( [ f0 => 'nest_obj'    ] => ['thr_obj_t']   => 'uint8' );
     $ffi->attach( [ f0 => 'nest_custom' ] => ['thr_plus1']   => 'uint8' );
 
+    print STDERR "# DBG A attached\n";
     my $b = threads->create(sub {
+      print STDERR "# DBG B start\n";
       $from_b->enqueue(threads->tid);
       $to_b->dequeue;  # the thread that created the attachments has gone
 
+      print STDERR "# DBG B go\n";
       my $result = join ',',
         nest_plain(1),
         nest_obj(ThrObj->new(2)),
         (eval { nest_custom(3); 'ok' } ? 'ok' : "$@" =~ /another thread/ ? 'refused' : "unexpected: $@");
 
+      print STDERR "# DBG B calls done: $result\n";
       # more threads, made from this one after the creator has gone
       my @refused = map {
         my $thr = threads->create(sub { eval { nest_custom(1); 'ok' } ? 'ok' : "$@" =~ /another thread/ ? 'refused' : "unexpected: $@" });
         $thr->join;
       } 1..20;
+      print STDERR "# DBG B grandchildren done\n";
       my %count;
       $count{$_}++ for @refused;
 
@@ -253,9 +259,12 @@ subtest 'attachments inherited by a thread that outlives its creator' => sub {
     1;
   });
 
+  print STDERR "# DBG main waiting\n";
   my $tid = $from_b->dequeue;
   ok $tid, 'nested thread started';
+  print STDERR "# DBG main joining A\n";
   $a->join;  # the creator of the attachments exits, and is destroyed
+  print STDERR "# DBG main A joined\n";
   my $b = threads->object($tid);
   $to_b->enqueue('go');
   is $from_b->dequeue, '1,2,refused;refused=20', 'attachments still work, custom types are refused, in every thread';
