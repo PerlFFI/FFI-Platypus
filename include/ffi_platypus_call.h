@@ -1421,68 +1421,77 @@
                     count++;
                 }
                 AV *av;
-                SV **sv;
-                Newx(sv, count, SV*);
+                SV *rv;
+                /*
+                 * Build the array in place, already owned by a mortal
+                 * reference, so that if anything throws while the elements
+                 * are converted the partial array is freed with the rest
+                 * of the scope; there is no temporary buffer to leak.
+                 */
+                av = newAV();
+                rv = sv_2mortal(newRV_noinc((SV*)av));
+                if(count > 0)
+                  av_extend(av, count-1);
                 switch(type_code)
                 {
                   case FFI_PL_TYPE_UINT8 | FFI_PL_SHAPE_ARRAY:
                     for(i=0; i<count; i++)
                     {
-                      sv[i] = sv_2mortal( newSVuv( ((uint8_t*)result.pointer)[i] ));
+                      av_store(av, i, newSVuv( ((uint8_t*)result.pointer)[i] ));
                     }
                     break;
                   case FFI_PL_TYPE_SINT8 | FFI_PL_SHAPE_ARRAY:
                     for(i=0; i<count; i++)
                     {
-                      sv[i] = sv_2mortal( newSViv( ((int8_t*)result.pointer)[i] ) );
+                      av_store(av, i, newSViv( ((int8_t*)result.pointer)[i] ));
                     }
                     break;
                   case FFI_PL_TYPE_UINT16 | FFI_PL_SHAPE_ARRAY:
                     for(i=0; i<count; i++)
                     {
-                      sv[i] = sv_2mortal( newSVuv( ((uint16_t*)result.pointer)[i] ) );
+                      av_store(av, i, newSVuv( ((uint16_t*)result.pointer)[i] ));
                     }
                     break;
                   case FFI_PL_TYPE_SINT16 | FFI_PL_SHAPE_ARRAY:
                     for(i=0; i<count; i++)
                     {
-                      sv[i] = sv_2mortal( newSViv( ((int16_t*)result.pointer)[i] ) );
+                      av_store(av, i, newSViv( ((int16_t*)result.pointer)[i] ));
                     }
                     break;
                   case FFI_PL_TYPE_UINT32 | FFI_PL_SHAPE_ARRAY:
                     for(i=0; i<count; i++)
                     {
-                      sv[i] = sv_2mortal( newSVuv( ((uint32_t*)result.pointer)[i] ) );
+                      av_store(av, i, newSVuv( ((uint32_t*)result.pointer)[i] ));
                     }
                     break;
                   case FFI_PL_TYPE_SINT32 | FFI_PL_SHAPE_ARRAY:
                     for(i=0; i<count; i++)
                     {
-                      sv[i] = sv_2mortal( newSViv( ((int32_t*)result.pointer)[i] ) );
+                      av_store(av, i, newSViv( ((int32_t*)result.pointer)[i] ));
                     }
                     break;
                   case FFI_PL_TYPE_UINT64 | FFI_PL_SHAPE_ARRAY:
                     for(i=0; i<count; i++)
                     {
-                      sv[i] = sv_2mortal( newSVu64( ((uint64_t*)result.pointer)[i] ) );
+                      av_store(av, i, newSVu64( ((uint64_t*)result.pointer)[i] ));
                     }
                     break;
                   case FFI_PL_TYPE_SINT64 | FFI_PL_SHAPE_ARRAY:
                     for(i=0; i<count; i++)
                     {
-                      sv[i] = sv_2mortal( newSVi64( ((int64_t*)result.pointer)[i] ) );
+                      av_store(av, i, newSVi64( ((int64_t*)result.pointer)[i] ));
                     }
                     break;
                   case FFI_PL_TYPE_FLOAT | FFI_PL_SHAPE_ARRAY:
                     for(i=0; i<count; i++)
                     {
-                      sv[i] = sv_2mortal( newSVnv( ((float*)result.pointer)[i] ) );
+                      av_store(av, i, newSVnv( ((float*)result.pointer)[i] ));
                     }
                     break;
                   case FFI_PL_TYPE_DOUBLE | FFI_PL_SHAPE_ARRAY:
                     for(i=0; i<count; i++)
                     {
-                      sv[i] = sv_2mortal( newSVnv( ((double*)result.pointer)[i] ) );
+                      av_store(av, i, newSVnv( ((double*)result.pointer)[i] ));
                     }
                     break;
                   case FFI_PL_TYPE_STRING | FFI_PL_SHAPE_ARRAY:
@@ -1491,16 +1500,16 @@
                     {
                       if( ((void**)result.pointer)[i] == NULL)
                       {
-                        sv[i] = &PL_sv_undef;
+                        av_store(av, i, newSV(0));
                       }
                       else
                       {
                         switch(type_code) {
                           case FFI_PL_TYPE_STRING | FFI_PL_SHAPE_ARRAY:
-                            sv[i] = sv_2mortal( newSVpv( ((char**)result.pointer)[i], 0 ) );
+                            av_store(av, i, newSVpv( ((char**)result.pointer)[i], 0 ));
                             break;
                           case FFI_PL_TYPE_OPAQUE | FFI_PL_SHAPE_ARRAY:
-                            sv[i] = sv_2mortal( newSViv( PTR2IV( ((void**)result.pointer)[i] )) );
+                            av_store(av, i, newSViv( PTR2IV( ((void**)result.pointer)[i] )));
                             break;
                         }
                       }
@@ -1510,8 +1519,9 @@
                   case FFI_PL_TYPE_LONG_DOUBLE | FFI_PL_SHAPE_ARRAY:
                     for(i=0; i<count; i++)
                     {
-                      sv[i] = sv_2mortal(newSV(0));
-                      ffi_pl_long_double_to_perl(sv[i], &((long double*)result.pointer)[i]);
+                      SV *value = newSV(0);
+                      av_store(av, i, value);
+                      ffi_pl_long_double_to_perl(value, &((long double*)result.pointer)[i]);
                     }
                     break;
 #endif
@@ -1520,22 +1530,18 @@
                     for(i=0; i<count; i++)
                     {
                       SV *c[2];
-                      AV *av;
                       c[0] = sv_2mortal(newSVnv(((float*)result.pointer)[i*2]));
                       c[1] = sv_2mortal(newSVnv(((float*)result.pointer)[i*2+1]));
-                      av = av_make(2, c);
-                      sv[i] = sv_2mortal(newRV_noinc((SV*)av));
+                      av_store(av, i, newRV_noinc((SV*)av_make(2, c)));
                     }
                     break;
                   case FFI_PL_TYPE_COMPLEX_DOUBLE | FFI_PL_SHAPE_ARRAY:
                     for(i=0; i<count; i++)
                     {
                       SV *c[2];
-                      AV *av;
                       c[0] = sv_2mortal(newSVnv(((double*)result.pointer)[i*2]));
                       c[1] = sv_2mortal(newSVnv(((double*)result.pointer)[i*2+1]));
-                      av = av_make(2, c);
-                      sv[i] = sv_2mortal(newRV_noinc((SV*)av));
+                      av_store(av, i, newRV_noinc((SV*)av_make(2, c)));
                     }
                     break;
 #endif
@@ -1543,9 +1549,7 @@
                     warn("return type not supported");
                     XSRETURN_EMPTY;
                 }
-                av = av_make(count, sv);
-                Safefree(sv);
-                ST(0) = sv_2mortal(newRV_noinc((SV*)av));
+                ST(0) = rv;
                 XSRETURN(1);
               }
               break;

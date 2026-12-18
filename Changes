@@ -18,6 +18,9 @@ Revision history for {{$dist->name}}
     temporaries) when an exception unwinds out of the call, for
     example from a custom type handler or from converting an
     argument.  Previously these were leaked (gh#425)
+  - Build array return values in place instead of through a
+    temporary buffer, which could leak if converting the elements
+    failed, and which made returning arrays slower
 
 2.14_01   2026-10-21 10:37:10 -0600
   - Added FAQ entry about crashes when loading more than one
