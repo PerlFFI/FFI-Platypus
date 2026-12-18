@@ -233,6 +233,12 @@ typedef struct _ffi_pl_function {
   void *address;
   void *platypus_sv;  /* really a Perl SV* */
   int platypus_api;
+  /*
+   * true if any argument needs work after the native call (writing
+   * back pointers and arrays, releasing closures, custom type post
+   * handlers and keepers); otherwise the argument-out loop is skipped
+   */
+  int has_argument_out;
   ffi_cif ffi_cif;
   ffi_pl_type *return_type;
   ffi_pl_type *argument_types[0];

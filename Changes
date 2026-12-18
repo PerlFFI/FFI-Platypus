@@ -1,6 +1,8 @@
 Revision history for {{$dist->name}}
 
 {{$NEXT}}
+  - Skip the walk over the arguments after the native call for
+    functions whose arguments need no post-call work (gh#429)
   - Look up the native function pointer for a closure object in C
     instead of calling into Perl, making calls that pass a closure
     much faster
