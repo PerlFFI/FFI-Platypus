@@ -6,48 +6,88 @@
 #include "ffi_platypus_guts.h"
 #include "perl_math_int64.h"
 
+/*
+ * The closure data for each closure type is kept in the closure object's
+ * cbdata hash, as $self->{cbdata}{$type} = \$payload blessed into
+ * FFI::Platypus::ClosureData.  The key is the type pointer as a decimal
+ * IV, the same key that FFI::Platypus::Closure::add_data and get_data use.
+ * These are called on every function call that passes a closure, so they
+ * use the hash directly instead of calling into Perl.
+ */
+
+static STRLEN
+ffi_pl_closure_key(char *buf, ffi_pl_type *type)
+{
+  /* the decimal string for PTR2IV(type), as Perl would stringify it */
+  char tmp[32];
+  STRLEN len = 0, i = 0;
+  IV iv = PTR2IV(type);
+  UV uv = iv < 0 ? (UV)0 - (UV)iv : (UV)iv;
+  do {
+    tmp[len++] = '0' + (char)(uv % 10);
+    uv /= 10;
+  } while(uv);
+  if(iv < 0)
+    buf[i++] = '-';
+  while(len)
+    buf[i++] = tmp[--len];
+  return i;
+}
+
+static HV *
+ffi_pl_closure_cbdata(SV *closure, int create)
+{
+  HV *self = (HV*) SvRV(closure);
+  SV **svp = hv_fetchs(self, "cbdata", create);
+  if(svp == NULL)
+    return NULL;
+  if(!SvROK(*svp) || SvTYPE(SvRV(*svp)) != SVt_PVHV)
+  {
+    if(!create)
+      return NULL;
+    sv_setsv(*svp, sv_2mortal(newRV_noinc((SV*) newHV())));
+  }
+  return (HV*) SvRV(*svp);
+}
+
 void
 ffi_pl_closure_add_data(SV *closure, ffi_pl_closure *closure_data)
 {
-  dSP;
-  ENTER;
-  SAVETMPS;
-  PUSHMARK(SP);
-  XPUSHs(closure);
-  XPUSHs(sv_2mortal(newSViv(PTR2IV(closure_data))));
-  XPUSHs(sv_2mortal(newSViv(PTR2IV(closure_data->type))));
-  PUTBACK;
-  call_pv("FFI::Platypus::Closure::add_data", G_DISCARD);
-  FREETMPS;
-  LEAVE;
+  char key[32];
+  STRLEN len;
+  HV *cbdata;
+  SV *payload;
+
+  cbdata = ffi_pl_closure_cbdata(closure, 1);
+  len = ffi_pl_closure_key(key, closure_data->type);
+  payload = newRV_noinc(newSViv(PTR2IV(closure_data)));
+  sv_bless(payload, gv_stashpvs("FFI::Platypus::ClosureData", GV_ADD));
+  (void) hv_store(cbdata, key, len, payload, 0);
 }
 
 ffi_pl_closure *
 ffi_pl_closure_get_data(SV *closure, ffi_pl_type *type)
 {
-  dSP;
-  int count;
-  ffi_pl_closure *ret;
+  char key[32];
+  STRLEN len;
+  HV *cbdata;
+  SV **svp;
 
-  ENTER;
-  SAVETMPS;
-  PUSHMARK(SP);
-  XPUSHs(closure);
-  XPUSHs(sv_2mortal(newSViv(PTR2IV(type))));
-  PUTBACK;
-  count = call_pv("FFI::Platypus::Closure::get_data", G_SCALAR);
-  SPAGAIN;
+  cbdata = ffi_pl_closure_cbdata(closure, 0);
+  if(cbdata == NULL)
+    return NULL;
+  len = ffi_pl_closure_key(key, type);
+  svp = hv_fetch(cbdata, key, len, 0);
 
-  if (count != 1)
-    ret = NULL;
-  else
-    ret = INT2PTR(void*, POPi);
+  /*
+   * under ithreads the data from the parent thread is not cloned (see
+   * CLONE_SKIP in FFI::Platypus::ClosureData), so it will be undef in a
+   * child thread.
+   */
+  if(svp == NULL || !SvROK(*svp) || !SvOK(SvRV(*svp)))
+    return NULL;
 
-  PUTBACK;
-  FREETMPS;
-  LEAVE;
-
-  return ret;
+  return INT2PTR(ffi_pl_closure*, SvIV(SvRV(*svp)));
 }
 
 void
