@@ -239,6 +239,7 @@ typedef struct _ffi_pl_function {
    * handlers and keepers); otherwise the argument-out loop is skipped
    */
   int has_argument_out;
+  int is_variadic; /* EXPLORATORY gh#421 */
   ffi_cif ffi_cif;
   ffi_pl_type *return_type;
   ffi_pl_type *argument_types[0];

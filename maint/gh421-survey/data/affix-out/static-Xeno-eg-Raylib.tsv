@@ -1,0 +1,14 @@
+Xeno-eg-Raylib	Raylib::InitWindow	InitWindow	void	sint32,sint32,char*	0	no		affix	<affix>/gh/Xeno.pm/eg/Raylib/lib/Raylib.pm:18	(int,int,*char)->void
+Xeno-eg-Raylib	Raylib::WindowShouldClose	WindowShouldClose	bool		0	no		affix	<affix>/gh/Xeno.pm/eg/Raylib/lib/Raylib.pm:19	()->bool
+Xeno-eg-Raylib	Raylib::CloseWindow	CloseWindow	void		0	no		affix	<affix>/gh/Xeno.pm/eg/Raylib/lib/Raylib.pm:20	()->void
+Xeno-eg-Raylib	Raylib::IsWindowReady	IsWindowReady	bool		0	no		affix	<affix>/gh/Xeno.pm/eg/Raylib/lib/Raylib.pm:21	()->bool
+Xeno-eg-Raylib	Raylib::SetTraceLogLevel	SetTraceLogLevel	void	sint32	0	yes	Void(Int)	affix	<affix>/gh/Xeno.pm/eg/Raylib/lib/Raylib.pm:22	(int)->void
+Xeno-eg-Raylib	Raylib::SetTargetFPS	SetTargetFPS	void	sint32	0	yes	Void(Int)	affix	<affix>/gh/Xeno.pm/eg/Raylib/lib/Raylib.pm:25	(int)->void
+Xeno-eg-Raylib	Raylib::GetFPS	GetFPS	sint32		0	no		affix	<affix>/gh/Xeno.pm/eg/Raylib/lib/Raylib.pm:26	()->int
+Xeno-eg-Raylib	Raylib::BeginDrawing	BeginDrawing	void		0	no		affix	<affix>/gh/Xeno.pm/eg/Raylib/lib/Raylib.pm:29	()->void
+Xeno-eg-Raylib	Raylib::EndDrawing	EndDrawing	void		0	no		affix	<affix>/gh/Xeno.pm/eg/Raylib/lib/Raylib.pm:30	()->void
+Xeno-eg-Raylib	Raylib::ClearBackground	ClearBackground	void	struct	0	no		affix	<affix>/gh/Xeno.pm/eg/Raylib/lib/Raylib.pm:31	(@Color)->void
+Xeno-eg-Raylib	Raylib::DrawText	DrawText	void	char*,sint32,sint32,sint32,struct	0	no		affix	<affix>/gh/Xeno.pm/eg/Raylib/lib/Raylib.pm:34	(*char,int,int,int,@Color)->void
+Xeno-eg-Raylib	Raylib::DrawFPS	DrawFPS	void	sint32,sint32	0	yes	Void(Int,Int)	affix	<affix>/gh/Xeno.pm/eg/Raylib/lib/Raylib.pm:35	(int,int)->void
+Xeno-eg-Raylib	Raylib::DrawRectangle	DrawRectangle	void	sint32,sint32,sint32,sint32,struct	0	no		affix	<affix>/gh/Xeno.pm/eg/Raylib/lib/Raylib.pm:36	(int,int,int,int,@Color)->void
+Xeno-eg-Raylib	Raylib::DrawCircle	DrawCircle	void	sint32,sint32,float,struct	0	no		affix	<affix>/gh/Xeno.pm/eg/Raylib/lib/Raylib.pm:37	(int,int,float,@Color)->void

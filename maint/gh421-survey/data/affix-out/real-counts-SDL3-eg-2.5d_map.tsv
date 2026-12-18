@@ -1,0 +1,12 @@
+SDL3-eg-2.5d_map	SDL3::SDL_CreateRenderer	SDL_CreateRenderer	1	opaque	opaque,char*	no	2.5d_map.pl
+SDL3-eg-2.5d_map	SDL3::SDL_CreateWindow	SDL_CreateWindow	1	opaque	char*,sint32,sint32,uint64	no	2.5d_map.pl
+SDL3-eg-2.5d_map	SDL3::SDL_Delay	SDL_Delay	274	void	uint32	yes	2.5d_map.pl
+SDL3-eg-2.5d_map	SDL3::SDL_GetModState	SDL_GetModState	274	uint16		no	2.5d_map.pl
+SDL3-eg-2.5d_map	SDL3::SDL_GetMouseState	SDL_GetMouseState	274	uint32	ptr(float),ptr(float)	no	2.5d_map.pl
+SDL3-eg-2.5d_map	SDL3::SDL_GetVersion	SDL_GetVersion	3	sint32		no	2.5d_map.pl
+SDL3-eg-2.5d_map	SDL3::SDL_Init	SDL_Init	1	bool	uint32	no	2.5d_map.pl
+SDL3-eg-2.5d_map	SDL3::SDL_PollEvent	SDL_PollEvent	278	bool	ptr(union)	no	2.5d_map.pl
+SDL3-eg-2.5d_map	SDL3::SDL_RenderClear	SDL_RenderClear	274	bool	opaque	no	2.5d_map.pl
+SDL3-eg-2.5d_map	SDL3::SDL_RenderGeometry	SDL_RenderGeometry	41648	bool	opaque,ptr(struct),ptr(struct),sint32,ptr(sint32),sint32	no	2.5d_map.pl
+SDL3-eg-2.5d_map	SDL3::SDL_RenderPresent	SDL_RenderPresent	274	bool	opaque	no	2.5d_map.pl
+SDL3-eg-2.5d_map	SDL3::SDL_SetRenderDrawColor	SDL_SetRenderDrawColor	274	bool	opaque,uint8,uint8,uint8,uint8	no	2.5d_map.pl

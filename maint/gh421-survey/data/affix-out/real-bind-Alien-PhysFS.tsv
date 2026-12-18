@@ -1,0 +1,80 @@
+Alien-PhysFS	Game::PhysicsFS::getLinkedVersion	PHYSFS_getLinkedVersion	void	ptr(struct)	0	no		affix	<affix>/dl/Alien-PhysFS-v0.0.1/Alien-PhysFS-v0.0.1/blib/lib/Game/PhysicsFS.pm:91	(*@Version)->void
+Alien-PhysFS	Game::PhysicsFS::init	PHYSFS_init	bool	char*	0	no		affix	<affix>/dl/Alien-PhysFS-v0.0.1/Alien-PhysFS-v0.0.1/blib/lib/Game/PhysicsFS.pm:91	(*char)->bool
+Alien-PhysFS	Game::PhysicsFS::deinit	PHYSFS_deinit	bool		0	no		affix	<affix>/dl/Alien-PhysFS-v0.0.1/Alien-PhysFS-v0.0.1/blib/lib/Game/PhysicsFS.pm:91	()->bool
+Alien-PhysFS	Game::PhysicsFS::isInit	PHYSFS_isInit	bool		0	no		affix	<affix>/dl/Alien-PhysFS-v0.0.1/Alien-PhysFS-v0.0.1/blib/lib/Game/PhysicsFS.pm:91	()->bool
+Alien-PhysFS	Game::PhysicsFS::setSaneConfig	PHYSFS_setSaneConfig	bool	char*,char*,char*,bool,bool	0	no		affix	<affix>/dl/Alien-PhysFS-v0.0.1/Alien-PhysFS-v0.0.1/blib/lib/Game/PhysicsFS.pm:91	(*char,*char,*char,bool,bool)->bool
+Alien-PhysFS	Game::PhysicsFS::getPrefDir	PHYSFS_getPrefDir	char*	char*,char*	0	no		affix	<affix>/dl/Alien-PhysFS-v0.0.1/Alien-PhysFS-v0.0.1/blib/lib/Game/PhysicsFS.pm:91	(*char,*char)->*char
+Alien-PhysFS	Game::PhysicsFS::getBaseDir	PHYSFS_getBaseDir	char*		0	no		affix	<affix>/dl/Alien-PhysFS-v0.0.1/Alien-PhysFS-v0.0.1/blib/lib/Game/PhysicsFS.pm:91	()->*char
+Alien-PhysFS	Game::PhysicsFS::getWriteDir	PHYSFS_getWriteDir	char*		0	no		affix	<affix>/dl/Alien-PhysFS-v0.0.1/Alien-PhysFS-v0.0.1/blib/lib/Game/PhysicsFS.pm:91	()->*char
+Alien-PhysFS	Game::PhysicsFS::setWriteDir	PHYSFS_setWriteDir	bool	char*	0	no		affix	<affix>/dl/Alien-PhysFS-v0.0.1/Alien-PhysFS-v0.0.1/blib/lib/Game/PhysicsFS.pm:91	(*char)->bool
+Alien-PhysFS	Game::PhysicsFS::getDirSeparator	PHYSFS_getDirSeparator	char*		0	no		affix	<affix>/dl/Alien-PhysFS-v0.0.1/Alien-PhysFS-v0.0.1/blib/lib/Game/PhysicsFS.pm:91	()->*char
+Alien-PhysFS	Game::PhysicsFS::permitSymbolicLinks	PHYSFS_permitSymbolicLinks	void	bool	0	no		affix	<affix>/dl/Alien-PhysFS-v0.0.1/Alien-PhysFS-v0.0.1/blib/lib/Game/PhysicsFS.pm:91	(bool)->void
+Alien-PhysFS	Game::PhysicsFS::symbolicLinksPermitted	PHYSFS_symbolicLinksPermitted	bool		0	no		affix	<affix>/dl/Alien-PhysFS-v0.0.1/Alien-PhysFS-v0.0.1/blib/lib/Game/PhysicsFS.pm:91	()->bool
+Alien-PhysFS	Game::PhysicsFS::setRoot	PHYSFS_setRoot	bool	char*,char*	0	no		affix	<affix>/dl/Alien-PhysFS-v0.0.1/Alien-PhysFS-v0.0.1/blib/lib/Game/PhysicsFS.pm:91	(*char,*char)->bool
+Alien-PhysFS	Game::PhysicsFS::getLastErrorCode	PHYSFS_getLastErrorCode	enum(sint32)		0	no		affix	<affix>/dl/Alien-PhysFS-v0.0.1/Alien-PhysFS-v0.0.1/blib/lib/Game/PhysicsFS.pm:91	()->@ErrorCode
+Alien-PhysFS	Game::PhysicsFS::getErrorByCode	PHYSFS_getErrorByCode	char*	enum(sint32)	0	no		affix	<affix>/dl/Alien-PhysFS-v0.0.1/Alien-PhysFS-v0.0.1/blib/lib/Game/PhysicsFS.pm:91	(@ErrorCode)->*char
+Alien-PhysFS	Game::PhysicsFS::setErrorCode	PHYSFS_setErrorCode	void	enum(sint32)	0	no		affix	<affix>/dl/Alien-PhysFS-v0.0.1/Alien-PhysFS-v0.0.1/blib/lib/Game/PhysicsFS.pm:91	(@ErrorCode)->void
+Alien-PhysFS	Game::PhysicsFS::mount	PHYSFS_mount	bool	char*,char*,bool	0	no		affix	<affix>/dl/Alien-PhysFS-v0.0.1/Alien-PhysFS-v0.0.1/blib/lib/Game/PhysicsFS.pm:91	(*char,*char,bool)->bool
+Alien-PhysFS	Game::PhysicsFS::unmount	PHYSFS_unmount	bool	char*	0	no		affix	<affix>/dl/Alien-PhysFS-v0.0.1/Alien-PhysFS-v0.0.1/blib/lib/Game/PhysicsFS.pm:91	(*char)->bool
+Alien-PhysFS	Game::PhysicsFS::getMountPoint	PHYSFS_getMountPoint	char*	char*	0	no		affix	<affix>/dl/Alien-PhysFS-v0.0.1/Alien-PhysFS-v0.0.1/blib/lib/Game/PhysicsFS.pm:91	(*char)->*char
+Alien-PhysFS	Game::PhysicsFS::mkdir	PHYSFS_mkdir	bool	char*	0	no		affix	<affix>/dl/Alien-PhysFS-v0.0.1/Alien-PhysFS-v0.0.1/blib/lib/Game/PhysicsFS.pm:91	(*char)->bool
+Alien-PhysFS	Game::PhysicsFS::delete	PHYSFS_delete	bool	char*	0	no		affix	<affix>/dl/Alien-PhysFS-v0.0.1/Alien-PhysFS-v0.0.1/blib/lib/Game/PhysicsFS.pm:91	(*char)->bool
+Alien-PhysFS	Game::PhysicsFS::exists	PHYSFS_exists	bool	char*	0	no		affix	<affix>/dl/Alien-PhysFS-v0.0.1/Alien-PhysFS-v0.0.1/blib/lib/Game/PhysicsFS.pm:91	(*char)->bool
+Alien-PhysFS	Game::PhysicsFS::openWrite	PHYSFS_openWrite	opaque	char*	0	no		affix	<affix>/dl/Alien-PhysFS-v0.0.1/Alien-PhysFS-v0.0.1/blib/lib/Game/PhysicsFS.pm:91	(*char)->*@_File
+Alien-PhysFS	Game::PhysicsFS::openAppend	PHYSFS_openAppend	opaque	char*	0	no		affix	<affix>/dl/Alien-PhysFS-v0.0.1/Alien-PhysFS-v0.0.1/blib/lib/Game/PhysicsFS.pm:91	(*char)->*@_File
+Alien-PhysFS	Game::PhysicsFS::openRead	PHYSFS_openRead	opaque	char*	0	no		affix	<affix>/dl/Alien-PhysFS-v0.0.1/Alien-PhysFS-v0.0.1/blib/lib/Game/PhysicsFS.pm:91	(*char)->*@_File
+Alien-PhysFS	Game::PhysicsFS::close	PHYSFS_close	bool	opaque	0	no		affix	<affix>/dl/Alien-PhysFS-v0.0.1/Alien-PhysFS-v0.0.1/blib/lib/Game/PhysicsFS.pm:91	(*@_File)->bool
+Alien-PhysFS	Game::PhysicsFS::eof	PHYSFS_eof	bool	opaque	0	no		affix	<affix>/dl/Alien-PhysFS-v0.0.1/Alien-PhysFS-v0.0.1/blib/lib/Game/PhysicsFS.pm:91	(*@_File)->bool
+Alien-PhysFS	Game::PhysicsFS::tell	PHYSFS_tell	sint64	opaque	0	no		affix	<affix>/dl/Alien-PhysFS-v0.0.1/Alien-PhysFS-v0.0.1/blib/lib/Game/PhysicsFS.pm:91	(*@_File)->sint64
+Alien-PhysFS	Game::PhysicsFS::seek	PHYSFS_seek	bool	opaque,uint64	0	no		affix	<affix>/dl/Alien-PhysFS-v0.0.1/Alien-PhysFS-v0.0.1/blib/lib/Game/PhysicsFS.pm:91	(*@_File,uint64)->bool
+Alien-PhysFS	Game::PhysicsFS::fileLength	PHYSFS_fileLength	sint64	opaque	0	no		affix	<affix>/dl/Alien-PhysFS-v0.0.1/Alien-PhysFS-v0.0.1/blib/lib/Game/PhysicsFS.pm:91	(*@_File)->sint64
+Alien-PhysFS	Game::PhysicsFS::setBuffer	PHYSFS_setBuffer	bool	opaque,uint64	0	no		affix	<affix>/dl/Alien-PhysFS-v0.0.1/Alien-PhysFS-v0.0.1/blib/lib/Game/PhysicsFS.pm:91	(*@_File,uint64)->bool
+Alien-PhysFS	Game::PhysicsFS::flush	PHYSFS_flush	bool	opaque	0	no		affix	<affix>/dl/Alien-PhysFS-v0.0.1/Alien-PhysFS-v0.0.1/blib/lib/Game/PhysicsFS.pm:91	(*@_File)->bool
+Alien-PhysFS	Game::PhysicsFS::readBytes	PHYSFS_readBytes	sint64	opaque,opaque,uint64	0	no		affix	<affix>/dl/Alien-PhysFS-v0.0.1/Alien-PhysFS-v0.0.1/blib/lib/Game/PhysicsFS.pm:91	(*@_File,*void,uint64)->sint64
+Alien-PhysFS	Game::PhysicsFS::writeBytes	PHYSFS_writeBytes	sint64	opaque,opaque,uint64	0	no		affix	<affix>/dl/Alien-PhysFS-v0.0.1/Alien-PhysFS-v0.0.1/blib/lib/Game/PhysicsFS.pm:91	(*@_File,*void,uint64)->sint64
+Alien-PhysFS	Game::PhysicsFS::getSearchPath	PHYSFS_getSearchPath	char**		0	no		affix	<affix>/dl/Alien-PhysFS-v0.0.1/Alien-PhysFS-v0.0.1/blib/lib/Game/PhysicsFS.pm:91	()->**char
+Alien-PhysFS	Game::PhysicsFS::enumerateFiles	PHYSFS_enumerateFiles	char**	char*	0	no		affix	<affix>/dl/Alien-PhysFS-v0.0.1/Alien-PhysFS-v0.0.1/blib/lib/Game/PhysicsFS.pm:91	(*char)->**char
+Alien-PhysFS	Game::PhysicsFS::getCdRomDirs	PHYSFS_getCdRomDirs	char**		0	no		affix	<affix>/dl/Alien-PhysFS-v0.0.1/Alien-PhysFS-v0.0.1/blib/lib/Game/PhysicsFS.pm:91	()->**char
+Alien-PhysFS	Game::PhysicsFS::enumerate	PHYSFS_enumerate	sint32	char*,callback,opaque	0	no		affix	<affix>/dl/Alien-PhysFS-v0.0.1/Alien-PhysFS-v0.0.1/blib/lib/Game/PhysicsFS.pm:91	(*char,@EnumerateCallback,*void)->int
+Alien-PhysFS	Game::PhysicsFS::freeList	PHYSFS_freeList	void	opaque	0	no		affix	<affix>/dl/Alien-PhysFS-v0.0.1/Alien-PhysFS-v0.0.1/blib/lib/Game/PhysicsFS.pm:91	(*void)->void
+Alien-PhysFS	Game::PhysicsFS::stat	PHYSFS_stat	bool	char*,ptr(struct)	0	no		affix	<affix>/dl/Alien-PhysFS-v0.0.1/Alien-PhysFS-v0.0.1/blib/lib/Game/PhysicsFS.pm:91	(*char,*@Stat)->bool
+Alien-PhysFS	Game::PhysicsFS::getLinkedVersion	PHYSFS_getLinkedVersion	void	ptr(struct)	0	no		affix	<affix>/dl/Alien-PhysFS-v0.0.1/Alien-PhysFS-v0.0.1/blib/lib/Game/PhysicsFS.pm:91	(*@Version)->void
+Alien-PhysFS	Game::PhysicsFS::init	PHYSFS_init	bool	char*	0	no		affix	<affix>/dl/Alien-PhysFS-v0.0.1/Alien-PhysFS-v0.0.1/blib/lib/Game/PhysicsFS.pm:91	(*char)->bool
+Alien-PhysFS	Game::PhysicsFS::deinit	PHYSFS_deinit	bool		0	no		affix	<affix>/dl/Alien-PhysFS-v0.0.1/Alien-PhysFS-v0.0.1/blib/lib/Game/PhysicsFS.pm:91	()->bool
+Alien-PhysFS	Game::PhysicsFS::isInit	PHYSFS_isInit	bool		0	no		affix	<affix>/dl/Alien-PhysFS-v0.0.1/Alien-PhysFS-v0.0.1/blib/lib/Game/PhysicsFS.pm:91	()->bool
+Alien-PhysFS	Game::PhysicsFS::setSaneConfig	PHYSFS_setSaneConfig	bool	char*,char*,char*,bool,bool	0	no		affix	<affix>/dl/Alien-PhysFS-v0.0.1/Alien-PhysFS-v0.0.1/blib/lib/Game/PhysicsFS.pm:91	(*char,*char,*char,bool,bool)->bool
+Alien-PhysFS	Game::PhysicsFS::getPrefDir	PHYSFS_getPrefDir	char*	char*,char*	0	no		affix	<affix>/dl/Alien-PhysFS-v0.0.1/Alien-PhysFS-v0.0.1/blib/lib/Game/PhysicsFS.pm:91	(*char,*char)->*char
+Alien-PhysFS	Game::PhysicsFS::getBaseDir	PHYSFS_getBaseDir	char*		0	no		affix	<affix>/dl/Alien-PhysFS-v0.0.1/Alien-PhysFS-v0.0.1/blib/lib/Game/PhysicsFS.pm:91	()->*char
+Alien-PhysFS	Game::PhysicsFS::getWriteDir	PHYSFS_getWriteDir	char*		0	no		affix	<affix>/dl/Alien-PhysFS-v0.0.1/Alien-PhysFS-v0.0.1/blib/lib/Game/PhysicsFS.pm:91	()->*char
+Alien-PhysFS	Game::PhysicsFS::setWriteDir	PHYSFS_setWriteDir	bool	char*	0	no		affix	<affix>/dl/Alien-PhysFS-v0.0.1/Alien-PhysFS-v0.0.1/blib/lib/Game/PhysicsFS.pm:91	(*char)->bool
+Alien-PhysFS	Game::PhysicsFS::getDirSeparator	PHYSFS_getDirSeparator	char*		0	no		affix	<affix>/dl/Alien-PhysFS-v0.0.1/Alien-PhysFS-v0.0.1/blib/lib/Game/PhysicsFS.pm:91	()->*char
+Alien-PhysFS	Game::PhysicsFS::permitSymbolicLinks	PHYSFS_permitSymbolicLinks	void	bool	0	no		affix	<affix>/dl/Alien-PhysFS-v0.0.1/Alien-PhysFS-v0.0.1/blib/lib/Game/PhysicsFS.pm:91	(bool)->void
+Alien-PhysFS	Game::PhysicsFS::symbolicLinksPermitted	PHYSFS_symbolicLinksPermitted	bool		0	no		affix	<affix>/dl/Alien-PhysFS-v0.0.1/Alien-PhysFS-v0.0.1/blib/lib/Game/PhysicsFS.pm:91	()->bool
+Alien-PhysFS	Game::PhysicsFS::setRoot	PHYSFS_setRoot	bool	char*,char*	0	no		affix	<affix>/dl/Alien-PhysFS-v0.0.1/Alien-PhysFS-v0.0.1/blib/lib/Game/PhysicsFS.pm:91	(*char,*char)->bool
+Alien-PhysFS	Game::PhysicsFS::getLastErrorCode	PHYSFS_getLastErrorCode	enum(sint32)		0	no		affix	<affix>/dl/Alien-PhysFS-v0.0.1/Alien-PhysFS-v0.0.1/blib/lib/Game/PhysicsFS.pm:91	()->@ErrorCode
+Alien-PhysFS	Game::PhysicsFS::getErrorByCode	PHYSFS_getErrorByCode	char*	enum(sint32)	0	no		affix	<affix>/dl/Alien-PhysFS-v0.0.1/Alien-PhysFS-v0.0.1/blib/lib/Game/PhysicsFS.pm:91	(@ErrorCode)->*char
+Alien-PhysFS	Game::PhysicsFS::setErrorCode	PHYSFS_setErrorCode	void	enum(sint32)	0	no		affix	<affix>/dl/Alien-PhysFS-v0.0.1/Alien-PhysFS-v0.0.1/blib/lib/Game/PhysicsFS.pm:91	(@ErrorCode)->void
+Alien-PhysFS	Game::PhysicsFS::mount	PHYSFS_mount	bool	char*,char*,bool	0	no		affix	<affix>/dl/Alien-PhysFS-v0.0.1/Alien-PhysFS-v0.0.1/blib/lib/Game/PhysicsFS.pm:91	(*char,*char,bool)->bool
+Alien-PhysFS	Game::PhysicsFS::unmount	PHYSFS_unmount	bool	char*	0	no		affix	<affix>/dl/Alien-PhysFS-v0.0.1/Alien-PhysFS-v0.0.1/blib/lib/Game/PhysicsFS.pm:91	(*char)->bool
+Alien-PhysFS	Game::PhysicsFS::getMountPoint	PHYSFS_getMountPoint	char*	char*	0	no		affix	<affix>/dl/Alien-PhysFS-v0.0.1/Alien-PhysFS-v0.0.1/blib/lib/Game/PhysicsFS.pm:91	(*char)->*char
+Alien-PhysFS	Game::PhysicsFS::mkdir	PHYSFS_mkdir	bool	char*	0	no		affix	<affix>/dl/Alien-PhysFS-v0.0.1/Alien-PhysFS-v0.0.1/blib/lib/Game/PhysicsFS.pm:91	(*char)->bool
+Alien-PhysFS	Game::PhysicsFS::delete	PHYSFS_delete	bool	char*	0	no		affix	<affix>/dl/Alien-PhysFS-v0.0.1/Alien-PhysFS-v0.0.1/blib/lib/Game/PhysicsFS.pm:91	(*char)->bool
+Alien-PhysFS	Game::PhysicsFS::exists	PHYSFS_exists	bool	char*	0	no		affix	<affix>/dl/Alien-PhysFS-v0.0.1/Alien-PhysFS-v0.0.1/blib/lib/Game/PhysicsFS.pm:91	(*char)->bool
+Alien-PhysFS	Game::PhysicsFS::openWrite	PHYSFS_openWrite	opaque	char*	0	no		affix	<affix>/dl/Alien-PhysFS-v0.0.1/Alien-PhysFS-v0.0.1/blib/lib/Game/PhysicsFS.pm:91	(*char)->*@_File
+Alien-PhysFS	Game::PhysicsFS::openAppend	PHYSFS_openAppend	opaque	char*	0	no		affix	<affix>/dl/Alien-PhysFS-v0.0.1/Alien-PhysFS-v0.0.1/blib/lib/Game/PhysicsFS.pm:91	(*char)->*@_File
+Alien-PhysFS	Game::PhysicsFS::openRead	PHYSFS_openRead	opaque	char*	0	no		affix	<affix>/dl/Alien-PhysFS-v0.0.1/Alien-PhysFS-v0.0.1/blib/lib/Game/PhysicsFS.pm:91	(*char)->*@_File
+Alien-PhysFS	Game::PhysicsFS::close	PHYSFS_close	bool	opaque	0	no		affix	<affix>/dl/Alien-PhysFS-v0.0.1/Alien-PhysFS-v0.0.1/blib/lib/Game/PhysicsFS.pm:91	(*@_File)->bool
+Alien-PhysFS	Game::PhysicsFS::eof	PHYSFS_eof	bool	opaque	0	no		affix	<affix>/dl/Alien-PhysFS-v0.0.1/Alien-PhysFS-v0.0.1/blib/lib/Game/PhysicsFS.pm:91	(*@_File)->bool
+Alien-PhysFS	Game::PhysicsFS::tell	PHYSFS_tell	sint64	opaque	0	no		affix	<affix>/dl/Alien-PhysFS-v0.0.1/Alien-PhysFS-v0.0.1/blib/lib/Game/PhysicsFS.pm:91	(*@_File)->sint64
+Alien-PhysFS	Game::PhysicsFS::seek	PHYSFS_seek	bool	opaque,uint64	0	no		affix	<affix>/dl/Alien-PhysFS-v0.0.1/Alien-PhysFS-v0.0.1/blib/lib/Game/PhysicsFS.pm:91	(*@_File,uint64)->bool
+Alien-PhysFS	Game::PhysicsFS::fileLength	PHYSFS_fileLength	sint64	opaque	0	no		affix	<affix>/dl/Alien-PhysFS-v0.0.1/Alien-PhysFS-v0.0.1/blib/lib/Game/PhysicsFS.pm:91	(*@_File)->sint64
+Alien-PhysFS	Game::PhysicsFS::setBuffer	PHYSFS_setBuffer	bool	opaque,uint64	0	no		affix	<affix>/dl/Alien-PhysFS-v0.0.1/Alien-PhysFS-v0.0.1/blib/lib/Game/PhysicsFS.pm:91	(*@_File,uint64)->bool
+Alien-PhysFS	Game::PhysicsFS::flush	PHYSFS_flush	bool	opaque	0	no		affix	<affix>/dl/Alien-PhysFS-v0.0.1/Alien-PhysFS-v0.0.1/blib/lib/Game/PhysicsFS.pm:91	(*@_File)->bool
+Alien-PhysFS	Game::PhysicsFS::readBytes	PHYSFS_readBytes	sint64	opaque,opaque,uint64	0	no		affix	<affix>/dl/Alien-PhysFS-v0.0.1/Alien-PhysFS-v0.0.1/blib/lib/Game/PhysicsFS.pm:91	(*@_File,*void,uint64)->sint64
+Alien-PhysFS	Game::PhysicsFS::writeBytes	PHYSFS_writeBytes	sint64	opaque,opaque,uint64	0	no		affix	<affix>/dl/Alien-PhysFS-v0.0.1/Alien-PhysFS-v0.0.1/blib/lib/Game/PhysicsFS.pm:91	(*@_File,*void,uint64)->sint64
+Alien-PhysFS	Game::PhysicsFS::getSearchPath	PHYSFS_getSearchPath	char**		0	no		affix	<affix>/dl/Alien-PhysFS-v0.0.1/Alien-PhysFS-v0.0.1/blib/lib/Game/PhysicsFS.pm:91	()->**char
+Alien-PhysFS	Game::PhysicsFS::enumerateFiles	PHYSFS_enumerateFiles	char**	char*	0	no		affix	<affix>/dl/Alien-PhysFS-v0.0.1/Alien-PhysFS-v0.0.1/blib/lib/Game/PhysicsFS.pm:91	(*char)->**char
+Alien-PhysFS	Game::PhysicsFS::getCdRomDirs	PHYSFS_getCdRomDirs	char**		0	no		affix	<affix>/dl/Alien-PhysFS-v0.0.1/Alien-PhysFS-v0.0.1/blib/lib/Game/PhysicsFS.pm:91	()->**char
+Alien-PhysFS	Game::PhysicsFS::enumerate	PHYSFS_enumerate	sint32	char*,callback,opaque	0	no		affix	<affix>/dl/Alien-PhysFS-v0.0.1/Alien-PhysFS-v0.0.1/blib/lib/Game/PhysicsFS.pm:91	(*char,@EnumerateCallback,*void)->int
+Alien-PhysFS	Game::PhysicsFS::freeList	PHYSFS_freeList	void	opaque	0	no		affix	<affix>/dl/Alien-PhysFS-v0.0.1/Alien-PhysFS-v0.0.1/blib/lib/Game/PhysicsFS.pm:91	(*void)->void
+Alien-PhysFS	Game::PhysicsFS::stat	PHYSFS_stat	bool	char*,ptr(struct)	0	no		affix	<affix>/dl/Alien-PhysFS-v0.0.1/Alien-PhysFS-v0.0.1/blib/lib/Game/PhysicsFS.pm:91	(*char,*@Stat)->bool

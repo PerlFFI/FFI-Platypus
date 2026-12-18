@@ -118,6 +118,7 @@ new(class, platypus, address, abi, var_fixed_args, return_type, ...)
      * than one native argument repeat their type in each slot, so every
      * slot is checked.
      */
+    self->is_variadic = var_fixed_args != -1;
     self->has_argument_out = 0;
     for(n=0; n < items-6+extra_arguments; n++)
     {
@@ -235,6 +236,16 @@ _attach(self, perl_name, path_name, proto)
     if(path_name == NULL)
       path_name = "unknown";
 
+    {
+      XSUBADDR_t fast = is_ret_rv ? NULL : ffi_pl_fast_select(f);
+      if(fast != NULL)
+      {
+        cv = newXS(perl_name, fast, path_name);
+        if(proto != NULL)
+          sv_setpv((SV*)cv, proto);
+        goto attached;
+      }
+    }
     if(proto == NULL)
       cv = newXS(perl_name, is_ret_rv ? ffi_pl_sub_call_rv : ffi_pl_sub_call, path_name);
     else
@@ -251,6 +262,7 @@ _attach(self, perl_name, path_name, proto)
       cv = get_cv(perl_name,0);
 #endif
     }
+  attached:
     CvXSUBANY(cv).any_ptr = (void *) f;
     /*
      * No coresponding decrement !!
@@ -274,7 +286,10 @@ _sub_ref(self, path_name)
     is_ret_rv = (f->return_type->type_code == FFI_PL_TYPE_RECORD_VALUE) ||
                 (f->return_type->type_code == (FFI_PL_TYPE_RECORD_VALUE | FFI_PL_SHAPE_CUSTOM_PERL));
 
-    cv = newXS(NULL, is_ret_rv ? ffi_pl_sub_call_rv : ffi_pl_sub_call, path_name);
+    {
+      XSUBADDR_t fast = is_ret_rv ? NULL : ffi_pl_fast_select(f);
+      cv = newXS(NULL, fast != NULL ? fast : is_ret_rv ? ffi_pl_sub_call_rv : ffi_pl_sub_call, path_name);
+    }
     CvXSUBANY(cv).any_ptr = (void *) INT2PTR(ffi_pl_function*, SvIV((SV*) SvRV(self)));
     /*
      * No coresponding decrement !!

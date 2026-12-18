@@ -1,0 +1,104 @@
+SDL3	SDL3::SDL_ClearError	SDL_ClearError	1	bool		no	t/000_compile.t
+SDL3	SDL3::SDL_CreateProperties	SDL_CreateProperties	1	uint32		no	t/000_compile.t
+SDL3	SDL3::SDL_CreateSurface	SDL_CreateSurface	1	ptr(struct)	sint32,sint32,enum(sint32)	no	t/000_compile.t
+SDL3	SDL3::SDL_CreateWindow	SDL_CreateWindow	1	opaque	char*,sint32,sint32,uint64	no	t/000_compile.t
+SDL3	SDL3::SDL_Delay	SDL_Delay	1	void	uint32	yes	t/000_compile.t
+SDL3	SDL3::SDL_DestroyProperties	SDL_DestroyProperties	1	void	uint32	yes	t/000_compile.t
+SDL3	SDL3::SDL_DestroySurface	SDL_DestroySurface	1	void	ptr(struct)	no	t/000_compile.t
+SDL3	SDL3::SDL_DestroyWindow	SDL_DestroyWindow	1	void	opaque	no	t/000_compile.t
+SDL3	SDL3::SDL_FillSurfaceRect	SDL_FillSurfaceRect	1	bool	ptr(struct),ptr(struct),uint32	no	t/000_compile.t
+SDL3	SDL3::SDL_GetBasePath	SDL_GetBasePath	1	char*		no	t/000_compile.t
+SDL3	SDL3::SDL_GetClipboardText	SDL_GetClipboardText	1	char*		no	t/000_compile.t
+SDL3	SDL3::SDL_GetError	SDL_GetError	2	char*		no	t/000_compile.t
+SDL3	SDL3::SDL_GetHint	SDL_GetHint	1	char*	char*	no	t/000_compile.t
+SDL3	SDL3::SDL_GetLogOutputFunction	SDL_GetLogOutputFunction	1	void	ptr(callback),ptr(opaque)	no	t/000_compile.t
+SDL3	SDL3::SDL_GetLogPriority	SDL_GetLogPriority	2	enum(sint32)	sint32	no	t/000_compile.t
+SDL3	SDL3::SDL_GetPrefPath	SDL_GetPrefPath	1	char*	char*,char*	no	t/000_compile.t
+SDL3	SDL3::SDL_GetRectUnion	SDL_GetRectUnion	1	bool	ptr(struct),ptr(struct),ptr(struct)	no	t/000_compile.t
+SDL3	SDL3::SDL_GetStringProperty	SDL_GetStringProperty	2	char*	uint32,char*,char*	no	t/000_compile.t
+SDL3	SDL3::SDL_GetTicks	SDL_GetTicks	2	uint64		no	t/000_compile.t
+SDL3	SDL3::SDL_GetVersion	SDL_GetVersion	6	sint32		no	t/000_compile.t
+SDL3	SDL3::SDL_GetWindowFlags	SDL_GetWindowFlags	1	uint64	opaque	no	t/000_compile.t
+SDL3	SDL3::SDL_HasRectIntersection	SDL_HasRectIntersection	2	bool	ptr(struct),ptr(struct)	no	t/000_compile.t
+SDL3	SDL3::SDL_Init	SDL_Init	1	bool	uint32	no	t/000_compile.t
+SDL3	SDL3::SDL_Log	SDL_Log	1	void	char*	no	t/000_compile.t
+SDL3	SDL3::SDL_LogError	SDL_LogError	1	void	sint32,char*	no	t/000_compile.t
+SDL3	SDL3::SDL_LogInfo	SDL_LogInfo	2	void	sint32,char*	no	t/000_compile.t
+SDL3	SDL3::SDL_LogWarn	SDL_LogWarn	1	void	sint32,char*	no	t/000_compile.t
+SDL3	SDL3::SDL_Quit	SDL_Quit	1	void		no	t/000_compile.t
+SDL3	SDL3::SDL_SetClipboardText	SDL_SetClipboardText	1	bool	char*	no	t/000_compile.t
+SDL3	SDL3::SDL_SetError	SDL_SetError	1	bool	char*	no	t/000_compile.t
+SDL3	SDL3::SDL_SetHint	SDL_SetHint	1	bool	char*,char*	no	t/000_compile.t
+SDL3	SDL3::SDL_SetLogOutputFunction	SDL_SetLogOutputFunction	2	void	callback,opaque	no	t/000_compile.t
+SDL3	SDL3::SDL_SetLogPriority	SDL_SetLogPriority	2	void	sint32,enum(sint32)	no	t/000_compile.t
+SDL3	SDL3::SDL_SetStringProperty	SDL_SetStringProperty	1	bool	uint32,char*,char*	no	t/000_compile.t
+SDL3	SDL3::SDL_WasInit	SDL_WasInit	1	uint32	uint32	yes	t/000_compile.t
+SDL3	SDL3::SDL_free	SDL_free	1	void	opaque	no	t/000_compile.t
+SDL3	SDL3::SDL_malloc	SDL_malloc	1	opaque	uint64	no	t/000_compile.t
+SDL3	SDL3::SDL_strcmp	SDL_strcmp	2	sint32	char*,char*	no	t/000_compile.t
+SDL3	SDL3::SDL_strlen	SDL_strlen	1	uint64	char*	no	t/000_compile.t
+SDL3	SDL3::SDL_CloseIO	SDL_CloseIO	1	bool	opaque	no	t/001_core.t
+SDL3	SDL3::SDL_GetAudioDriver	SDL_GetAudioDriver	1	char*	sint32	no	t/001_core.t
+SDL3	SDL3::SDL_GetIOSize	SDL_GetIOSize	1	sint64	opaque	no	t/001_core.t
+SDL3	SDL3::SDL_GetNumAudioDrivers	SDL_GetNumAudioDrivers	1	sint32		no	t/001_core.t
+SDL3	SDL3::SDL_GetPowerInfo	SDL_GetPowerInfo	1	enum(sint32)	ptr(sint32),ptr(sint32)	no	t/001_core.t
+SDL3	SDL3::SDL_GetSensors	SDL_GetSensors	1	ptr(uint32)	ptr(sint32)	no	t/001_core.t
+SDL3	SDL3::SDL_GetVersion	SDL_GetVersion	3	sint32		no	t/001_core.t
+SDL3	SDL3::SDL_HasGamepad	SDL_HasGamepad	1	bool		no	t/001_core.t
+SDL3	SDL3::SDL_HasJoystick	SDL_HasJoystick	1	bool		no	t/001_core.t
+SDL3	SDL3::SDL_IOFromDynamicMem	SDL_IOFromDynamicMem	1	opaque		no	t/001_core.t
+SDL3	SDL3::SDL_Init	SDL_Init	4	bool	uint32	no	t/001_core.t
+SDL3	SDL3::SDL_PollEvent	SDL_PollEvent	1	bool	ptr(union)	no	t/001_core.t
+SDL3	SDL3::SDL_PushEvent	SDL_PushEvent	1	bool	ptr(union)	no	t/001_core.t
+SDL3	SDL3::SDL_Quit	SDL_Quit	4	void		no	t/001_core.t
+SDL3	SDL3::SDL_ReadU32LE	SDL_ReadU32LE	2	bool	opaque,ptr(uint32)	no	t/001_core.t
+SDL3	SDL3::SDL_RegisterEvents	SDL_RegisterEvents	1	uint32	sint32	no	t/001_core.t
+SDL3	SDL3::SDL_SeekIO	SDL_SeekIO	1	sint64	opaque,sint64,enum(sint32)	no	t/001_core.t
+SDL3	SDL3::SDL_SetHint	SDL_SetHint	2	bool	char*,char*	no	t/001_core.t
+SDL3	SDL3::SDL_TellIO	SDL_TellIO	1	sint64	opaque	no	t/001_core.t
+SDL3	SDL3::SDL_WriteU32LE	SDL_WriteU32LE	2	bool	opaque,uint32	no	t/001_core.t
+SDL3	SDL3::SDL_CreateTexture	SDL_CreateTexture	1	ptr(struct)	opaque,enum(sint32),enum(sint32),sint32,sint32	no	t/002_renderer.t
+SDL3	SDL3::SDL_CreateWindowAndRenderer	SDL_CreateWindowAndRenderer	1	bool	char*,sint32,sint32,uint64,ptr(opaque),ptr(opaque)	no	t/002_renderer.t
+SDL3	SDL3::SDL_DestroyRenderer	SDL_DestroyRenderer	1	void	opaque	no	t/002_renderer.t
+SDL3	SDL3::SDL_DestroyTexture	SDL_DestroyTexture	1	void	ptr(struct)	no	t/002_renderer.t
+SDL3	SDL3::SDL_DestroyWindow	SDL_DestroyWindow	1	void	opaque	no	t/002_renderer.t
+SDL3	SDL3::SDL_GetTextureSize	SDL_GetTextureSize	1	bool	ptr(struct),ptr(float),ptr(float)	no	t/002_renderer.t
+SDL3	SDL3::SDL_GetVersion	SDL_GetVersion	3	sint32		no	t/002_renderer.t
+SDL3	SDL3::SDL_Init	SDL_Init	1	bool	uint32	no	t/002_renderer.t
+SDL3	SDL3::SDL_Quit	SDL_Quit	1	void		no	t/002_renderer.t
+SDL3	SDL3::SDL_SetHint	SDL_SetHint	1	bool	char*,char*	no	t/002_renderer.t
+SDL3	SDL3::SDL_CreateProperties	SDL_CreateProperties	1	uint32		no	t/003_info.t
+SDL3	SDL3::SDL_DestroyProperties	SDL_DestroyProperties	1	void	uint32	yes	t/003_info.t
+SDL3	SDL3::SDL_GetBooleanProperty	SDL_GetBooleanProperty	1	bool	uint32,char*,bool	no	t/003_info.t
+SDL3	SDL3::SDL_GetNumLogicalCPUCores	SDL_GetNumLogicalCPUCores	1	sint32		no	t/003_info.t
+SDL3	SDL3::SDL_GetNumberProperty	SDL_GetNumberProperty	1	sint64	uint32,char*,sint64	no	t/003_info.t
+SDL3	SDL3::SDL_GetPlatform	SDL_GetPlatform	1	char*		no	t/003_info.t
+SDL3	SDL3::SDL_GetPointerProperty	SDL_GetPointerProperty	1	opaque	uint32,char*,opaque	no	t/003_info.t
+SDL3	SDL3::SDL_GetRevision	SDL_GetRevision	1	sint32		no	t/003_info.t
+SDL3	SDL3::SDL_GetSystemRAM	SDL_GetSystemRAM	1	sint32		no	t/003_info.t
+SDL3	SDL3::SDL_GetVersion	SDL_GetVersion	3	sint32		no	t/003_info.t
+SDL3	SDL3::SDL_HasSSE	SDL_HasSSE	1	bool		no	t/003_info.t
+SDL3	SDL3::SDL_HasSSE2	SDL_HasSSE2	1	bool		no	t/003_info.t
+SDL3	SDL3::SDL_SetBooleanProperty	SDL_SetBooleanProperty	1	bool	uint32,char*,bool	no	t/003_info.t
+SDL3	SDL3::SDL_SetNumberProperty	SDL_SetNumberProperty	1	bool	uint32,char*,sint64	no	t/003_info.t
+SDL3	SDL3::SDL_SetPointerProperty	SDL_SetPointerProperty	1	bool	uint32,char*,opaque	no	t/003_info.t
+SDL3	SDL3::Image::IMG_Version	IMG_Version	1	sint32		no	t/100_image.t
+SDL3	SDL3::Image::IMG_Version	IMG_Version	FAILED	1	sint32		no	t/100_image.t
+SDL3	SDL3::SDL_GetVersion	SDL_GetVersion	3	sint32		no	t/100_image.t
+SDL3	SDL3::Mixer::MIX_CreateMixer	MIX_CreateMixer	1	opaque	ptr(struct)	no	t/200_mixer.t
+SDL3	SDL3::Mixer::MIX_CreateMixer	MIX_CreateMixer	FAILED	1	opaque	ptr(struct)	no	t/200_mixer.t
+SDL3	SDL3::Mixer::MIX_GetNumAudioDecoders	MIX_GetNumAudioDecoders	1	sint32		no	t/200_mixer.t
+SDL3	SDL3::Mixer::MIX_GetNumAudioDecoders	MIX_GetNumAudioDecoders	FAILED	1	sint32		no	t/200_mixer.t
+SDL3	SDL3::Mixer::MIX_Init	MIX_Init	2	bool		no	t/200_mixer.t
+SDL3	SDL3::Mixer::MIX_Init	MIX_Init	FAILED	2	bool		no	t/200_mixer.t
+SDL3	SDL3::Mixer::MIX_Quit	MIX_Quit	2	void		no	t/200_mixer.t
+SDL3	SDL3::Mixer::MIX_Quit	MIX_Quit	FAILED	2	void		no	t/200_mixer.t
+SDL3	SDL3::Mixer::MIX_Version	MIX_Version	2	sint32		no	t/200_mixer.t
+SDL3	SDL3::Mixer::MIX_Version	MIX_Version	FAILED	2	sint32		no	t/200_mixer.t
+SDL3	SDL3::SDL_GetVersion	SDL_GetVersion	3	sint32		no	t/200_mixer.t
+SDL3	SDL3::SDL_Init	SDL_Init	2	bool	uint32	no	t/200_mixer.t
+SDL3	SDL3::SDL_Quit	SDL_Quit	2	void		no	t/200_mixer.t
+SDL3	SDL3::SDL_SetHint	SDL_SetHint	1	bool	char*,char*	no	t/200_mixer.t
+SDL3	SDL3::SDL_GetVersion	SDL_GetVersion	3	sint32		no	t/300_ttf.t
+SDL3	SDL3::TTF::TTF_Version	TTF_Version	1	sint32		no	t/300_ttf.t
+SDL3	SDL3::TTF::TTF_Version	TTF_Version	FAILED	1	sint32		no	t/300_ttf.t

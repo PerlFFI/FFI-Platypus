@@ -1,0 +1,13 @@
+Cancer	Cancer::Term::Windows::_get_osfhandle	_get_osfhandle	sint64	sint32	0	no		affix	<affix>/gh/Cancer.pm/lib/Cancer/Term/Windows.pm:26	(int)->long
+Cancer	Cancer::Term::Windows::GetConsoleMode	GetConsoleMode	sint32	sint64,ptr(sint32)	0	no		affix	<affix>/gh/Cancer.pm/lib/Cancer/Term/Windows.pm:27	(long,*int)->int
+Cancer	Cancer::Term::Windows::SetConsoleMode	SetConsoleMode	sint32	sint64,sint32	0	no		affix	<affix>/gh/Cancer.pm/lib/Cancer/Term/Windows.pm:28	(long,int)->int
+Cancer	Cancer::Term::Windows::GetConsoleScreenBufferInfo	GetConsoleScreenBufferInfo	sint32	sint64,opaque	0	no		affix	<affix>/gh/Cancer.pm/lib/Cancer/Term/Windows.pm:29	(long,*void)->int
+Cancer	Cancer::Input::Reader::_get_osfhandle	_get_osfhandle	sint64	sint32	0	no		affix	<affix>/gh/Cancer.pm/lib/Cancer/Input/Reader.pm:343	(int)->long
+Cancer	Cancer::Input::Reader::GetStdHandle	GetStdHandle	sint64	sint32	0	no		affix	<affix>/gh/Cancer.pm/lib/Cancer/Input/Reader.pm:344	(int)->long
+Cancer	Cancer::Input::Reader::GetConsoleMode	GetConsoleMode	sint32	sint64,ptr(sint32)	0	no		affix	<affix>/gh/Cancer.pm/lib/Cancer/Input/Reader.pm:345	(long,*int)->int
+Cancer	Cancer::Input::Reader::SetConsoleMode	SetConsoleMode	sint32	sint64,sint32	0	no		affix	<affix>/gh/Cancer.pm/lib/Cancer/Input/Reader.pm:346	(long,int)->int
+Cancer	Cancer::Input::Reader::ReadConsoleInputW	ReadConsoleInputW	sint32	sint64,opaque,sint32,ptr(sint32)	0	no		affix	<affix>/gh/Cancer.pm/lib/Cancer/Input/Reader.pm:347	(long,*void,int,*int)->int
+Cancer	Cancer::Input::Reader::GetNumberOfConsoleInputEvents	GetNumberOfConsoleInputEvents	sint32	sint64,ptr(sint32)	0	no		affix	<affix>/gh/Cancer.pm/lib/Cancer/Input/Reader.pm:348	(long,*int)->int
+Cancer	Cancer::Input::Reader::WaitForSingleObject	WaitForSingleObject	sint32	sint64,sint32	0	no		affix	<affix>/gh/Cancer.pm/lib/Cancer/Input/Reader.pm:349	(long,int)->int
+Cancer	Cancer::Input::Reader::GetFileType	GetFileType	sint32	sint64	0	no		affix	<affix>/gh/Cancer.pm/lib/Cancer/Input/Reader.pm:350	(long)->int
+Cancer	Cancer::Input::Reader::PeekNamedPipe	PeekNamedPipe	sint32	sint64,opaque,sint32,ptr(sint32),ptr(sint32),ptr(sint32)	0	no		affix	<affix>/gh/Cancer.pm/lib/Cancer/Input/Reader.pm:351	(long,*void,int,*int,*int,*int)->int

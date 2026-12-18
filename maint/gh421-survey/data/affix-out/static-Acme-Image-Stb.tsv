@@ -1,0 +1,3 @@
+Acme-Image-Stb	Acme::Image::Stb::stbi_load	stbi_load	buffer	char*,ptr(sint32),ptr(sint32),ptr(sint32),sint32	0	no		affix	<affix>/gh/Acme-Image-Stb/lib/Acme/Image/Stb.pm:27	(*char,*int,*int,*int,int)->@Buffer
+Acme-Image-Stb	Acme::Image::Stb::stbi_write_png	stbi_write_png	sint32	char*,sint32,sint32,sint32,buffer,sint32	0	no		affix	<affix>/gh/Acme-Image-Stb/lib/Acme/Image/Stb.pm:28	(*char,int,int,int,@Buffer,int)->int
+Acme-Image-Stb	Acme::Image::Stb::stbir_resize_uint8_linear	stbir_resize_uint8_linear	buffer	buffer,sint32,sint32,sint32,buffer,sint32,sint32,sint32,sint32	0	no		affix	<affix>/gh/Acme-Image-Stb/lib/Acme/Image/Stb.pm:29	(@Buffer,int,int,int,@Buffer,int,int,int,int)->@Buffer

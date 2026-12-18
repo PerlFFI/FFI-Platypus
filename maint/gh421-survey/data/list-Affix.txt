@@ -1,0 +1,5 @@
+4 total=4
+Acme-Parataxis v0.1.7 SANKO https://cpan.metacpan.org/authors/id/S/SA/SANKO/Acme-Parataxis-v0.1.7.tar.gz
+Alien-PhysFS v0.0.1 SANKO https://cpan.metacpan.org/authors/id/S/SA/SANKO/Alien-PhysFS-v0.0.1.tar.gz
+LibUI v1.0.0 SANKO https://cpan.metacpan.org/authors/id/S/SA/SANKO/LibUI-v1.0.0.tar.gz
+SDL3 v0.0.7 SANKO https://cpan.metacpan.org/authors/id/S/SA/SANKO/SDL3-v0.0.7.tar.gz

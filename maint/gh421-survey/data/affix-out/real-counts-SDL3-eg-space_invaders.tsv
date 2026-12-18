@@ -1,0 +1,16 @@
+SDL3-eg-space_invaders	SDL3::SDL_CreateRenderer	SDL_CreateRenderer	1	opaque	opaque,char*	no	space_invaders.pl
+SDL3-eg-space_invaders	SDL3::SDL_CreateSurface	SDL_CreateSurface	1	ptr(struct)	sint32,sint32,enum(sint32)	no	space_invaders.pl
+SDL3-eg-space_invaders	SDL3::SDL_CreateTextureFromSurface	SDL_CreateTextureFromSurface	1	ptr(struct)	opaque,ptr(struct)	no	space_invaders.pl
+SDL3-eg-space_invaders	SDL3::SDL_CreateWindow	SDL_CreateWindow	1	opaque	char*,sint32,sint32,uint64	no	space_invaders.pl
+SDL3-eg-space_invaders	SDL3::SDL_Delay	SDL_Delay	300	void	uint32	yes	space_invaders.pl
+SDL3-eg-space_invaders	SDL3::SDL_DestroySurface	SDL_DestroySurface	1	void	ptr(struct)	no	space_invaders.pl
+SDL3-eg-space_invaders	SDL3::SDL_GetTicks	SDL_GetTicks	300	uint64		no	space_invaders.pl
+SDL3-eg-space_invaders	SDL3::SDL_GetVersion	SDL_GetVersion	3	sint32		no	space_invaders.pl
+SDL3-eg-space_invaders	SDL3::SDL_Init	SDL_Init	1	bool	uint32	no	space_invaders.pl
+SDL3-eg-space_invaders	SDL3::SDL_LockSurface	SDL_LockSurface	1	bool	ptr(struct)	no	space_invaders.pl
+SDL3-eg-space_invaders	SDL3::SDL_PollEvent	SDL_PollEvent	304	bool	ptr(union)	no	space_invaders.pl
+SDL3-eg-space_invaders	SDL3::SDL_RenderClear	SDL_RenderClear	300	bool	opaque	no	space_invaders.pl
+SDL3-eg-space_invaders	SDL3::SDL_RenderPresent	SDL_RenderPresent	300	bool	opaque	no	space_invaders.pl
+SDL3-eg-space_invaders	SDL3::SDL_RenderTexture	SDL_RenderTexture	12300	bool	opaque,ptr(struct),ptr(struct),ptr(struct)	no	space_invaders.pl
+SDL3-eg-space_invaders	SDL3::SDL_SetRenderDrawColor	SDL_SetRenderDrawColor	300	bool	opaque,uint8,uint8,uint8,uint8	no	space_invaders.pl
+SDL3-eg-space_invaders	SDL3::SDL_UnlockSurface	SDL_UnlockSurface	1	void	ptr(struct)	no	space_invaders.pl

@@ -1,0 +1,17 @@
+SDL3-eg-matrix	SDL3::SDL_CreateRenderer	SDL_CreateRenderer	1	opaque	opaque,char*	no	matrix.pl
+SDL3-eg-matrix	SDL3::SDL_CreateTexture	SDL_CreateTexture	1	ptr(struct)	opaque,enum(sint32),enum(sint32),sint32,sint32	no	matrix.pl
+SDL3-eg-matrix	SDL3::SDL_CreateWindow	SDL_CreateWindow	1	opaque	char*,sint32,sint32,uint64	no	matrix.pl
+SDL3-eg-matrix	SDL3::SDL_Delay	SDL_Delay	266	void	uint32	yes	matrix.pl
+SDL3-eg-matrix	SDL3::SDL_GetVersion	SDL_GetVersion	3	sint32		no	matrix.pl
+SDL3-eg-matrix	SDL3::SDL_Init	SDL_Init	1	bool	uint32	no	matrix.pl
+SDL3-eg-matrix	SDL3::SDL_PollEvent	SDL_PollEvent	270	bool	ptr(union)	no	matrix.pl
+SDL3-eg-matrix	SDL3::SDL_RenderClear	SDL_RenderClear	266	bool	opaque	no	matrix.pl
+SDL3-eg-matrix	SDL3::SDL_RenderPresent	SDL_RenderPresent	266	bool	opaque	no	matrix.pl
+SDL3-eg-matrix	SDL3::SDL_RenderTexture	SDL_RenderTexture	196658	bool	opaque,ptr(struct),ptr(struct),ptr(struct)	no	matrix.pl
+SDL3-eg-matrix	SDL3::SDL_SetRenderDrawBlendMode	SDL_SetRenderDrawBlendMode	1	bool	opaque,uint32	no	matrix.pl
+SDL3-eg-matrix	SDL3::SDL_SetRenderDrawColor	SDL_SetRenderDrawColor	266	bool	opaque,uint8,uint8,uint8,uint8	no	matrix.pl
+SDL3-eg-matrix	SDL3::SDL_SetTextureAlphaMod	SDL_SetTextureAlphaMod	196658	bool	ptr(struct),uint8	no	matrix.pl
+SDL3-eg-matrix	SDL3::SDL_SetTextureBlendMode	SDL_SetTextureBlendMode	1	bool	ptr(struct),uint32	no	matrix.pl
+SDL3-eg-matrix	SDL3::SDL_SetTextureColorMod	SDL_SetTextureColorMod	196658	bool	ptr(struct),uint8,uint8,uint8	no	matrix.pl
+SDL3-eg-matrix	SDL3::SDL_SetTextureScaleMode	SDL_SetTextureScaleMode	1	bool	ptr(struct),enum(sint32)	no	matrix.pl
+SDL3-eg-matrix	SDL3::SDL_UpdateTexture	SDL_UpdateTexture	1	bool	ptr(struct),ptr(struct),opaque,sint32	no	matrix.pl

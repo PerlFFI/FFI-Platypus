@@ -1,0 +1,53 @@
+zmq_pushpull	zmq_pushpull	zmq_msg_data	ZMQ::FFI::ZMQ4_1::Socket::zmq_msg_data	attach	opaque	opaque	0	0	0	100000
+zmq_pushpull	zmq_pushpull	zmq_errno	ZMQ::FFI::ZMQ4_1::Context::zmq_errno	attach	sint32		0	0	0	4
+zmq_pushpull	zmq_pushpull	zmq_send	ZMQ::FFI::ZMQ4_1::Socket::zmq_send	attach	sint32	opaque,string,uint64,sint32	0	0	0	100000
+zmq_pushpull	zmq_pushpull	zmq_ctx_term	ZMQ::FFI::ZMQ4_1::Context::zmq_ctx_term	attach	sint32	opaque	0	0	0	1
+zmq_pushpull	zmq_pushpull	zmq_getsockopt	ZMQ::FFI::ZMQ4_1::Socket::zmq_getsockopt_int	attach	sint32	opaque,sint32,sint32*,uint64*	0	0	0	2
+zmq_pushpull	zmq_pushpull	zmq_msg_init	ZMQ::FFI::ZMQ4_1::Socket::zmq_msg_init	attach	sint32	opaque	0	0	0	2
+zmq_pushpull	zmq_pushpull	zmq_setsockopt	ZMQ::FFI::ZMQ4_1::Socket::zmq_setsockopt_int	attach	sint32	opaque,sint32,sint32*,uint64	0	0	0	4
+zmq_pushpull	zmq_pushpull	malloc	malloc	attach	opaque	uint64	0	0	2	2
+zmq_pushpull	zmq_pushpull	zmq_version		function	void	sint32*,sint32*,sint32*	0	0	0	1
+zmq_pushpull	zmq_pushpull	zmq_msg_recv	ZMQ::FFI::ZMQ4_1::Socket::zmq_msg_recv	attach	sint32	opaque,opaque,sint32	0	0	0	100000
+zmq_pushpull	zmq_pushpull	zmq_close	ZMQ::FFI::ZMQ4_1::Socket::zmq_close	attach	sint32	opaque	0	0	0	2
+zmq_pushpull	zmq_pushpull	zmq_errno	ZMQ::FFI::ZMQ4_1::Socket::zmq_errno	attach	sint32		0	0	0	12
+zmq_pushpull	zmq_pushpull	zmq_connect	ZMQ::FFI::ZMQ4_1::Socket::zmq_connect	attach	sint32	opaque,string	0	0	0	1
+zmq_pushpull	zmq_pushpull	zmq_msg_close	ZMQ::FFI::ZMQ4_1::Socket::zmq_msg_close	attach	sint32	opaque	0	0	0	2
+zmq_pushpull	zmq_pushpull	zmq_bind	ZMQ::FFI::ZMQ4_1::Socket::zmq_bind	attach	sint32	opaque,string	0	0	0	1
+zmq_pushpull	zmq_pushpull	zmq_socket	ZMQ::FFI::ZMQ4_1::Context::zmq_socket	attach	opaque	opaque,sint32	0	0	0	2
+zmq_pushpull	zmq_pushpull	zmq_ctx_new	ZMQ::FFI::ZMQ4_1::Context::zmq_ctx_new	attach	opaque		0	0	0	1
+zmq_reqrep	zmq_reqrep	zmq_msg_data	ZMQ::FFI::ZMQ4_1::Socket::zmq_msg_data	attach	opaque	opaque	0	0	0	150000
+zmq_reqrep	zmq_reqrep	zmq_version		function	void	sint32*,sint32*,sint32*	0	0	0	1
+zmq_reqrep	zmq_reqrep	zmq_errno	ZMQ::FFI::ZMQ4_1::Context::zmq_errno	attach	sint32		0	0	0	4
+zmq_reqrep	zmq_reqrep	zmq_msg_close	ZMQ::FFI::ZMQ4_1::Socket::zmq_msg_close	attach	sint32	opaque	0	0	0	2
+zmq_reqrep	zmq_reqrep	zmq_getsockopt	ZMQ::FFI::ZMQ4_1::Socket::zmq_getsockopt_int	attach	sint32	opaque,sint32,sint32*,uint64*	0	0	0	100002
+zmq_reqrep	zmq_reqrep	zmq_connect	ZMQ::FFI::ZMQ4_1::Socket::zmq_connect	attach	sint32	opaque,string	0	0	0	1
+zmq_reqrep	zmq_reqrep	zmq_send	ZMQ::FFI::ZMQ4_1::Socket::zmq_send	attach	sint32	opaque,string,uint64,sint32	0	0	0	150000
+zmq_reqrep	zmq_reqrep	zmq_msg_recv	ZMQ::FFI::ZMQ4_1::Socket::zmq_msg_recv	attach	sint32	opaque,opaque,sint32	0	0	0	150000
+zmq_reqrep	zmq_reqrep	zmq_setsockopt	ZMQ::FFI::ZMQ4_1::Socket::zmq_setsockopt_int	attach	sint32	opaque,sint32,sint32*,uint64	0	0	0	2
+zmq_reqrep	zmq_reqrep	malloc	malloc	attach	opaque	uint64	0	0	2	2
+zmq_reqrep	zmq_reqrep	zmq_ctx_term	ZMQ::FFI::ZMQ4_1::Context::zmq_ctx_term	attach	sint32	opaque	0	0	0	1
+zmq_reqrep	zmq_reqrep	zmq_close	ZMQ::FFI::ZMQ4_1::Socket::zmq_close	attach	sint32	opaque	0	0	0	2
+zmq_reqrep	zmq_reqrep	zmq_socket	ZMQ::FFI::ZMQ4_1::Context::zmq_socket	attach	opaque	opaque,sint32	0	0	0	2
+zmq_reqrep	zmq_reqrep	zmq_msg_init	ZMQ::FFI::ZMQ4_1::Socket::zmq_msg_init	attach	sint32	opaque	0	0	0	2
+zmq_reqrep	zmq_reqrep	zmq_errno	ZMQ::FFI::ZMQ4_1::Socket::zmq_errno	attach	sint32		0	0	0	100010
+zmq_reqrep	zmq_reqrep	zmq_bind	ZMQ::FFI::ZMQ4_1::Socket::zmq_bind	attach	sint32	opaque,string	0	0	0	1
+zmq_reqrep	zmq_reqrep	zmq_ctx_new	ZMQ::FFI::ZMQ4_1::Context::zmq_ctx_new	attach	opaque		0	0	0	1
+zmq_reqrep	zmq_reqrep	zmq_version		function	void	sint32*,sint32*,sint32*	0	0	0	1
+curl_http_small	curl_http_small	cleanup	DESTROY	attach	void	object<opaque>	0	1	2	1
+curl_http_small	curl_http_small	setopt	_setopt_writefunction_cb	attach	uint32	object<opaque>,uint32,closure	1	1	2	2001
+curl_http_small	curl_http_small	setopt	_setopt_stringpoint	attach	uint32	object<opaque>,uint32,string	1	0	2	2000
+curl_http_small	curl_http_small	init	_new	attach	opaque		0	0	2	1
+curl_http_small	curl_http_small	getinfo	_getinfo_long	attach	uint32	object<opaque>,uint32,sint64*	1	0	2	2000
+curl_http_small	curl_http_small	perform	perform	attach	uint32	object<opaque>	0	1	2	2000
+curl_http_large	curl_http_large	getinfo	_getinfo_long	attach	uint32	object<opaque>,uint32,sint64*	1	0	2	500
+curl_http_large	curl_http_large	cleanup	DESTROY	attach	void	object<opaque>	0	1	2	1
+curl_http_large	curl_http_large	perform	perform	attach	uint32	object<opaque>	0	1	2	500
+curl_http_large	curl_http_large	init	_new	attach	opaque		0	0	2	1
+curl_http_large	curl_http_large	setopt	_setopt_writefunction_cb	attach	uint32	object<opaque>,uint32,closure	1	1	2	501
+curl_http_large	curl_http_large	setopt	_setopt_stringpoint	attach	uint32	object<opaque>,uint32,string	1	0	2	500
+curl_file	curl_file	cleanup	DESTROY	attach	void	object<opaque>	0	1	2	1
+curl_file	curl_file	setopt	_setopt_stringpoint	attach	uint32	object<opaque>,uint32,string	1	0	2	5000
+curl_file	curl_file	perform	perform	attach	uint32	object<opaque>	0	1	2	5000
+curl_file	curl_file	getinfo	_getinfo_long	attach	uint32	object<opaque>,uint32,sint64*	1	0	2	5000
+curl_file	curl_file	init	_new	attach	opaque		0	0	2	1
+curl_file	curl_file	setopt	_setopt_writefunction_cb	attach	uint32	object<opaque>,uint32,closure	1	1	2	5001

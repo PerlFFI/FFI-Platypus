@@ -1,0 +1,15 @@
+SDL3-eg-scalar_sprint	SDL3::SDL_CreateRenderer	SDL_CreateRenderer	1	opaque	opaque,char*	no	scalar_sprint.pl
+SDL3-eg-scalar_sprint	SDL3::SDL_CreateWindow	SDL_CreateWindow	1	opaque	char*,sint32,sint32,uint64	no	scalar_sprint.pl
+SDL3-eg-scalar_sprint	SDL3::SDL_Delay	SDL_Delay	3393	void	uint32	yes	scalar_sprint.pl
+SDL3-eg-scalar_sprint	SDL3::SDL_GetGamepads	SDL_GetGamepads	1	ptr(uint32)	ptr(sint32)	no	scalar_sprint.pl
+SDL3-eg-scalar_sprint	SDL3::SDL_GetTicks	SDL_GetTicks	3394	uint64		no	scalar_sprint.pl
+SDL3-eg-scalar_sprint	SDL3::SDL_GetVersion	SDL_GetVersion	3	sint32		no	scalar_sprint.pl
+SDL3-eg-scalar_sprint	SDL3::SDL_Init	SDL_Init	1	bool	uint32	no	scalar_sprint.pl
+SDL3-eg-scalar_sprint	SDL3::SDL_PollEvent	SDL_PollEvent	3397	bool	ptr(union)	no	scalar_sprint.pl
+SDL3-eg-scalar_sprint	SDL3::SDL_RenderClear	SDL_RenderClear	3393	bool	opaque	no	scalar_sprint.pl
+SDL3-eg-scalar_sprint	SDL3::SDL_RenderDebugText	SDL_RenderDebugText	30537	bool	opaque,float,float,char*	no	scalar_sprint.pl
+SDL3-eg-scalar_sprint	SDL3::SDL_RenderFillRect	SDL_RenderFillRect	44063	bool	opaque,ptr(struct)	no	scalar_sprint.pl
+SDL3-eg-scalar_sprint	SDL3::SDL_RenderLine	SDL_RenderLine	16965	bool	opaque,float,float,float,float	no	scalar_sprint.pl
+SDL3-eg-scalar_sprint	SDL3::SDL_RenderPresent	SDL_RenderPresent	3393	bool	opaque	no	scalar_sprint.pl
+SDL3-eg-scalar_sprint	SDL3::SDL_SetRenderDrawBlendMode	SDL_SetRenderDrawBlendMode	1	bool	opaque,uint32	no	scalar_sprint.pl
+SDL3-eg-scalar_sprint	SDL3::SDL_SetRenderDrawColor	SDL_SetRenderDrawColor	67851	bool	opaque,uint8,uint8,uint8,uint8	no	scalar_sprint.pl

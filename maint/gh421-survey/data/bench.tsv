@@ -1,0 +1,120 @@
+1	fast	zmq_pushpull.pl	zmq_pushpull n=300000 sum=21187000 secs=0.2028
+1	fast	zmq_reqrep.pl	zmq_reqrep n=100000 sum=1188895 secs=0.6074
+1	fast	curl_get.pl	BEGIN failed--compilation aborted at <survey>/workloads/curl_get.pl line 4.
+1	fast	curl_get.pl	BEGIN failed--compilation aborted at <survey>/workloads/curl_get.pl line 4.
+1	fast	sin_micro.pl	sin_micro n=10000000 calls/s=21.6M sum=1.955891
+1	fast	zmq_errno_micro.pl	zmq_errno_micro n=10000000 calls/s=40.7M
+1	nofast	zmq_pushpull.pl	zmq_pushpull n=300000 sum=21187000 secs=0.2385
+1	nofast	zmq_reqrep.pl	zmq_reqrep n=100000 sum=1188895 secs=0.6496
+1	nofast	curl_get.pl	BEGIN failed--compilation aborted at <survey>/workloads/curl_get.pl line 4.
+1	nofast	curl_get.pl	BEGIN failed--compilation aborted at <survey>/workloads/curl_get.pl line 4.
+1	nofast	sin_micro.pl	sin_micro n=10000000 calls/s=14.7M sum=1.955891
+1	nofast	zmq_errno_micro.pl	zmq_errno_micro n=10000000 calls/s=28.8M
+2	fast	zmq_pushpull.pl	zmq_pushpull n=300000 sum=21187000 secs=0.2028
+2	fast	zmq_reqrep.pl	zmq_reqrep n=100000 sum=1188895 secs=0.6005
+2	fast	curl_get.pl	BEGIN failed--compilation aborted at <survey>/workloads/curl_get.pl line 4.
+2	fast	curl_get.pl	BEGIN failed--compilation aborted at <survey>/workloads/curl_get.pl line 4.
+2	fast	sin_micro.pl	sin_micro n=10000000 calls/s=22.2M sum=1.955891
+2	fast	zmq_errno_micro.pl	zmq_errno_micro n=10000000 calls/s=41.8M
+2	nofast	zmq_pushpull.pl	zmq_pushpull n=300000 sum=21187000 secs=0.2442
+2	nofast	zmq_reqrep.pl	zmq_reqrep n=100000 sum=1188895 secs=0.6518
+2	nofast	curl_get.pl	BEGIN failed--compilation aborted at <survey>/workloads/curl_get.pl line 4.
+2	nofast	curl_get.pl	BEGIN failed--compilation aborted at <survey>/workloads/curl_get.pl line 4.
+2	nofast	sin_micro.pl	sin_micro n=10000000 calls/s=14.7M sum=1.955891
+2	nofast	zmq_errno_micro.pl	zmq_errno_micro n=10000000 calls/s=28.8M
+3	fast	zmq_pushpull.pl	zmq_pushpull n=300000 sum=21187000 secs=0.2012
+3	fast	zmq_reqrep.pl	zmq_reqrep n=100000 sum=1188895 secs=0.6097
+3	fast	curl_get.pl	BEGIN failed--compilation aborted at <survey>/workloads/curl_get.pl line 4.
+3	fast	curl_get.pl	BEGIN failed--compilation aborted at <survey>/workloads/curl_get.pl line 4.
+3	fast	sin_micro.pl	sin_micro n=10000000 calls/s=21.4M sum=1.955891
+3	fast	zmq_errno_micro.pl	zmq_errno_micro n=10000000 calls/s=40.9M
+3	nofast	zmq_pushpull.pl	zmq_pushpull n=300000 sum=21187000 secs=0.2491
+3	nofast	zmq_reqrep.pl	zmq_reqrep n=100000 sum=1188895 secs=0.6451
+3	nofast	curl_get.pl	BEGIN failed--compilation aborted at <survey>/workloads/curl_get.pl line 4.
+3	nofast	curl_get.pl	BEGIN failed--compilation aborted at <survey>/workloads/curl_get.pl line 4.
+3	nofast	sin_micro.pl	sin_micro n=10000000 calls/s=14.6M sum=1.955891
+3	nofast	zmq_errno_micro.pl	zmq_errno_micro n=10000000 calls/s=28.8M
+4	fast	zmq_pushpull.pl	zmq_pushpull n=300000 sum=21187000 secs=0.2024
+4	fast	zmq_reqrep.pl	zmq_reqrep n=100000 sum=1188895 secs=0.5985
+4	fast	curl_get.pl	BEGIN failed--compilation aborted at <survey>/workloads/curl_get.pl line 4.
+4	fast	curl_get.pl	BEGIN failed--compilation aborted at <survey>/workloads/curl_get.pl line 4.
+4	fast	sin_micro.pl	sin_micro n=10000000 calls/s=21.9M sum=1.955891
+4	fast	zmq_errno_micro.pl	zmq_errno_micro n=10000000 calls/s=41.7M
+4	nofast	zmq_pushpull.pl	zmq_pushpull n=300000 sum=21187000 secs=0.2478
+4	nofast	zmq_reqrep.pl	zmq_reqrep n=100000 sum=1188895 secs=0.6485
+4	nofast	curl_get.pl	BEGIN failed--compilation aborted at <survey>/workloads/curl_get.pl line 4.
+4	nofast	curl_get.pl	BEGIN failed--compilation aborted at <survey>/workloads/curl_get.pl line 4.
+4	nofast	sin_micro.pl	sin_micro n=10000000 calls/s=14.9M sum=1.955891
+4	nofast	zmq_errno_micro.pl	zmq_errno_micro n=10000000 calls/s=28.6M
+5	fast	zmq_pushpull.pl	zmq_pushpull n=300000 sum=21187000 secs=0.2088
+5	fast	zmq_reqrep.pl	zmq_reqrep n=100000 sum=1188895 secs=0.6000
+5	fast	curl_get.pl	BEGIN failed--compilation aborted at <survey>/workloads/curl_get.pl line 4.
+5	fast	curl_get.pl	BEGIN failed--compilation aborted at <survey>/workloads/curl_get.pl line 4.
+5	fast	sin_micro.pl	sin_micro n=10000000 calls/s=21.8M sum=1.955891
+5	fast	zmq_errno_micro.pl	zmq_errno_micro n=10000000 calls/s=41.4M
+5	nofast	zmq_pushpull.pl	zmq_pushpull n=300000 sum=21187000 secs=0.2474
+5	nofast	zmq_reqrep.pl	zmq_reqrep n=100000 sum=1188895 secs=0.6510
+5	nofast	curl_get.pl	BEGIN failed--compilation aborted at <survey>/workloads/curl_get.pl line 4.
+5	nofast	curl_get.pl	BEGIN failed--compilation aborted at <survey>/workloads/curl_get.pl line 4.
+5	nofast	sin_micro.pl	sin_micro n=10000000 calls/s=14.8M sum=1.955891
+5	nofast	zmq_errno_micro.pl	zmq_errno_micro n=10000000 calls/s=28.8M
+6	fast	zmq_pushpull.pl	zmq_pushpull n=300000 sum=21187000 secs=0.2027
+6	fast	zmq_reqrep.pl	zmq_reqrep n=100000 sum=1188895 secs=0.5955
+6	fast	curl_get.pl	BEGIN failed--compilation aborted at <survey>/workloads/curl_get.pl line 4.
+6	fast	curl_get.pl	BEGIN failed--compilation aborted at <survey>/workloads/curl_get.pl line 4.
+6	fast	sin_micro.pl	sin_micro n=10000000 calls/s=20.4M sum=1.955891
+6	fast	zmq_errno_micro.pl	zmq_errno_micro n=10000000 calls/s=41.8M
+6	nofast	zmq_pushpull.pl	zmq_pushpull n=300000 sum=21187000 secs=0.2475
+6	nofast	zmq_reqrep.pl	zmq_reqrep n=100000 sum=1188895 secs=0.6533
+6	nofast	curl_get.pl	BEGIN failed--compilation aborted at <survey>/workloads/curl_get.pl line 4.
+6	nofast	curl_get.pl	BEGIN failed--compilation aborted at <survey>/workloads/curl_get.pl line 4.
+6	nofast	sin_micro.pl	sin_micro n=10000000 calls/s=14.8M sum=1.955891
+6	nofast	zmq_errno_micro.pl	zmq_errno_micro n=10000000 calls/s=28.6M
+7	fast	zmq_pushpull.pl	zmq_pushpull n=300000 sum=21187000 secs=0.2025
+7	fast	zmq_reqrep.pl	zmq_reqrep n=100000 sum=1188895 secs=0.6039
+7	fast	curl_get.pl	BEGIN failed--compilation aborted at <survey>/workloads/curl_get.pl line 4.
+7	fast	curl_get.pl	BEGIN failed--compilation aborted at <survey>/workloads/curl_get.pl line 4.
+7	fast	sin_micro.pl	sin_micro n=10000000 calls/s=22.2M sum=1.955891
+7	fast	zmq_errno_micro.pl	zmq_errno_micro n=10000000 calls/s=41.8M
+7	nofast	zmq_pushpull.pl	zmq_pushpull n=300000 sum=21187000 secs=0.2473
+7	nofast	zmq_reqrep.pl	zmq_reqrep n=100000 sum=1188895 secs=0.6448
+7	nofast	curl_get.pl	BEGIN failed--compilation aborted at <survey>/workloads/curl_get.pl line 4.
+7	nofast	curl_get.pl	BEGIN failed--compilation aborted at <survey>/workloads/curl_get.pl line 4.
+7	nofast	sin_micro.pl	sin_micro n=10000000 calls/s=14.8M sum=1.955891
+7	nofast	zmq_errno_micro.pl	zmq_errno_micro n=10000000 calls/s=29.0M
+8	fast	zmq_pushpull.pl	zmq_pushpull n=300000 sum=21187000 secs=0.2034
+8	fast	zmq_reqrep.pl	zmq_reqrep n=100000 sum=1188895 secs=0.5995
+8	fast	curl_get.pl	BEGIN failed--compilation aborted at <survey>/workloads/curl_get.pl line 4.
+8	fast	curl_get.pl	BEGIN failed--compilation aborted at <survey>/workloads/curl_get.pl line 4.
+8	fast	sin_micro.pl	sin_micro n=10000000 calls/s=21.7M sum=1.955891
+8	fast	zmq_errno_micro.pl	zmq_errno_micro n=10000000 calls/s=41.3M
+8	nofast	zmq_pushpull.pl	zmq_pushpull n=300000 sum=21187000 secs=0.2557
+8	nofast	zmq_reqrep.pl	zmq_reqrep n=100000 sum=1188895 secs=0.6536
+8	nofast	curl_get.pl	BEGIN failed--compilation aborted at <survey>/workloads/curl_get.pl line 4.
+8	nofast	curl_get.pl	BEGIN failed--compilation aborted at <survey>/workloads/curl_get.pl line 4.
+8	nofast	sin_micro.pl	sin_micro n=10000000 calls/s=14.4M sum=1.955891
+8	nofast	zmq_errno_micro.pl	zmq_errno_micro n=10000000 calls/s=28.8M
+9	fast	zmq_pushpull.pl	zmq_pushpull n=300000 sum=21187000 secs=0.2029
+9	fast	zmq_reqrep.pl	zmq_reqrep n=100000 sum=1188895 secs=0.6048
+9	fast	curl_get.pl	BEGIN failed--compilation aborted at <survey>/workloads/curl_get.pl line 4.
+9	fast	curl_get.pl	BEGIN failed--compilation aborted at <survey>/workloads/curl_get.pl line 4.
+9	fast	sin_micro.pl	sin_micro n=10000000 calls/s=21.8M sum=1.955891
+9	fast	zmq_errno_micro.pl	zmq_errno_micro n=10000000 calls/s=42.1M
+9	nofast	zmq_pushpull.pl	zmq_pushpull n=300000 sum=21187000 secs=0.2472
+9	nofast	zmq_reqrep.pl	zmq_reqrep n=100000 sum=1188895 secs=0.6443
+9	nofast	curl_get.pl	BEGIN failed--compilation aborted at <survey>/workloads/curl_get.pl line 4.
+9	nofast	curl_get.pl	BEGIN failed--compilation aborted at <survey>/workloads/curl_get.pl line 4.
+9	nofast	sin_micro.pl	sin_micro n=10000000 calls/s=14.8M sum=1.955891
+9	nofast	zmq_errno_micro.pl	zmq_errno_micro n=10000000 calls/s=27.9M
+10	fast	zmq_pushpull.pl	zmq_pushpull n=300000 sum=21187000 secs=0.2008
+10	fast	zmq_reqrep.pl	zmq_reqrep n=100000 sum=1188895 secs=0.5938
+10	fast	curl_get.pl	BEGIN failed--compilation aborted at <survey>/workloads/curl_get.pl line 4.
+10	fast	curl_get.pl	BEGIN failed--compilation aborted at <survey>/workloads/curl_get.pl line 4.
+10	fast	sin_micro.pl	sin_micro n=10000000 calls/s=22.1M sum=1.955891
+10	fast	zmq_errno_micro.pl	zmq_errno_micro n=10000000 calls/s=42.3M
+10	nofast	zmq_pushpull.pl	zmq_pushpull n=300000 sum=21187000 secs=0.2455
+10	nofast	zmq_reqrep.pl	zmq_reqrep n=100000 sum=1188895 secs=0.6542
+10	nofast	curl_get.pl	BEGIN failed--compilation aborted at <survey>/workloads/curl_get.pl line 4.
+10	nofast	curl_get.pl	BEGIN failed--compilation aborted at <survey>/workloads/curl_get.pl line 4.
+10	nofast	sin_micro.pl	sin_micro n=10000000 calls/s=15.0M sum=1.955891
+10	nofast	zmq_errno_micro.pl	zmq_errno_micro n=10000000 calls/s=28.0M

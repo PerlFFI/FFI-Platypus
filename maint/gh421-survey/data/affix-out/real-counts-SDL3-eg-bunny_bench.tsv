@@ -1,0 +1,16 @@
+SDL3-eg-bunny_bench	SDL3::SDL_CreateRenderer	SDL_CreateRenderer	1	opaque	opaque,char*	no	bunny_bench.pl
+SDL3-eg-bunny_bench	SDL3::SDL_CreateTexture	SDL_CreateTexture	1	ptr(struct)	opaque,enum(sint32),enum(sint32),sint32,sint32	no	bunny_bench.pl
+SDL3-eg-bunny_bench	SDL3::SDL_CreateWindow	SDL_CreateWindow	1	opaque	char*,sint32,sint32,uint64	no	bunny_bench.pl
+SDL3-eg-bunny_bench	SDL3::SDL_GetMouseState	SDL_GetMouseState	7434	uint32	ptr(float),ptr(float)	no	bunny_bench.pl
+SDL3-eg-bunny_bench	SDL3::SDL_GetTicks	SDL_GetTicks	7435	uint64		no	bunny_bench.pl
+SDL3-eg-bunny_bench	SDL3::SDL_GetVersion	SDL_GetVersion	3	sint32		no	bunny_bench.pl
+SDL3-eg-bunny_bench	SDL3::SDL_Init	SDL_Init	1	bool	uint32	no	bunny_bench.pl
+SDL3-eg-bunny_bench	SDL3::SDL_PollEvent	SDL_PollEvent	7438	bool	ptr(union)	no	bunny_bench.pl
+SDL3-eg-bunny_bench	SDL3::SDL_RenderClear	SDL_RenderClear	7434	bool	opaque	no	bunny_bench.pl
+SDL3-eg-bunny_bench	SDL3::SDL_RenderDebugText	SDL_RenderDebugText	7434	bool	opaque,float,float,char*	no	bunny_bench.pl
+SDL3-eg-bunny_bench	SDL3::SDL_RenderPresent	SDL_RenderPresent	7434	bool	opaque	no	bunny_bench.pl
+SDL3-eg-bunny_bench	SDL3::SDL_RenderTexture	SDL_RenderTexture	743400	bool	opaque,ptr(struct),ptr(struct),ptr(struct)	no	bunny_bench.pl
+SDL3-eg-bunny_bench	SDL3::SDL_SetRenderDrawColor	SDL_SetRenderDrawColor	14868	bool	opaque,uint8,uint8,uint8,uint8	no	bunny_bench.pl
+SDL3-eg-bunny_bench	SDL3::SDL_SetTextureBlendMode	SDL_SetTextureBlendMode	1	bool	ptr(struct),uint32	no	bunny_bench.pl
+SDL3-eg-bunny_bench	SDL3::SDL_SetTextureColorMod	SDL_SetTextureColorMod	743400	bool	ptr(struct),uint8,uint8,uint8	no	bunny_bench.pl
+SDL3-eg-bunny_bench	SDL3::SDL_UpdateTexture	SDL_UpdateTexture	1	bool	ptr(struct),ptr(struct),opaque,sint32	no	bunny_bench.pl

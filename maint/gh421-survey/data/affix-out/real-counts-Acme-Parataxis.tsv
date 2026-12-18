@@ -1,0 +1,1166 @@
+Acme-Parataxis	Acme::Parataxis::cleanup	cleanup	1	void		no	t/001_basic.t
+Acme-Parataxis	Acme::Parataxis::coro_call	coro_call	2	SV*	sint32,SV*	no	t/001_basic.t
+Acme-Parataxis	Acme::Parataxis::coro_yield	coro_yield	1	SV*	SV*	no	t/001_basic.t
+Acme-Parataxis	Acme::Parataxis::create_fiber	create_fiber	1	sint32	SV*,SV*	no	t/001_basic.t
+Acme-Parataxis	Acme::Parataxis::init_system	init_system	1	sint32		no	t/001_basic.t
+Acme-Parataxis	Acme::Parataxis::is_finished	is_finished	1	sint32	sint32	yes	t/001_basic.t
+Acme-Parataxis	Acme::Parataxis::cleanup	cleanup	1	void		no	t/003_coro_eval.t
+Acme-Parataxis	Acme::Parataxis::coro_yield	coro_yield	2	SV*	SV*	no	t/003_coro_eval.t
+Acme-Parataxis	Acme::Parataxis::create_fiber	create_fiber	1	sint32	SV*,SV*	no	t/003_coro_eval.t
+Acme-Parataxis	Acme::Parataxis::get_live_fiber_count	get_live_fiber_count	2	sint32		no	t/003_coro_eval.t
+Acme-Parataxis	Acme::Parataxis::get_outstanding_jobs	get_outstanding_jobs	3	sint32		no	t/003_coro_eval.t
+Acme-Parataxis	Acme::Parataxis::init_system	init_system	1	sint32		no	t/003_coro_eval.t
+Acme-Parataxis	Acme::Parataxis::run_fiber_checked	run_fiber_checked	3	sint32	sint32,SV*	no	t/003_coro_eval.t
+Acme-Parataxis	Acme::Parataxis::snapshot_live_fibers	snapshot_live_fibers	1	SV*		no	t/003_coro_eval.t
+Acme-Parataxis	Acme::Parataxis::spawn_fiber	spawn_fiber	3	SV*	SV*,SV*	no	t/003_coro_eval.t
+Acme-Parataxis	Acme::Parataxis::cleanup	cleanup	1	void		no	t/002_symmetric.t
+Acme-Parataxis	Acme::Parataxis::coro_call	coro_call	3	SV*	sint32,SV*	no	t/002_symmetric.t
+Acme-Parataxis	Acme::Parataxis::coro_transfer	coro_transfer	7	SV*	sint32,SV*	no	t/002_symmetric.t
+Acme-Parataxis	Acme::Parataxis::coro_yield	coro_yield	2	SV*	SV*	no	t/002_symmetric.t
+Acme-Parataxis	Acme::Parataxis::create_fiber	create_fiber	4	sint32	SV*,SV*	no	t/002_symmetric.t
+Acme-Parataxis	Acme::Parataxis::init_system	init_system	1	sint32		no	t/002_symmetric.t
+Acme-Parataxis	Acme::Parataxis::is_finished	is_finished	13	sint32	sint32	yes	t/002_symmetric.t
+Acme-Parataxis	Acme::Parataxis::cleanup	cleanup	1	void		no	t/004_coro_join.t
+Acme-Parataxis	Acme::Parataxis::coro_yield	coro_yield	3	SV*	SV*	no	t/004_coro_join.t
+Acme-Parataxis	Acme::Parataxis::create_fiber	create_fiber	1	sint32	SV*,SV*	no	t/004_coro_join.t
+Acme-Parataxis	Acme::Parataxis::get_live_fiber_count	get_live_fiber_count	2	sint32		no	t/004_coro_join.t
+Acme-Parataxis	Acme::Parataxis::get_outstanding_jobs	get_outstanding_jobs	3	sint32		no	t/004_coro_join.t
+Acme-Parataxis	Acme::Parataxis::init_system	init_system	1	sint32		no	t/004_coro_join.t
+Acme-Parataxis	Acme::Parataxis::run_fiber_checked	run_fiber_checked	4	sint32	sint32,SV*	no	t/004_coro_join.t
+Acme-Parataxis	Acme::Parataxis::snapshot_live_fibers	snapshot_live_fibers	1	SV*		no	t/004_coro_join.t
+Acme-Parataxis	Acme::Parataxis::spawn_fiber	spawn_fiber	26	SV*	SV*,SV*	no	t/004_coro_join.t
+Acme-Parataxis	Acme::Parataxis::cleanup	cleanup	1	void		no	t/005_exceptions.t
+Acme-Parataxis	Acme::Parataxis::coro_call	coro_call	5	SV*	sint32,SV*	no	t/005_exceptions.t
+Acme-Parataxis	Acme::Parataxis::create_fiber	create_fiber	5	sint32	SV*,SV*	no	t/005_exceptions.t
+Acme-Parataxis	Acme::Parataxis::init_system	init_system	1	sint32		no	t/005_exceptions.t
+Acme-Parataxis	Acme::Parataxis::cleanup	cleanup	1	void		no	t/008_scheduler_scope.t
+Acme-Parataxis	Acme::Parataxis::coro_yield	coro_yield	7	SV*	SV*	no	t/008_scheduler_scope.t
+Acme-Parataxis	Acme::Parataxis::create_fiber	create_fiber	11	sint32	SV*,SV*	no	t/008_scheduler_scope.t
+Acme-Parataxis	Acme::Parataxis::destroy_coro	destroy_coro	1	void	sint32	yes	t/008_scheduler_scope.t
+Acme-Parataxis	Acme::Parataxis::get_current_parataxis_id	get_current_parataxis_id	15	sint32		no	t/008_scheduler_scope.t
+Acme-Parataxis	Acme::Parataxis::get_fiber_by_id	get_fiber_by_id	10	SV*	sint32	no	t/008_scheduler_scope.t
+Acme-Parataxis	Acme::Parataxis::get_live_fiber_count	get_live_fiber_count	16	sint32		no	t/008_scheduler_scope.t
+Acme-Parataxis	Acme::Parataxis::get_outstanding_jobs	get_outstanding_jobs	21	sint32		no	t/008_scheduler_scope.t
+Acme-Parataxis	Acme::Parataxis::init_system	init_system	1	sint32		no	t/008_scheduler_scope.t
+Acme-Parataxis	Acme::Parataxis::run_fiber_checked	run_fiber_checked	16	sint32	sint32,SV*	no	t/008_scheduler_scope.t
+Acme-Parataxis	Acme::Parataxis::snapshot_live_fibers	snapshot_live_fibers	5	SV*		no	t/008_scheduler_scope.t
+Acme-Parataxis	Acme::Parataxis::spawn_fiber	spawn_fiber	2	SV*	SV*,SV*	no	t/008_scheduler_scope.t
+Acme-Parataxis	Acme::Parataxis::cleanup	cleanup	1	void		no	t/007_resume_nested.t
+Acme-Parataxis	Acme::Parataxis::coro_yield	coro_yield	2	SV*	SV*	no	t/007_resume_nested.t
+Acme-Parataxis	Acme::Parataxis::create_fiber	create_fiber	2	sint32	SV*,SV*	no	t/007_resume_nested.t
+Acme-Parataxis	Acme::Parataxis::get_live_fiber_count	get_live_fiber_count	4	sint32		no	t/007_resume_nested.t
+Acme-Parataxis	Acme::Parataxis::get_outstanding_jobs	get_outstanding_jobs	6	sint32		no	t/007_resume_nested.t
+Acme-Parataxis	Acme::Parataxis::init_system	init_system	1	sint32		no	t/007_resume_nested.t
+Acme-Parataxis	Acme::Parataxis::run_fiber_checked	run_fiber_checked	4	sint32	sint32,SV*	no	t/007_resume_nested.t
+Acme-Parataxis	Acme::Parataxis::snapshot_live_fibers	snapshot_live_fibers	2	SV*		no	t/007_resume_nested.t
+Acme-Parataxis	Acme::Parataxis::spawn_fiber	spawn_fiber	2	SV*	SV*,SV*	no	t/007_resume_nested.t
+Acme-Parataxis	Acme::Parataxis::cleanup	cleanup	1	void		no	-e
+Acme-Parataxis	Acme::Parataxis::create_fiber	create_fiber	1	sint32	SV*,SV*	no	-e
+Acme-Parataxis	Acme::Parataxis::destroy_coro	destroy_coro	1	void	sint32	yes	-e
+Acme-Parataxis	Acme::Parataxis::get_outstanding_jobs	get_outstanding_jobs	1	sint32		no	-e
+Acme-Parataxis	Acme::Parataxis::init_system	init_system	1	sint32		no	-e
+Acme-Parataxis	Acme::Parataxis::run_fiber_checked	run_fiber_checked	1	sint32	sint32,SV*	no	-e
+Acme-Parataxis	Acme::Parataxis::snapshot_live_fibers	snapshot_live_fibers	1	SV*		no	-e
+Acme-Parataxis	Acme::Parataxis::spawn_fiber	spawn_fiber	1	SV*	SV*,SV*	no	-e
+Acme-Parataxis	Acme::Parataxis::_maybe_yield	maybe_yield	20	SV*		no	t/009_preemption.t
+Acme-Parataxis	Acme::Parataxis::_set_preempt_threshold	set_preempt_threshold	2	void	sint64	no	t/009_preemption.t
+Acme-Parataxis	Acme::Parataxis::cleanup	cleanup	1	void		no	t/009_preemption.t
+Acme-Parataxis	Acme::Parataxis::coro_call	coro_call	4	SV*	sint32,SV*	no	t/009_preemption.t
+Acme-Parataxis	Acme::Parataxis::create_fiber	create_fiber	2	sint32	SV*,SV*	no	t/009_preemption.t
+Acme-Parataxis	Acme::Parataxis::destroy_coro	destroy_coro	2	void	sint32	yes	t/009_preemption.t
+Acme-Parataxis	Acme::Parataxis::init_system	init_system	1	sint32		no	t/009_preemption.t
+Acme-Parataxis	Acme::Parataxis::is_finished	is_finished	4	sint32	sint32	yes	t/009_preemption.t
+Acme-Parataxis	Acme::Parataxis::cleanup	cleanup	1	void		no	t/010_priority.t
+Acme-Parataxis	Acme::Parataxis::coro_yield	coro_yield	9	SV*	SV*	no	t/010_priority.t
+Acme-Parataxis	Acme::Parataxis::create_fiber	create_fiber	4	sint32	SV*,SV*	no	t/010_priority.t
+Acme-Parataxis	Acme::Parataxis::get_current_parataxis_id	get_current_parataxis_id	1	sint32		no	t/010_priority.t
+Acme-Parataxis	Acme::Parataxis::get_fiber_by_id	get_fiber_by_id	1	SV*	sint32	no	t/010_priority.t
+Acme-Parataxis	Acme::Parataxis::get_live_fiber_count	get_live_fiber_count	7	sint32		no	t/010_priority.t
+Acme-Parataxis	Acme::Parataxis::get_outstanding_jobs	get_outstanding_jobs	11	sint32		no	t/010_priority.t
+Acme-Parataxis	Acme::Parataxis::init_system	init_system	1	sint32		no	t/010_priority.t
+Acme-Parataxis	Acme::Parataxis::run_fiber_checked	run_fiber_checked	13	sint32	sint32,SV*	no	t/010_priority.t
+Acme-Parataxis	Acme::Parataxis::snapshot_live_fibers	snapshot_live_fibers	4	SV*		no	t/010_priority.t
+Acme-Parataxis	Acme::Parataxis::spawn_fiber	spawn_fiber	8	SV*	SV*,SV*	no	t/010_priority.t
+Acme-Parataxis	Acme::Parataxis::cleanup	cleanup	1	void		no	-e
+Acme-Parataxis	Acme::Parataxis::coro_call	coro_call	1	SV*	sint32,SV*	no	-e
+Acme-Parataxis	Acme::Parataxis::coro_yield	coro_yield	2	SV*	SV*	no	-e
+Acme-Parataxis	Acme::Parataxis::create_fiber	create_fiber	1	sint32	SV*,SV*	no	-e
+Acme-Parataxis	Acme::Parataxis::drain_jobs	drain_jobs	41	void	SV*	no	-e
+Acme-Parataxis	Acme::Parataxis::get_current_parataxis_id	get_current_parataxis_id	2	sint32		no	-e
+Acme-Parataxis	Acme::Parataxis::get_fiber_by_id	get_fiber_by_id	3	SV*	sint32	no	-e
+Acme-Parataxis	Acme::Parataxis::get_live_fiber_count	get_live_fiber_count	41	sint32		no	-e
+Acme-Parataxis	Acme::Parataxis::get_outstanding_jobs	get_outstanding_jobs	83	sint32		no	-e
+Acme-Parataxis	Acme::Parataxis::get_short_sleep_jobs	get_short_sleep_jobs	1	sint32		no	-e
+Acme-Parataxis	Acme::Parataxis::init_system	init_system	1	sint32		no	-e
+Acme-Parataxis	Acme::Parataxis::run_fiber_checked	run_fiber_checked	1	sint32	sint32,SV*	no	-e
+Acme-Parataxis	Acme::Parataxis::snapshot_live_fibers	snapshot_live_fibers	1	SV*		no	-e
+Acme-Parataxis	Acme::Parataxis::spawn_fiber	spawn_fiber	2	SV*	SV*,SV*	no	-e
+Acme-Parataxis	Acme::Parataxis::submit_c_job	submit_c_job	2	sint32	sint32,sint64,sint32	no	-e
+Acme-Parataxis	Acme::Parataxis::cleanup	cleanup	1	void		no	t/011_stack_growth.t
+Acme-Parataxis	Acme::Parataxis::coro_yield	coro_yield	51	SV*	SV*	no	t/011_stack_growth.t
+Acme-Parataxis	Acme::Parataxis::create_fiber	create_fiber	3	sint32	SV*,SV*	no	t/011_stack_growth.t
+Acme-Parataxis	Acme::Parataxis::get_current_parataxis_id	get_current_parataxis_id	3	sint32		no	t/011_stack_growth.t
+Acme-Parataxis	Acme::Parataxis::get_fiber_by_id	get_fiber_by_id	2	SV*	sint32	no	t/011_stack_growth.t
+Acme-Parataxis	Acme::Parataxis::get_live_fiber_count	get_live_fiber_count	53	sint32		no	t/011_stack_growth.t
+Acme-Parataxis	Acme::Parataxis::get_outstanding_jobs	get_outstanding_jobs	56	sint32		no	t/011_stack_growth.t
+Acme-Parataxis	Acme::Parataxis::init_system	init_system	1	sint32		no	t/011_stack_growth.t
+Acme-Parataxis	Acme::Parataxis::run_fiber_checked	run_fiber_checked	54	sint32	sint32,SV*	no	t/011_stack_growth.t
+Acme-Parataxis	Acme::Parataxis::snapshot_live_fibers	snapshot_live_fibers	3	SV*		no	t/011_stack_growth.t
+Acme-Parataxis	Acme::Parataxis::spawn_fiber	spawn_fiber	3	SV*	SV*,SV*	no	t/011_stack_growth.t
+Acme-Parataxis	Acme::Parataxis::cleanup	cleanup	1	void		no	t/012_data_types.t
+Acme-Parataxis	Acme::Parataxis::coro_call	coro_call	8	SV*	sint32,SV*	no	t/012_data_types.t
+Acme-Parataxis	Acme::Parataxis::coro_yield	coro_yield	1	SV*	SV*	no	t/012_data_types.t
+Acme-Parataxis	Acme::Parataxis::create_fiber	create_fiber	7	sint32	SV*,SV*	no	t/012_data_types.t
+Acme-Parataxis	Acme::Parataxis::init_system	init_system	1	sint32		no	t/012_data_types.t
+Acme-Parataxis	Acme::Parataxis::is_finished	is_finished	1	sint32	sint32	yes	t/012_data_types.t
+Acme-Parataxis	Acme::Parataxis::cleanup	cleanup	1	void		no	-e
+Acme-Parataxis	Acme::Parataxis::create_fiber	create_fiber	1	sint32	SV*,SV*	no	-e
+Acme-Parataxis	Acme::Parataxis::destroy_coro	destroy_coro	1	void	sint32	yes	-e
+Acme-Parataxis	Acme::Parataxis::get_outstanding_jobs	get_outstanding_jobs	1	sint32		no	-e
+Acme-Parataxis	Acme::Parataxis::init_system	init_system	1	sint32		no	-e
+Acme-Parataxis	Acme::Parataxis::run_fiber_checked	run_fiber_checked	1	sint32	sint32,SV*	no	-e
+Acme-Parataxis	Acme::Parataxis::snapshot_live_fibers	snapshot_live_fibers	1	SV*		no	-e
+Acme-Parataxis	Acme::Parataxis::cleanup	cleanup	1	void		no	t/013_regex.t
+Acme-Parataxis	Acme::Parataxis::coro_yield	coro_yield	2	SV*	SV*	no	t/013_regex.t
+Acme-Parataxis	Acme::Parataxis::create_fiber	create_fiber	2	sint32	SV*,SV*	no	t/013_regex.t
+Acme-Parataxis	Acme::Parataxis::get_current_parataxis_id	get_current_parataxis_id	3	sint32		no	t/013_regex.t
+Acme-Parataxis	Acme::Parataxis::get_fiber_by_id	get_fiber_by_id	2	SV*	sint32	no	t/013_regex.t
+Acme-Parataxis	Acme::Parataxis::get_live_fiber_count	get_live_fiber_count	4	sint32		no	t/013_regex.t
+Acme-Parataxis	Acme::Parataxis::get_outstanding_jobs	get_outstanding_jobs	5	sint32		no	t/013_regex.t
+Acme-Parataxis	Acme::Parataxis::init_system	init_system	1	sint32		no	t/013_regex.t
+Acme-Parataxis	Acme::Parataxis::run_fiber_checked	run_fiber_checked	4	sint32	sint32,SV*	no	t/013_regex.t
+Acme-Parataxis	Acme::Parataxis::snapshot_live_fibers	snapshot_live_fibers	2	SV*		no	t/013_regex.t
+Acme-Parataxis	Acme::Parataxis::spawn_fiber	spawn_fiber	2	SV*	SV*,SV*	no	t/013_regex.t
+Acme-Parataxis	Acme::Parataxis::cleanup	cleanup	1	void		no	t/014_signals.t
+Acme-Parataxis	Acme::Parataxis::coro_call	coro_call	3	SV*	sint32,SV*	no	t/014_signals.t
+Acme-Parataxis	Acme::Parataxis::coro_yield	coro_yield	1	SV*	SV*	no	t/014_signals.t
+Acme-Parataxis	Acme::Parataxis::create_fiber	create_fiber	2	sint32	SV*,SV*	no	t/014_signals.t
+Acme-Parataxis	Acme::Parataxis::init_system	init_system	1	sint32		no	t/014_signals.t
+Acme-Parataxis	Acme::Parataxis::is_finished	is_finished	1	sint32	sint32	yes	t/014_signals.t
+Acme-Parataxis	Acme::Parataxis::cleanup	cleanup	1	void		no	-e
+Acme-Parataxis	Acme::Parataxis::coro_yield	coro_yield	1	SV*	SV*	no	-e
+Acme-Parataxis	Acme::Parataxis::create_fiber	create_fiber	1	sint32	SV*,SV*	no	-e
+Acme-Parataxis	Acme::Parataxis::destroy_coro	destroy_coro	1	void	sint32	yes	-e
+Acme-Parataxis	Acme::Parataxis::get_live_fiber_count	get_live_fiber_count	1	sint32		no	-e
+Acme-Parataxis	Acme::Parataxis::get_outstanding_jobs	get_outstanding_jobs	2	sint32		no	-e
+Acme-Parataxis	Acme::Parataxis::init_system	init_system	1	sint32		no	-e
+Acme-Parataxis	Acme::Parataxis::run_fiber_checked	run_fiber_checked	2	sint32	sint32,SV*	no	-e
+Acme-Parataxis	Acme::Parataxis::snapshot_live_fibers	snapshot_live_fibers	1	SV*		no	-e
+Acme-Parataxis	Acme::Parataxis::spawn_fiber	spawn_fiber	1	SV*	SV*,SV*	no	-e
+Acme-Parataxis	Acme::Parataxis::cleanup	cleanup	1	void		no	t/015_coro_signal.t
+Acme-Parataxis	Acme::Parataxis::coro_yield	coro_yield	3010	SV*	SV*	no	t/015_coro_signal.t
+Acme-Parataxis	Acme::Parataxis::create_fiber	create_fiber	1	sint32	SV*,SV*	no	t/015_coro_signal.t
+Acme-Parataxis	Acme::Parataxis::get_current_parataxis_id	get_current_parataxis_id	2010	sint32		no	t/015_coro_signal.t
+Acme-Parataxis	Acme::Parataxis::get_fiber_by_id	get_fiber_by_id	2010	SV*	sint32	no	t/015_coro_signal.t
+Acme-Parataxis	Acme::Parataxis::get_live_fiber_count	get_live_fiber_count	1006	sint32		no	t/015_coro_signal.t
+Acme-Parataxis	Acme::Parataxis::get_outstanding_jobs	get_outstanding_jobs	1007	sint32		no	t/015_coro_signal.t
+Acme-Parataxis	Acme::Parataxis::init_system	init_system	1	sint32		no	t/015_coro_signal.t
+Acme-Parataxis	Acme::Parataxis::run_fiber_checked	run_fiber_checked	3011	sint32	sint32,SV*	no	t/015_coro_signal.t
+Acme-Parataxis	Acme::Parataxis::snapshot_live_fibers	snapshot_live_fibers	1	SV*		no	t/015_coro_signal.t
+Acme-Parataxis	Acme::Parataxis::spawn_fiber	spawn_fiber	27	SV*	SV*,SV*	no	t/015_coro_signal.t
+Acme-Parataxis	Acme::Parataxis::cleanup	cleanup	1	void		no	t/030_spawn_blocking.t
+Acme-Parataxis	Acme::Parataxis::init_system	init_system	1	sint32		no	t/030_spawn_blocking.t
+Acme-Parataxis	Acme::Parataxis::cleanup	cleanup	1	void		no	-e
+Acme-Parataxis	Acme::Parataxis::coro_call	coro_call	6	SV*	sint32,SV*	no	-e
+Acme-Parataxis	Acme::Parataxis::coro_yield	coro_yield	7	SV*	SV*	no	-e
+Acme-Parataxis	Acme::Parataxis::create_fiber	create_fiber	1	sint32	SV*,SV*	no	-e
+Acme-Parataxis	Acme::Parataxis::drain_jobs	drain_jobs	582	void	SV*	no	-e
+Acme-Parataxis	Acme::Parataxis::get_current_parataxis_id	get_current_parataxis_id	7	sint32		no	-e
+Acme-Parataxis	Acme::Parataxis::get_fiber_by_id	get_fiber_by_id	13	SV*	sint32	no	-e
+Acme-Parataxis	Acme::Parataxis::get_live_fiber_count	get_live_fiber_count	582	sint32		no	-e
+Acme-Parataxis	Acme::Parataxis::get_outstanding_jobs	get_outstanding_jobs	1160	sint32		no	-e
+Acme-Parataxis	Acme::Parataxis::get_short_sleep_jobs	get_short_sleep_jobs	6	sint32		no	-e
+Acme-Parataxis	Acme::Parataxis::init_system	init_system	1	sint32		no	-e
+Acme-Parataxis	Acme::Parataxis::is_finished	is_finished	10	sint32	sint32	yes	-e
+Acme-Parataxis	Acme::Parataxis::run_fiber_checked	run_fiber_checked	1	sint32	sint32,SV*	no	-e
+Acme-Parataxis	Acme::Parataxis::snapshot_live_fibers	snapshot_live_fibers	1	SV*		no	-e
+Acme-Parataxis	Acme::Parataxis::spawn_fiber	spawn_fiber	2	SV*	SV*,SV*	no	-e
+Acme-Parataxis	Acme::Parataxis::submit_c_job	submit_c_job	7	sint32	sint32,sint64,sint32	no	-e
+Acme-Parataxis	Acme::Parataxis::cleanup	cleanup	1	void		no	-e
+Acme-Parataxis	Acme::Parataxis::create_fiber	create_fiber	1	sint32	SV*,SV*	no	-e
+Acme-Parataxis	Acme::Parataxis::destroy_coro	destroy_coro	1	void	sint32	yes	-e
+Acme-Parataxis	Acme::Parataxis::get_outstanding_jobs	get_outstanding_jobs	1	sint32		no	-e
+Acme-Parataxis	Acme::Parataxis::init_system	init_system	1	sint32		no	-e
+Acme-Parataxis	Acme::Parataxis::run_fiber_checked	run_fiber_checked	1	sint32	sint32,SV*	no	-e
+Acme-Parataxis	Acme::Parataxis::snapshot_live_fibers	snapshot_live_fibers	1	SV*		no	-e
+Acme-Parataxis	Acme::Parataxis::spawn_fiber	spawn_fiber	1	SV*	SV*,SV*	no	-e
+Acme-Parataxis	Acme::Parataxis::cleanup	cleanup	1	void		no	t/006_exit.t
+Acme-Parataxis	Acme::Parataxis::init_system	init_system	1	sint32		no	t/006_exit.t
+Acme-Parataxis	Acme::Parataxis::cleanup	cleanup	1	void		no	t/016_synopsis.t
+Acme-Parataxis	Acme::Parataxis::coro_call	coro_call	1	SV*	sint32,SV*	no	t/016_synopsis.t
+Acme-Parataxis	Acme::Parataxis::coro_yield	coro_yield	2	SV*	SV*	no	t/016_synopsis.t
+Acme-Parataxis	Acme::Parataxis::create_fiber	create_fiber	1	sint32	SV*,SV*	no	t/016_synopsis.t
+Acme-Parataxis	Acme::Parataxis::drain_jobs	drain_jobs	999	void	SV*	no	t/016_synopsis.t
+Acme-Parataxis	Acme::Parataxis::get_current_parataxis_id	get_current_parataxis_id	7	sint32		no	t/016_synopsis.t
+Acme-Parataxis	Acme::Parataxis::get_fiber_by_id	get_fiber_by_id	4	SV*	sint32	no	t/016_synopsis.t
+Acme-Parataxis	Acme::Parataxis::get_live_fiber_count	get_live_fiber_count	1001	sint32		no	t/016_synopsis.t
+Acme-Parataxis	Acme::Parataxis::get_outstanding_jobs	get_outstanding_jobs	2001	sint32		no	t/016_synopsis.t
+Acme-Parataxis	Acme::Parataxis::get_short_sleep_jobs	get_short_sleep_jobs	3	sint32		no	t/016_synopsis.t
+Acme-Parataxis	Acme::Parataxis::init_system	init_system	1	sint32		no	t/016_synopsis.t
+Acme-Parataxis	Acme::Parataxis::run_fiber_checked	run_fiber_checked	2	sint32	sint32,SV*	no	t/016_synopsis.t
+Acme-Parataxis	Acme::Parataxis::snapshot_live_fibers	snapshot_live_fibers	1	SV*		no	t/016_synopsis.t
+Acme-Parataxis	Acme::Parataxis::spawn_fiber	spawn_fiber	2	SV*	SV*,SV*	no	t/016_synopsis.t
+Acme-Parataxis	Acme::Parataxis::submit_c_job	submit_c_job	1	sint32	sint32,sint64,sint32	no	t/016_synopsis.t
+Acme-Parataxis	Acme::Parataxis::cleanup	cleanup	1	void		no	t/102_sync_once.t
+Acme-Parataxis	Acme::Parataxis::coro_call	coro_call	2	SV*	sint32,SV*	no	t/102_sync_once.t
+Acme-Parataxis	Acme::Parataxis::coro_yield	coro_yield	8	SV*	SV*	no	t/102_sync_once.t
+Acme-Parataxis	Acme::Parataxis::create_fiber	create_fiber	4	sint32	SV*,SV*	no	t/102_sync_once.t
+Acme-Parataxis	Acme::Parataxis::drain_jobs	drain_jobs	67	void	SV*	no	t/102_sync_once.t
+Acme-Parataxis	Acme::Parataxis::get_current_parataxis_id	get_current_parataxis_id	24	sint32		no	t/102_sync_once.t
+Acme-Parataxis	Acme::Parataxis::get_fiber_by_id	get_fiber_by_id	20	SV*	sint32	no	t/102_sync_once.t
+Acme-Parataxis	Acme::Parataxis::get_live_fiber_count	get_live_fiber_count	73	sint32		no	t/102_sync_once.t
+Acme-Parataxis	Acme::Parataxis::get_outstanding_jobs	get_outstanding_jobs	144	sint32		no	t/102_sync_once.t
+Acme-Parataxis	Acme::Parataxis::get_short_sleep_jobs	get_short_sleep_jobs	6	sint32		no	t/102_sync_once.t
+Acme-Parataxis	Acme::Parataxis::init_system	init_system	1	sint32		no	t/102_sync_once.t
+Acme-Parataxis	Acme::Parataxis::run_fiber_checked	run_fiber_checked	10	sint32	sint32,SV*	no	t/102_sync_once.t
+Acme-Parataxis	Acme::Parataxis::snapshot_live_fibers	snapshot_live_fibers	4	SV*		no	t/102_sync_once.t
+Acme-Parataxis	Acme::Parataxis::spawn_fiber	spawn_fiber	8	SV*	SV*,SV*	no	t/102_sync_once.t
+Acme-Parataxis	Acme::Parataxis::submit_c_job	submit_c_job	2	sint32	sint32,sint64,sint32	no	t/102_sync_once.t
+Acme-Parataxis	Acme::Parataxis::cleanup	cleanup	1	void		no	t/103_sync_barrier.t
+Acme-Parataxis	Acme::Parataxis::coro_call	coro_call	4	SV*	sint32,SV*	no	t/103_sync_barrier.t
+Acme-Parataxis	Acme::Parataxis::coro_yield	coro_yield	25	SV*	SV*	no	t/103_sync_barrier.t
+Acme-Parataxis	Acme::Parataxis::create_fiber	create_fiber	4	sint32	SV*,SV*	no	t/103_sync_barrier.t
+Acme-Parataxis	Acme::Parataxis::drain_jobs	drain_jobs	69	void	SV*	no	t/103_sync_barrier.t
+Acme-Parataxis	Acme::Parataxis::get_current_parataxis_id	get_current_parataxis_id	70	sint32		no	t/103_sync_barrier.t
+Acme-Parataxis	Acme::Parataxis::get_fiber_by_id	get_fiber_by_id	64	SV*	sint32	no	t/103_sync_barrier.t
+Acme-Parataxis	Acme::Parataxis::get_live_fiber_count	get_live_fiber_count	86	sint32		no	t/103_sync_barrier.t
+Acme-Parataxis	Acme::Parataxis::get_outstanding_jobs	get_outstanding_jobs	158	sint32		no	t/103_sync_barrier.t
+Acme-Parataxis	Acme::Parataxis::get_short_sleep_jobs	get_short_sleep_jobs	8	sint32		no	t/103_sync_barrier.t
+Acme-Parataxis	Acme::Parataxis::init_system	init_system	1	sint32		no	t/103_sync_barrier.t
+Acme-Parataxis	Acme::Parataxis::is_finished	is_finished	5	sint32	sint32	yes	t/103_sync_barrier.t
+Acme-Parataxis	Acme::Parataxis::recall_sleep_jobs_for_fiber	recall_sleep_jobs_for_fiber	2	sint32	sint32	yes	t/103_sync_barrier.t
+Acme-Parataxis	Acme::Parataxis::run_fiber_checked	run_fiber_checked	25	sint32	sint32,SV*	no	t/103_sync_barrier.t
+Acme-Parataxis	Acme::Parataxis::snapshot_live_fibers	snapshot_live_fibers	4	SV*		no	t/103_sync_barrier.t
+Acme-Parataxis	Acme::Parataxis::spawn_fiber	spawn_fiber	18	SV*	SV*,SV*	no	t/103_sync_barrier.t
+Acme-Parataxis	Acme::Parataxis::submit_c_job	submit_c_job	4	sint32	sint32,sint64,sint32	no	t/103_sync_barrier.t
+Acme-Parataxis	Acme::Parataxis::cleanup	cleanup	1	void		no	t/104_sync_waitgroup.t
+Acme-Parataxis	Acme::Parataxis::coro_call	coro_call	6	SV*	sint32,SV*	no	t/104_sync_waitgroup.t
+Acme-Parataxis	Acme::Parataxis::coro_yield	coro_yield	11	SV*	SV*	no	t/104_sync_waitgroup.t
+Acme-Parataxis	Acme::Parataxis::create_fiber	create_fiber	6	sint32	SV*,SV*	no	t/104_sync_waitgroup.t
+Acme-Parataxis	Acme::Parataxis::drain_jobs	drain_jobs	79	void	SV*	no	t/104_sync_waitgroup.t
+Acme-Parataxis	Acme::Parataxis::get_current_parataxis_id	get_current_parataxis_id	28	sint32		no	t/104_sync_waitgroup.t
+Acme-Parataxis	Acme::Parataxis::get_fiber_by_id	get_fiber_by_id	28	SV*	sint32	no	t/104_sync_waitgroup.t
+Acme-Parataxis	Acme::Parataxis::get_live_fiber_count	get_live_fiber_count	88	sint32		no	t/104_sync_waitgroup.t
+Acme-Parataxis	Acme::Parataxis::get_outstanding_jobs	get_outstanding_jobs	170	sint32		no	t/104_sync_waitgroup.t
+Acme-Parataxis	Acme::Parataxis::get_short_sleep_jobs	get_short_sleep_jobs	15	sint32		no	t/104_sync_waitgroup.t
+Acme-Parataxis	Acme::Parataxis::init_system	init_system	1	sint32		no	t/104_sync_waitgroup.t
+Acme-Parataxis	Acme::Parataxis::is_finished	is_finished	1	sint32	sint32	yes	t/104_sync_waitgroup.t
+Acme-Parataxis	Acme::Parataxis::recall_sleep_jobs_for_fiber	recall_sleep_jobs_for_fiber	2	sint32	sint32	yes	t/104_sync_waitgroup.t
+Acme-Parataxis	Acme::Parataxis::run_fiber_checked	run_fiber_checked	11	sint32	sint32,SV*	no	t/104_sync_waitgroup.t
+Acme-Parataxis	Acme::Parataxis::snapshot_live_fibers	snapshot_live_fibers	6	SV*		no	t/104_sync_waitgroup.t
+Acme-Parataxis	Acme::Parataxis::spawn_fiber	spawn_fiber	11	SV*	SV*,SV*	no	t/104_sync_waitgroup.t
+Acme-Parataxis	Acme::Parataxis::submit_c_job	submit_c_job	6	sint32	sint32,sint64,sint32	no	t/104_sync_waitgroup.t
+Acme-Parataxis	Acme::Parataxis::cleanup	cleanup	1	void		no	t/105_coro_semaphore.t
+Acme-Parataxis	Acme::Parataxis::coro_yield	coro_yield	49	SV*	SV*	no	t/105_coro_semaphore.t
+Acme-Parataxis	Acme::Parataxis::create_fiber	create_fiber	4	sint32	SV*,SV*	no	t/105_coro_semaphore.t
+Acme-Parataxis	Acme::Parataxis::get_current_parataxis_id	get_current_parataxis_id	38	sint32		no	t/105_coro_semaphore.t
+Acme-Parataxis	Acme::Parataxis::get_fiber_by_id	get_fiber_by_id	57	SV*	sint32	no	t/105_coro_semaphore.t
+Acme-Parataxis	Acme::Parataxis::get_live_fiber_count	get_live_fiber_count	43	sint32		no	t/105_coro_semaphore.t
+Acme-Parataxis	Acme::Parataxis::get_outstanding_jobs	get_outstanding_jobs	38	sint32		no	t/105_coro_semaphore.t
+Acme-Parataxis	Acme::Parataxis::init_system	init_system	1	sint32		no	t/105_coro_semaphore.t
+Acme-Parataxis	Acme::Parataxis::run_fiber_checked	run_fiber_checked	53	sint32	sint32,SV*	no	t/105_coro_semaphore.t
+Acme-Parataxis	Acme::Parataxis::snapshot_live_fibers	snapshot_live_fibers	4	SV*		no	t/105_coro_semaphore.t
+Acme-Parataxis	Acme::Parataxis::spawn_fiber	spawn_fiber	20	SV*	SV*,SV*	no	t/105_coro_semaphore.t
+Acme-Parataxis	Acme::Parataxis::cleanup	cleanup	1	void		no	t/106_coro_channel.t
+Acme-Parataxis	Acme::Parataxis::coro_call	coro_call	11	SV*	sint32,SV*	no	t/106_coro_channel.t
+Acme-Parataxis	Acme::Parataxis::coro_yield	coro_yield	5566	SV*	SV*	no	t/106_coro_channel.t
+Acme-Parataxis	Acme::Parataxis::create_fiber	create_fiber	17	sint32	SV*,SV*	no	t/106_coro_channel.t
+Acme-Parataxis	Acme::Parataxis::drain_jobs	drain_jobs	321	void	SV*	no	t/106_coro_channel.t
+Acme-Parataxis	Acme::Parataxis::get_current_parataxis_id	get_current_parataxis_id	7125	sint32		no	t/106_coro_channel.t
+Acme-Parataxis	Acme::Parataxis::get_fiber_by_id	get_fiber_by_id	10655	SV*	sint32	no	t/106_coro_channel.t
+Acme-Parataxis	Acme::Parataxis::get_live_fiber_count	get_live_fiber_count	4393	sint32		no	t/106_coro_channel.t
+Acme-Parataxis	Acme::Parataxis::get_outstanding_jobs	get_outstanding_jobs	2707	sint32		no	t/106_coro_channel.t
+Acme-Parataxis	Acme::Parataxis::get_short_sleep_jobs	get_short_sleep_jobs	32	sint32		no	t/106_coro_channel.t
+Acme-Parataxis	Acme::Parataxis::init_system	init_system	1	sint32		no	t/106_coro_channel.t
+Acme-Parataxis	Acme::Parataxis::is_finished	is_finished	1	sint32	sint32	yes	t/106_coro_channel.t
+Acme-Parataxis	Acme::Parataxis::recall_sleep_jobs_for_fiber	recall_sleep_jobs_for_fiber	16	sint32	sint32	yes	t/106_coro_channel.t
+Acme-Parataxis	Acme::Parataxis::run_fiber_checked	run_fiber_checked	5579	sint32	sint32,SV*	no	t/106_coro_channel.t
+Acme-Parataxis	Acme::Parataxis::snapshot_live_fibers	snapshot_live_fibers	17	SV*		no	t/106_coro_channel.t
+Acme-Parataxis	Acme::Parataxis::spawn_fiber	spawn_fiber	32	SV*	SV*,SV*	no	t/106_coro_channel.t
+Acme-Parataxis	Acme::Parataxis::submit_c_job	submit_c_job	11	sint32	sint32,sint64,sint32	no	t/106_coro_channel.t
+Acme-Parataxis	Acme::Parataxis::cleanup	cleanup	1	void		no	t/031_spawn_blocking_fork.t
+Acme-Parataxis	Acme::Parataxis::coro_call	coro_call	131	SV*	sint32,SV*	no	t/031_spawn_blocking_fork.t
+Acme-Parataxis	Acme::Parataxis::coro_yield	coro_yield	158	SV*	SV*	no	t/031_spawn_blocking_fork.t
+Acme-Parataxis	Acme::Parataxis::create_fiber	create_fiber	16	sint32	SV*,SV*	no	t/031_spawn_blocking_fork.t
+Acme-Parataxis	Acme::Parataxis::drain_jobs	drain_jobs	4398	void	SV*	no	t/031_spawn_blocking_fork.t
+Acme-Parataxis	Acme::Parataxis::get_current_parataxis_id	get_current_parataxis_id	223	sint32		no	t/031_spawn_blocking_fork.t
+Acme-Parataxis	Acme::Parataxis::get_fd_setsize	get_fd_setsize	2	sint32		no	t/031_spawn_blocking_fork.t
+Acme-Parataxis	Acme::Parataxis::get_fiber_by_id	get_fiber_by_id	2372	SV*	sint32	no	t/031_spawn_blocking_fork.t
+Acme-Parataxis	Acme::Parataxis::get_fiber_capacity	get_fiber_capacity	2	sint32		no	t/031_spawn_blocking_fork.t
+Acme-Parataxis	Acme::Parataxis::get_live_fiber_count	get_live_fiber_count	4430	sint32		no	t/031_spawn_blocking_fork.t
+Acme-Parataxis	Acme::Parataxis::get_outstanding_jobs	get_outstanding_jobs	8729	sint32		no	t/031_spawn_blocking_fork.t
+Acme-Parataxis	Acme::Parataxis::get_short_sleep_jobs	get_short_sleep_jobs	164	sint32		no	t/031_spawn_blocking_fork.t
+Acme-Parataxis	Acme::Parataxis::init_system	init_system	1	sint32		no	t/031_spawn_blocking_fork.t
+Acme-Parataxis	Acme::Parataxis::is_finished	is_finished	213	sint32	sint32	yes	t/031_spawn_blocking_fork.t
+Acme-Parataxis	Acme::Parataxis::recall_sleep_jobs_for_fiber	recall_sleep_jobs_for_fiber	1	sint32	sint32	yes	t/031_spawn_blocking_fork.t
+Acme-Parataxis	Acme::Parataxis::run_fiber_checked	run_fiber_checked	44	sint32	sint32,SV*	no	t/031_spawn_blocking_fork.t
+Acme-Parataxis	Acme::Parataxis::snapshot_live_fibers	snapshot_live_fibers	16	SV*		no	t/031_spawn_blocking_fork.t
+Acme-Parataxis	Acme::Parataxis::spawn_fiber	spawn_fiber	28	SV*	SV*,SV*	no	t/031_spawn_blocking_fork.t
+Acme-Parataxis	Acme::Parataxis::submit_c_job	submit_c_job	131	sint32	sint32,sint64,sint32	no	t/031_spawn_blocking_fork.t
+Acme-Parataxis	Acme::Parataxis::cleanup	cleanup	1	void		no	t/150_future.t
+Acme-Parataxis	Acme::Parataxis::coro_call	coro_call	1	SV*	sint32,SV*	no	t/150_future.t
+Acme-Parataxis	Acme::Parataxis::coro_yield	coro_yield	14	SV*	SV*	no	t/150_future.t
+Acme-Parataxis	Acme::Parataxis::create_fiber	create_fiber	6	sint32	SV*,SV*	no	t/150_future.t
+Acme-Parataxis	Acme::Parataxis::drain_jobs	drain_jobs	41	void	SV*	no	t/150_future.t
+Acme-Parataxis	Acme::Parataxis::get_current_parataxis_id	get_current_parataxis_id	18	sint32		no	t/150_future.t
+Acme-Parataxis	Acme::Parataxis::get_fiber_by_id	get_fiber_by_id	18	SV*	sint32	no	t/150_future.t
+Acme-Parataxis	Acme::Parataxis::get_live_fiber_count	get_live_fiber_count	58	sint32		no	t/150_future.t
+Acme-Parataxis	Acme::Parataxis::get_outstanding_jobs	get_outstanding_jobs	105	sint32		no	t/150_future.t
+Acme-Parataxis	Acme::Parataxis::get_short_sleep_jobs	get_short_sleep_jobs	3	sint32		no	t/150_future.t
+Acme-Parataxis	Acme::Parataxis::init_system	init_system	1	sint32		no	t/150_future.t
+Acme-Parataxis	Acme::Parataxis::run_fiber_checked	run_fiber_checked	19	sint32	sint32,SV*	no	t/150_future.t
+Acme-Parataxis	Acme::Parataxis::snapshot_live_fibers	snapshot_live_fibers	6	SV*		no	t/150_future.t
+Acme-Parataxis	Acme::Parataxis::spawn_fiber	spawn_fiber	8	SV*	SV*,SV*	no	t/150_future.t
+Acme-Parataxis	Acme::Parataxis::submit_c_job	submit_c_job	1	sint32	sint32,sint64,sint32	no	t/150_future.t
+Acme-Parataxis	Acme::Parataxis::cleanup	cleanup	1	void		no	t/151_future_combined.t
+Acme-Parataxis	Acme::Parataxis::coro_yield	coro_yield	9	SV*	SV*	no	t/151_future_combined.t
+Acme-Parataxis	Acme::Parataxis::create_fiber	create_fiber	7	sint32	SV*,SV*	no	t/151_future_combined.t
+Acme-Parataxis	Acme::Parataxis::get_current_parataxis_id	get_current_parataxis_id	8	sint32		no	t/151_future_combined.t
+Acme-Parataxis	Acme::Parataxis::get_fiber_by_id	get_fiber_by_id	8	SV*	sint32	no	t/151_future_combined.t
+Acme-Parataxis	Acme::Parataxis::get_live_fiber_count	get_live_fiber_count	15	sint32		no	t/151_future_combined.t
+Acme-Parataxis	Acme::Parataxis::get_outstanding_jobs	get_outstanding_jobs	22	sint32		no	t/151_future_combined.t
+Acme-Parataxis	Acme::Parataxis::init_system	init_system	1	sint32		no	t/151_future_combined.t
+Acme-Parataxis	Acme::Parataxis::run_fiber_checked	run_fiber_checked	16	sint32	sint32,SV*	no	t/151_future_combined.t
+Acme-Parataxis	Acme::Parataxis::snapshot_live_fibers	snapshot_live_fibers	7	SV*		no	t/151_future_combined.t
+Acme-Parataxis	Acme::Parataxis::spawn_fiber	spawn_fiber	8	SV*	SV*,SV*	no	t/151_future_combined.t
+Acme-Parataxis	Acme::Parataxis::cleanup	cleanup	1	void		no	t/107_channel_select.t
+Acme-Parataxis	Acme::Parataxis::coro_call	coro_call	10	SV*	sint32,SV*	no	t/107_channel_select.t
+Acme-Parataxis	Acme::Parataxis::coro_yield	coro_yield	91	SV*	SV*	no	t/107_channel_select.t
+Acme-Parataxis	Acme::Parataxis::create_fiber	create_fiber	16	sint32	SV*,SV*	no	t/107_channel_select.t
+Acme-Parataxis	Acme::Parataxis::destroy_coro	destroy_coro	1	void	sint32	yes	t/107_channel_select.t
+Acme-Parataxis	Acme::Parataxis::drain_jobs	drain_jobs	540	void	SV*	no	t/107_channel_select.t
+Acme-Parataxis	Acme::Parataxis::get_current_parataxis_id	get_current_parataxis_id	155	sint32		no	t/107_channel_select.t
+Acme-Parataxis	Acme::Parataxis::get_fiber_by_id	get_fiber_by_id	2125	SV*	sint32	no	t/107_channel_select.t
+Acme-Parataxis	Acme::Parataxis::get_fiber_capacity	get_fiber_capacity	2	sint32		no	t/107_channel_select.t
+Acme-Parataxis	Acme::Parataxis::get_live_fiber_count	get_live_fiber_count	640	sint32		no	t/107_channel_select.t
+Acme-Parataxis	Acme::Parataxis::get_outstanding_jobs	get_outstanding_jobs	1173	sint32		no	t/107_channel_select.t
+Acme-Parataxis	Acme::Parataxis::get_short_sleep_jobs	get_short_sleep_jobs	33	sint32		no	t/107_channel_select.t
+Acme-Parataxis	Acme::Parataxis::init_system	init_system	1	sint32		no	t/107_channel_select.t
+Acme-Parataxis	Acme::Parataxis::para_cvreg_purge_fiber	para_cvreg_purge_fiber	2	void	sint32	yes	t/107_channel_select.t
+Acme-Parataxis	Acme::Parataxis::recall_sleep_jobs_for_fiber	recall_sleep_jobs_for_fiber	15	sint32	sint32	yes	t/107_channel_select.t
+Acme-Parataxis	Acme::Parataxis::run_fiber_checked	run_fiber_checked	100	sint32	sint32,SV*	no	t/107_channel_select.t
+Acme-Parataxis	Acme::Parataxis::snapshot_live_fibers	snapshot_live_fibers	17	SV*		no	t/107_channel_select.t
+Acme-Parataxis	Acme::Parataxis::spawn_fiber	spawn_fiber	17	SV*	SV*,SV*	no	t/107_channel_select.t
+Acme-Parataxis	Acme::Parataxis::submit_c_job	submit_c_job	11	sint32	sint32,sint64,sint32	no	t/107_channel_select.t
+Acme-Parataxis	Acme::Parataxis::cleanup	cleanup	1	void		no	t/152_pmap.t
+Acme-Parataxis	Acme::Parataxis::coro_call	coro_call	1	SV*	sint32,SV*	no	t/152_pmap.t
+Acme-Parataxis	Acme::Parataxis::coro_yield	coro_yield	205	SV*	SV*	no	t/152_pmap.t
+Acme-Parataxis	Acme::Parataxis::create_fiber	create_fiber	9	sint32	SV*,SV*	no	t/152_pmap.t
+Acme-Parataxis	Acme::Parataxis::drain_jobs	drain_jobs	11	void	SV*	no	t/152_pmap.t
+Acme-Parataxis	Acme::Parataxis::get_current_parataxis_id	get_current_parataxis_id	115	sint32		no	t/152_pmap.t
+Acme-Parataxis	Acme::Parataxis::get_fiber_by_id	get_fiber_by_id	153	SV*	sint32	no	t/152_pmap.t
+Acme-Parataxis	Acme::Parataxis::get_live_fiber_count	get_live_fiber_count	120	sint32		no	t/152_pmap.t
+Acme-Parataxis	Acme::Parataxis::get_outstanding_jobs	get_outstanding_jobs	137	sint32		no	t/152_pmap.t
+Acme-Parataxis	Acme::Parataxis::get_short_sleep_jobs	get_short_sleep_jobs	3	sint32		no	t/152_pmap.t
+Acme-Parataxis	Acme::Parataxis::init_system	init_system	1	sint32		no	t/152_pmap.t
+Acme-Parataxis	Acme::Parataxis::run_fiber_checked	run_fiber_checked	213	sint32	sint32,SV*	no	t/152_pmap.t
+Acme-Parataxis	Acme::Parataxis::snapshot_live_fibers	snapshot_live_fibers	9	SV*		no	t/152_pmap.t
+Acme-Parataxis	Acme::Parataxis::spawn_fiber	spawn_fiber	31	SV*	SV*,SV*	no	t/152_pmap.t
+Acme-Parataxis	Acme::Parataxis::submit_c_job	submit_c_job	1	sint32	sint32,sint64,sint32	no	t/152_pmap.t
+Acme-Parataxis	Acme::Parataxis::cleanup	cleanup	1	void		no	t/154_cancel_token.t
+Acme-Parataxis	Acme::Parataxis::coro_yield	coro_yield	26	SV*	SV*	no	t/154_cancel_token.t
+Acme-Parataxis	Acme::Parataxis::create_fiber	create_fiber	9	sint32	SV*,SV*	no	t/154_cancel_token.t
+Acme-Parataxis	Acme::Parataxis::get_current_parataxis_id	get_current_parataxis_id	65	sint32		no	t/154_cancel_token.t
+Acme-Parataxis	Acme::Parataxis::get_fiber_by_id	get_fiber_by_id	45	SV*	sint32	no	t/154_cancel_token.t
+Acme-Parataxis	Acme::Parataxis::get_live_fiber_count	get_live_fiber_count	34	sint32		no	t/154_cancel_token.t
+Acme-Parataxis	Acme::Parataxis::get_outstanding_jobs	get_outstanding_jobs	43	sint32		no	t/154_cancel_token.t
+Acme-Parataxis	Acme::Parataxis::init_system	init_system	1	sint32		no	t/154_cancel_token.t
+Acme-Parataxis	Acme::Parataxis::recall_sleep_jobs_for_fiber	recall_sleep_jobs_for_fiber	6	sint32	sint32	yes	t/154_cancel_token.t
+Acme-Parataxis	Acme::Parataxis::run_fiber_checked	run_fiber_checked	35	sint32	sint32,SV*	no	t/154_cancel_token.t
+Acme-Parataxis	Acme::Parataxis::snapshot_live_fibers	snapshot_live_fibers	9	SV*		no	t/154_cancel_token.t
+Acme-Parataxis	Acme::Parataxis::spawn_fiber	spawn_fiber	9	SV*	SV*,SV*	no	t/154_cancel_token.t
+Acme-Parataxis	Acme::Parataxis::cleanup	cleanup	1	void		no	t/153_nursery.t
+Acme-Parataxis	Acme::Parataxis::coro_call	coro_call	15	SV*	sint32,SV*	no	t/153_nursery.t
+Acme-Parataxis	Acme::Parataxis::coro_yield	coro_yield	50	SV*	SV*	no	t/153_nursery.t
+Acme-Parataxis	Acme::Parataxis::create_fiber	create_fiber	9	sint32	SV*,SV*	no	t/153_nursery.t
+Acme-Parataxis	Acme::Parataxis::drain_jobs	drain_jobs	255	void	SV*	no	t/153_nursery.t
+Acme-Parataxis	Acme::Parataxis::get_current_parataxis_id	get_current_parataxis_id	153	sint32		no	t/153_nursery.t
+Acme-Parataxis	Acme::Parataxis::get_fiber_by_id	get_fiber_by_id	93	SV*	sint32	no	t/153_nursery.t
+Acme-Parataxis	Acme::Parataxis::get_live_fiber_count	get_live_fiber_count	285	sint32		no	t/153_nursery.t
+Acme-Parataxis	Acme::Parataxis::get_outstanding_jobs	get_outstanding_jobs	535	sint32		no	t/153_nursery.t
+Acme-Parataxis	Acme::Parataxis::get_short_sleep_jobs	get_short_sleep_jobs	38	sint32		no	t/153_nursery.t
+Acme-Parataxis	Acme::Parataxis::init_system	init_system	1	sint32		no	t/153_nursery.t
+Acme-Parataxis	Acme::Parataxis::is_finished	is_finished	20	sint32	sint32	yes	t/153_nursery.t
+Acme-Parataxis	Acme::Parataxis::recall_sleep_jobs_for_fiber	recall_sleep_jobs_for_fiber	14	sint32	sint32	yes	t/153_nursery.t
+Acme-Parataxis	Acme::Parataxis::run_fiber_checked	run_fiber_checked	53	sint32	sint32,SV*	no	t/153_nursery.t
+Acme-Parataxis	Acme::Parataxis::snapshot_live_fibers	snapshot_live_fibers	9	SV*		no	t/153_nursery.t
+Acme-Parataxis	Acme::Parataxis::spawn_fiber	spawn_fiber	25	SV*	SV*,SV*	no	t/153_nursery.t
+Acme-Parataxis	Acme::Parataxis::submit_c_job	submit_c_job	17	sint32	sint32,sint64,sint32	no	t/153_nursery.t
+Acme-Parataxis	Acme::Parataxis::cleanup	cleanup	1	void		no	t/155_cancel_scope.t
+Acme-Parataxis	Acme::Parataxis::coro_call	coro_call	5	SV*	sint32,SV*	no	t/155_cancel_scope.t
+Acme-Parataxis	Acme::Parataxis::coro_yield	coro_yield	23	SV*	SV*	no	t/155_cancel_scope.t
+Acme-Parataxis	Acme::Parataxis::create_fiber	create_fiber	8	sint32	SV*,SV*	no	t/155_cancel_scope.t
+Acme-Parataxis	Acme::Parataxis::drain_jobs	drain_jobs	124	void	SV*	no	t/155_cancel_scope.t
+Acme-Parataxis	Acme::Parataxis::get_current_parataxis_id	get_current_parataxis_id	104	sint32		no	t/155_cancel_scope.t
+Acme-Parataxis	Acme::Parataxis::get_fiber_by_id	get_fiber_by_id	74	SV*	sint32	no	t/155_cancel_scope.t
+Acme-Parataxis	Acme::Parataxis::get_live_fiber_count	get_live_fiber_count	149	sint32		no	t/155_cancel_scope.t
+Acme-Parataxis	Acme::Parataxis::get_outstanding_jobs	get_outstanding_jobs	280	sint32		no	t/155_cancel_scope.t
+Acme-Parataxis	Acme::Parataxis::get_short_sleep_jobs	get_short_sleep_jobs	14	sint32		no	t/155_cancel_scope.t
+Acme-Parataxis	Acme::Parataxis::init_system	init_system	1	sint32		no	t/155_cancel_scope.t
+Acme-Parataxis	Acme::Parataxis::is_finished	is_finished	3	sint32	sint32	yes	t/155_cancel_scope.t
+Acme-Parataxis	Acme::Parataxis::recall_sleep_jobs_for_fiber	recall_sleep_jobs_for_fiber	8	sint32	sint32	yes	t/155_cancel_scope.t
+Acme-Parataxis	Acme::Parataxis::run_fiber_checked	run_fiber_checked	27	sint32	sint32,SV*	no	t/155_cancel_scope.t
+Acme-Parataxis	Acme::Parataxis::snapshot_live_fibers	snapshot_live_fibers	8	SV*		no	t/155_cancel_scope.t
+Acme-Parataxis	Acme::Parataxis::spawn_fiber	spawn_fiber	11	SV*	SV*,SV*	no	t/155_cancel_scope.t
+Acme-Parataxis	Acme::Parataxis::submit_c_job	submit_c_job	5	sint32	sint32,sint64,sint32	no	t/155_cancel_scope.t
+Acme-Parataxis	Acme::Parataxis::cleanup	cleanup	1	void		no	t/156_with_timeout.t
+Acme-Parataxis	Acme::Parataxis::coro_call	coro_call	12	SV*	sint32,SV*	no	t/156_with_timeout.t
+Acme-Parataxis	Acme::Parataxis::coro_yield	coro_yield	29	SV*	SV*	no	t/156_with_timeout.t
+Acme-Parataxis	Acme::Parataxis::create_fiber	create_fiber	11	sint32	SV*,SV*	no	t/156_with_timeout.t
+Acme-Parataxis	Acme::Parataxis::drain_jobs	drain_jobs	361	void	SV*	no	t/156_with_timeout.t
+Acme-Parataxis	Acme::Parataxis::get_current_parataxis_id	get_current_parataxis_id	121	sint32		no	t/156_with_timeout.t
+Acme-Parataxis	Acme::Parataxis::get_fiber_by_id	get_fiber_by_id	97	SV*	sint32	no	t/156_with_timeout.t
+Acme-Parataxis	Acme::Parataxis::get_live_fiber_count	get_live_fiber_count	381	sint32		no	t/156_with_timeout.t
+Acme-Parataxis	Acme::Parataxis::get_outstanding_jobs	get_outstanding_jobs	745	sint32		no	t/156_with_timeout.t
+Acme-Parataxis	Acme::Parataxis::get_short_sleep_jobs	get_short_sleep_jobs	35	sint32		no	t/156_with_timeout.t
+Acme-Parataxis	Acme::Parataxis::init_system	init_system	1	sint32		no	t/156_with_timeout.t
+Acme-Parataxis	Acme::Parataxis::is_finished	is_finished	8	sint32	sint32	yes	t/156_with_timeout.t
+Acme-Parataxis	Acme::Parataxis::recall_sleep_jobs_for_fiber	recall_sleep_jobs_for_fiber	12	sint32	sint32	yes	t/156_with_timeout.t
+Acme-Parataxis	Acme::Parataxis::run_fiber_checked	run_fiber_checked	31	sint32	sint32,SV*	no	t/156_with_timeout.t
+Acme-Parataxis	Acme::Parataxis::snapshot_live_fibers	snapshot_live_fibers	11	SV*		no	t/156_with_timeout.t
+Acme-Parataxis	Acme::Parataxis::spawn_fiber	spawn_fiber	22	SV*	SV*,SV*	no	t/156_with_timeout.t
+Acme-Parataxis	Acme::Parataxis::submit_c_job	submit_c_job	14	sint32	sint32,sint64,sint32	no	t/156_with_timeout.t
+Acme-Parataxis	Acme::Parataxis::cleanup	cleanup	1	void		no	t/158_defer.t
+Acme-Parataxis	Acme::Parataxis::coro_call	coro_call	6	SV*	sint32,SV*	no	t/158_defer.t
+Acme-Parataxis	Acme::Parataxis::coro_yield	coro_yield	21	SV*	SV*	no	t/158_defer.t
+Acme-Parataxis	Acme::Parataxis::create_fiber	create_fiber	1	sint32	SV*,SV*	no	t/158_defer.t
+Acme-Parataxis	Acme::Parataxis::drain_jobs	drain_jobs	94	void	SV*	no	t/158_defer.t
+Acme-Parataxis	Acme::Parataxis::get_current_parataxis_id	get_current_parataxis_id	54	sint32		no	t/158_defer.t
+Acme-Parataxis	Acme::Parataxis::get_fiber_by_id	get_fiber_by_id	48	SV*	sint32	no	t/158_defer.t
+Acme-Parataxis	Acme::Parataxis::get_live_fiber_count	get_live_fiber_count	104	sint32		no	t/158_defer.t
+Acme-Parataxis	Acme::Parataxis::get_outstanding_jobs	get_outstanding_jobs	196	sint32		no	t/158_defer.t
+Acme-Parataxis	Acme::Parataxis::get_short_sleep_jobs	get_short_sleep_jobs	16	sint32		no	t/158_defer.t
+Acme-Parataxis	Acme::Parataxis::init_system	init_system	1	sint32		no	t/158_defer.t
+Acme-Parataxis	Acme::Parataxis::is_finished	is_finished	1	sint32	sint32	yes	t/158_defer.t
+Acme-Parataxis	Acme::Parataxis::recall_sleep_jobs_for_fiber	recall_sleep_jobs_for_fiber	3	sint32	sint32	yes	t/158_defer.t
+Acme-Parataxis	Acme::Parataxis::run_fiber_checked	run_fiber_checked	16	sint32	sint32,SV*	no	t/158_defer.t
+Acme-Parataxis	Acme::Parataxis::snapshot_live_fibers	snapshot_live_fibers	1	SV*		no	t/158_defer.t
+Acme-Parataxis	Acme::Parataxis::spawn_fiber	spawn_fiber	11	SV*	SV*,SV*	no	t/158_defer.t
+Acme-Parataxis	Acme::Parataxis::submit_c_job	submit_c_job	7	sint32	sint32,sint64,sint32	no	t/158_defer.t
+Acme-Parataxis	Acme::Parataxis::cleanup	cleanup	1	void		no	t/159_monitor.t
+Acme-Parataxis	Acme::Parataxis::coro_call	coro_call	6	SV*	sint32,SV*	no	t/159_monitor.t
+Acme-Parataxis	Acme::Parataxis::coro_yield	coro_yield	20	SV*	SV*	no	t/159_monitor.t
+Acme-Parataxis	Acme::Parataxis::create_fiber	create_fiber	2	sint32	SV*,SV*	no	t/159_monitor.t
+Acme-Parataxis	Acme::Parataxis::drain_jobs	drain_jobs	29	void	SV*	no	t/159_monitor.t
+Acme-Parataxis	Acme::Parataxis::get_current_parataxis_id	get_current_parataxis_id	40	sint32		no	t/159_monitor.t
+Acme-Parataxis	Acme::Parataxis::get_fiber_by_id	get_fiber_by_id	39	SV*	sint32	no	t/159_monitor.t
+Acme-Parataxis	Acme::Parataxis::get_live_fiber_count	get_live_fiber_count	39	sint32		no	t/159_monitor.t
+Acme-Parataxis	Acme::Parataxis::get_outstanding_jobs	get_outstanding_jobs	65	sint32		no	t/159_monitor.t
+Acme-Parataxis	Acme::Parataxis::get_short_sleep_jobs	get_short_sleep_jobs	10	sint32		no	t/159_monitor.t
+Acme-Parataxis	Acme::Parataxis::init_system	init_system	1	sint32		no	t/159_monitor.t
+Acme-Parataxis	Acme::Parataxis::run_fiber_checked	run_fiber_checked	16	sint32	sint32,SV*	no	t/159_monitor.t
+Acme-Parataxis	Acme::Parataxis::snapshot_live_fibers	snapshot_live_fibers	1	SV*		no	t/159_monitor.t
+Acme-Parataxis	Acme::Parataxis::spawn_fiber	spawn_fiber	8	SV*	SV*,SV*	no	t/159_monitor.t
+Acme-Parataxis	Acme::Parataxis::submit_c_job	submit_c_job	6	sint32	sint32,sint64,sint32	no	t/159_monitor.t
+Acme-Parataxis	Acme::Parataxis::cleanup	cleanup	1	void		no	t/160_supervisor.t
+Acme-Parataxis	Acme::Parataxis::coro_yield	coro_yield	207	SV*	SV*	no	t/160_supervisor.t
+Acme-Parataxis	Acme::Parataxis::create_fiber	create_fiber	13	sint32	SV*,SV*	no	t/160_supervisor.t
+Acme-Parataxis	Acme::Parataxis::get_current_parataxis_id	get_current_parataxis_id	280	sint32		no	t/160_supervisor.t
+Acme-Parataxis	Acme::Parataxis::get_fiber_by_id	get_fiber_by_id	2361	SV*	sint32	no	t/160_supervisor.t
+Acme-Parataxis	Acme::Parataxis::get_fiber_capacity	get_fiber_capacity	2	sint32		no	t/160_supervisor.t
+Acme-Parataxis	Acme::Parataxis::get_live_fiber_count	get_live_fiber_count	150	sint32		no	t/160_supervisor.t
+Acme-Parataxis	Acme::Parataxis::get_outstanding_jobs	get_outstanding_jobs	148	sint32		no	t/160_supervisor.t
+Acme-Parataxis	Acme::Parataxis::init_system	init_system	1	sint32		no	t/160_supervisor.t
+Acme-Parataxis	Acme::Parataxis::run_fiber_checked	run_fiber_checked	220	sint32	sint32,SV*	no	t/160_supervisor.t
+Acme-Parataxis	Acme::Parataxis::snapshot_live_fibers	snapshot_live_fibers	13	SV*		no	t/160_supervisor.t
+Acme-Parataxis	Acme::Parataxis::spawn_fiber	spawn_fiber	57	SV*	SV*,SV*	no	t/160_supervisor.t
+Acme-Parataxis	Acme::Parataxis::cleanup	cleanup	1	void		no	t/200_actor.t
+Acme-Parataxis	Acme::Parataxis::coro_call	coro_call	2	SV*	sint32,SV*	no	t/200_actor.t
+Acme-Parataxis	Acme::Parataxis::coro_yield	coro_yield	47	SV*	SV*	no	t/200_actor.t
+Acme-Parataxis	Acme::Parataxis::create_fiber	create_fiber	10	sint32	SV*,SV*	no	t/200_actor.t
+Acme-Parataxis	Acme::Parataxis::drain_jobs	drain_jobs	363	void	SV*	no	t/200_actor.t
+Acme-Parataxis	Acme::Parataxis::get_current_parataxis_id	get_current_parataxis_id	90	sint32		no	t/200_actor.t
+Acme-Parataxis	Acme::Parataxis::get_fiber_by_id	get_fiber_by_id	100	SV*	sint32	no	t/200_actor.t
+Acme-Parataxis	Acme::Parataxis::get_live_fiber_count	get_live_fiber_count	417	sint32		no	t/200_actor.t
+Acme-Parataxis	Acme::Parataxis::get_outstanding_jobs	get_outstanding_jobs	782	sint32		no	t/200_actor.t
+Acme-Parataxis	Acme::Parataxis::get_short_sleep_jobs	get_short_sleep_jobs	6	sint32		no	t/200_actor.t
+Acme-Parataxis	Acme::Parataxis::init_system	init_system	1	sint32		no	t/200_actor.t
+Acme-Parataxis	Acme::Parataxis::is_finished	is_finished	3	sint32	sint32	yes	t/200_actor.t
+Acme-Parataxis	Acme::Parataxis::recall_sleep_jobs_for_fiber	recall_sleep_jobs_for_fiber	2	sint32	sint32	yes	t/200_actor.t
+Acme-Parataxis	Acme::Parataxis::run_fiber_checked	run_fiber_checked	55	sint32	sint32,SV*	no	t/200_actor.t
+Acme-Parataxis	Acme::Parataxis::snapshot_live_fibers	snapshot_live_fibers	10	SV*		no	t/200_actor.t
+Acme-Parataxis	Acme::Parataxis::spawn_fiber	spawn_fiber	12	SV*	SV*,SV*	no	t/200_actor.t
+Acme-Parataxis	Acme::Parataxis::submit_c_job	submit_c_job	2	sint32	sint32,sint64,sint32	no	t/200_actor.t
+Acme-Parataxis	Acme::Parataxis::cleanup	cleanup	1	void		no	t/100_sync_mutex.t
+Acme-Parataxis	Acme::Parataxis::coro_call	coro_call	5	SV*	sint32,SV*	no	t/100_sync_mutex.t
+Acme-Parataxis	Acme::Parataxis::coro_yield	coro_yield	46	SV*	SV*	no	t/100_sync_mutex.t
+Acme-Parataxis	Acme::Parataxis::create_fiber	create_fiber	7	sint32	SV*,SV*	no	t/100_sync_mutex.t
+Acme-Parataxis	Acme::Parataxis::drain_jobs	drain_jobs	2060	void	SV*	no	t/100_sync_mutex.t
+Acme-Parataxis	Acme::Parataxis::get_current_parataxis_id	get_current_parataxis_id	133	sint32		no	t/100_sync_mutex.t
+Acme-Parataxis	Acme::Parataxis::get_fiber_by_id	get_fiber_by_id	89	SV*	sint32	no	t/100_sync_mutex.t
+Acme-Parataxis	Acme::Parataxis::get_live_fiber_count	get_live_fiber_count	2092	sint32		no	t/100_sync_mutex.t
+Acme-Parataxis	Acme::Parataxis::get_outstanding_jobs	get_outstanding_jobs	4158	sint32		no	t/100_sync_mutex.t
+Acme-Parataxis	Acme::Parataxis::get_short_sleep_jobs	get_short_sleep_jobs	14	sint32		no	t/100_sync_mutex.t
+Acme-Parataxis	Acme::Parataxis::init_system	init_system	1	sint32		no	t/100_sync_mutex.t
+Acme-Parataxis	Acme::Parataxis::is_finished	is_finished	1	sint32	sint32	yes	t/100_sync_mutex.t
+Acme-Parataxis	Acme::Parataxis::recall_sleep_jobs_for_fiber	recall_sleep_jobs_for_fiber	2	sint32	sint32	yes	t/100_sync_mutex.t
+Acme-Parataxis	Acme::Parataxis::run_fiber_checked	run_fiber_checked	48	sint32	sint32,SV*	no	t/100_sync_mutex.t
+Acme-Parataxis	Acme::Parataxis::snapshot_live_fibers	snapshot_live_fibers	7	SV*		no	t/100_sync_mutex.t
+Acme-Parataxis	Acme::Parataxis::spawn_fiber	spawn_fiber	22	SV*	SV*,SV*	no	t/100_sync_mutex.t
+Acme-Parataxis	Acme::Parataxis::submit_c_job	submit_c_job	5	sint32	sint32,sint64,sint32	no	t/100_sync_mutex.t
+Acme-Parataxis	Acme::Parataxis::cleanup	cleanup	1	void		no	t/250_socket.t
+Acme-Parataxis	Acme::Parataxis::coro_call	coro_call	2	SV*	sint32,SV*	no	t/250_socket.t
+Acme-Parataxis	Acme::Parataxis::coro_yield	coro_yield	2	SV*	SV*	no	t/250_socket.t
+Acme-Parataxis	Acme::Parataxis::create_fiber	create_fiber	1	sint32	SV*,SV*	no	t/250_socket.t
+Acme-Parataxis	Acme::Parataxis::drain_jobs	drain_jobs	2	void	SV*	no	t/250_socket.t
+Acme-Parataxis	Acme::Parataxis::get_current_parataxis_id	get_current_parataxis_id	2	sint32		no	t/250_socket.t
+Acme-Parataxis	Acme::Parataxis::get_fiber_by_id	get_fiber_by_id	4	SV*	sint32	no	t/250_socket.t
+Acme-Parataxis	Acme::Parataxis::get_live_fiber_count	get_live_fiber_count	3	sint32		no	t/250_socket.t
+Acme-Parataxis	Acme::Parataxis::get_outstanding_jobs	get_outstanding_jobs	4	sint32		no	t/250_socket.t
+Acme-Parataxis	Acme::Parataxis::get_short_sleep_jobs	get_short_sleep_jobs	4	sint32		no	t/250_socket.t
+Acme-Parataxis	Acme::Parataxis::init_system	init_system	1	sint32		no	t/250_socket.t
+Acme-Parataxis	Acme::Parataxis::run_fiber_checked	run_fiber_checked	1	sint32	sint32,SV*	no	t/250_socket.t
+Acme-Parataxis	Acme::Parataxis::snapshot_live_fibers	snapshot_live_fibers	1	SV*		no	t/250_socket.t
+Acme-Parataxis	Acme::Parataxis::spawn_fiber	spawn_fiber	1	SV*	SV*,SV*	no	t/250_socket.t
+Acme-Parataxis	Acme::Parataxis::submit_c_job	submit_c_job	2	sint32	sint32,sint64,sint32	no	t/250_socket.t
+Acme-Parataxis	Acme::Parataxis::cleanup	cleanup	1	void		no	t/251_http_tiny.t
+Acme-Parataxis	Acme::Parataxis::coro_call	coro_call	6	SV*	sint32,SV*	no	t/251_http_tiny.t
+Acme-Parataxis	Acme::Parataxis::coro_yield	coro_yield	10	SV*	SV*	no	t/251_http_tiny.t
+Acme-Parataxis	Acme::Parataxis::create_fiber	create_fiber	1	sint32	SV*,SV*	no	t/251_http_tiny.t
+Acme-Parataxis	Acme::Parataxis::drain_jobs	drain_jobs	6	void	SV*	no	t/251_http_tiny.t
+Acme-Parataxis	Acme::Parataxis::get_current_parataxis_id	get_current_parataxis_id	16	sint32		no	t/251_http_tiny.t
+Acme-Parataxis	Acme::Parataxis::get_fiber_by_id	get_fiber_by_id	19	SV*	sint32	no	t/251_http_tiny.t
+Acme-Parataxis	Acme::Parataxis::get_live_fiber_count	get_live_fiber_count	7	sint32		no	t/251_http_tiny.t
+Acme-Parataxis	Acme::Parataxis::get_outstanding_jobs	get_outstanding_jobs	10	sint32		no	t/251_http_tiny.t
+Acme-Parataxis	Acme::Parataxis::get_short_sleep_jobs	get_short_sleep_jobs	7	sint32		no	t/251_http_tiny.t
+Acme-Parataxis	Acme::Parataxis::init_system	init_system	1	sint32		no	t/251_http_tiny.t
+Acme-Parataxis	Acme::Parataxis::is_finished	is_finished	6	sint32	sint32	yes	t/251_http_tiny.t
+Acme-Parataxis	Acme::Parataxis::run_fiber_checked	run_fiber_checked	4	sint32	sint32,SV*	no	t/251_http_tiny.t
+Acme-Parataxis	Acme::Parataxis::snapshot_live_fibers	snapshot_live_fibers	1	SV*		no	t/251_http_tiny.t
+Acme-Parataxis	Acme::Parataxis::spawn_fiber	spawn_fiber	7	SV*	SV*,SV*	no	t/251_http_tiny.t
+Acme-Parataxis	Acme::Parataxis::submit_c_job	submit_c_job	7	sint32	sint32,sint64,sint32	no	t/251_http_tiny.t
+Acme-Parataxis	Acme::Parataxis::cleanup	cleanup	1	void		no	t/201_actor_registry.t
+Acme-Parataxis	Acme::Parataxis::coro_call	coro_call	1	SV*	sint32,SV*	no	t/201_actor_registry.t
+Acme-Parataxis	Acme::Parataxis::coro_yield	coro_yield	42	SV*	SV*	no	t/201_actor_registry.t
+Acme-Parataxis	Acme::Parataxis::create_fiber	create_fiber	10	sint32	SV*,SV*	no	t/201_actor_registry.t
+Acme-Parataxis	Acme::Parataxis::drain_jobs	drain_jobs	335	void	SV*	no	t/201_actor_registry.t
+Acme-Parataxis	Acme::Parataxis::get_current_parataxis_id	get_current_parataxis_id	57	sint32		no	t/201_actor_registry.t
+Acme-Parataxis	Acme::Parataxis::get_fiber_by_id	get_fiber_by_id	57	SV*	sint32	no	t/201_actor_registry.t
+Acme-Parataxis	Acme::Parataxis::get_live_fiber_count	get_live_fiber_count	375	sint32		no	t/201_actor_registry.t
+Acme-Parataxis	Acme::Parataxis::get_outstanding_jobs	get_outstanding_jobs	718	sint32		no	t/201_actor_registry.t
+Acme-Parataxis	Acme::Parataxis::get_short_sleep_jobs	get_short_sleep_jobs	3	sint32		no	t/201_actor_registry.t
+Acme-Parataxis	Acme::Parataxis::init_system	init_system	1	sint32		no	t/201_actor_registry.t
+Acme-Parataxis	Acme::Parataxis::is_finished	is_finished	2	sint32	sint32	yes	t/201_actor_registry.t
+Acme-Parataxis	Acme::Parataxis::run_fiber_checked	run_fiber_checked	51	sint32	sint32,SV*	no	t/201_actor_registry.t
+Acme-Parataxis	Acme::Parataxis::snapshot_live_fibers	snapshot_live_fibers	10	SV*		no	t/201_actor_registry.t
+Acme-Parataxis	Acme::Parataxis::spawn_fiber	spawn_fiber	12	SV*	SV*,SV*	no	t/201_actor_registry.t
+Acme-Parataxis	Acme::Parataxis::submit_c_job	submit_c_job	1	sint32	sint32,sint64,sint32	no	t/201_actor_registry.t
+Acme-Parataxis	Acme::Parataxis::cleanup	cleanup	1	void		no	t/252_manual_http.t
+Acme-Parataxis	Acme::Parataxis::coro_call	coro_call	5	SV*	sint32,SV*	no	t/252_manual_http.t
+Acme-Parataxis	Acme::Parataxis::coro_yield	coro_yield	5	SV*	SV*	no	t/252_manual_http.t
+Acme-Parataxis	Acme::Parataxis::create_fiber	create_fiber	1	sint32	SV*,SV*	no	t/252_manual_http.t
+Acme-Parataxis	Acme::Parataxis::drain_jobs	drain_jobs	4	void	SV*	no	t/252_manual_http.t
+Acme-Parataxis	Acme::Parataxis::get_current_parataxis_id	get_current_parataxis_id	5	sint32		no	t/252_manual_http.t
+Acme-Parataxis	Acme::Parataxis::get_fiber_by_id	get_fiber_by_id	10	SV*	sint32	no	t/252_manual_http.t
+Acme-Parataxis	Acme::Parataxis::get_live_fiber_count	get_live_fiber_count	5	sint32		no	t/252_manual_http.t
+Acme-Parataxis	Acme::Parataxis::get_outstanding_jobs	get_outstanding_jobs	6	sint32		no	t/252_manual_http.t
+Acme-Parataxis	Acme::Parataxis::get_short_sleep_jobs	get_short_sleep_jobs	6	sint32		no	t/252_manual_http.t
+Acme-Parataxis	Acme::Parataxis::init_system	init_system	1	sint32		no	t/252_manual_http.t
+Acme-Parataxis	Acme::Parataxis::is_finished	is_finished	6	sint32	sint32	yes	t/252_manual_http.t
+Acme-Parataxis	Acme::Parataxis::run_fiber_checked	run_fiber_checked	1	sint32	sint32,SV*	no	t/252_manual_http.t
+Acme-Parataxis	Acme::Parataxis::snapshot_live_fibers	snapshot_live_fibers	1	SV*		no	t/252_manual_http.t
+Acme-Parataxis	Acme::Parataxis::spawn_fiber	spawn_fiber	1	SV*	SV*,SV*	no	t/252_manual_http.t
+Acme-Parataxis	Acme::Parataxis::submit_c_job	submit_c_job	5	sint32	sint32,sint64,sint32	no	t/252_manual_http.t
+Acme-Parataxis	Acme::Parataxis::cleanup	cleanup	1	void		no	t/157_with_timeout_repark.t
+Acme-Parataxis	Acme::Parataxis::coro_call	coro_call	18	SV*	sint32,SV*	no	t/157_with_timeout_repark.t
+Acme-Parataxis	Acme::Parataxis::coro_yield	coro_yield	52	SV*	SV*	no	t/157_with_timeout_repark.t
+Acme-Parataxis	Acme::Parataxis::create_fiber	create_fiber	8	sint32	SV*,SV*	no	t/157_with_timeout_repark.t
+Acme-Parataxis	Acme::Parataxis::drain_jobs	drain_jobs	1685	void	SV*	no	t/157_with_timeout_repark.t
+Acme-Parataxis	Acme::Parataxis::get_current_parataxis_id	get_current_parataxis_id	198	sint32		no	t/157_with_timeout_repark.t
+Acme-Parataxis	Acme::Parataxis::get_fiber_by_id	get_fiber_by_id	158	SV*	sint32	no	t/157_with_timeout_repark.t
+Acme-Parataxis	Acme::Parataxis::get_live_fiber_count	get_live_fiber_count	1709	sint32		no	t/157_with_timeout_repark.t
+Acme-Parataxis	Acme::Parataxis::get_outstanding_jobs	get_outstanding_jobs	3385	sint32		no	t/157_with_timeout_repark.t
+Acme-Parataxis	Acme::Parataxis::get_short_sleep_jobs	get_short_sleep_jobs	43	sint32		no	t/157_with_timeout_repark.t
+Acme-Parataxis	Acme::Parataxis::init_system	init_system	1	sint32		no	t/157_with_timeout_repark.t
+Acme-Parataxis	Acme::Parataxis::is_finished	is_finished	31	sint32	sint32	yes	t/157_with_timeout_repark.t
+Acme-Parataxis	Acme::Parataxis::recall_sleep_jobs_for_fiber	recall_sleep_jobs_for_fiber	27	sint32	sint32	yes	t/157_with_timeout_repark.t
+Acme-Parataxis	Acme::Parataxis::run_fiber_checked	run_fiber_checked	48	sint32	sint32,SV*	no	t/157_with_timeout_repark.t
+Acme-Parataxis	Acme::Parataxis::snapshot_live_fibers	snapshot_live_fibers	8	SV*		no	t/157_with_timeout_repark.t
+Acme-Parataxis	Acme::Parataxis::spawn_fiber	spawn_fiber	30	SV*	SV*,SV*	no	t/157_with_timeout_repark.t
+Acme-Parataxis	Acme::Parataxis::submit_c_job	submit_c_job	18	sint32	sint32,sint64,sint32	no	t/157_with_timeout_repark.t
+Acme-Parataxis	Acme::Parataxis::cleanup	cleanup	1	void		no	t/255_http_mock_pool.t
+Acme-Parataxis	Acme::Parataxis::coro_call	coro_call	21	SV*	sint32,SV*	no	t/255_http_mock_pool.t
+Acme-Parataxis	Acme::Parataxis::coro_yield	coro_yield	24	SV*	SV*	no	t/255_http_mock_pool.t
+Acme-Parataxis	Acme::Parataxis::create_fiber	create_fiber	1	sint32	SV*,SV*	no	t/255_http_mock_pool.t
+Acme-Parataxis	Acme::Parataxis::drain_jobs	drain_jobs	14	void	SV*	no	t/255_http_mock_pool.t
+Acme-Parataxis	Acme::Parataxis::get_current_parataxis_id	get_current_parataxis_id	28	sint32		no	t/255_http_mock_pool.t
+Acme-Parataxis	Acme::Parataxis::get_fiber_by_id	get_fiber_by_id	47	SV*	sint32	no	t/255_http_mock_pool.t
+Acme-Parataxis	Acme::Parataxis::get_live_fiber_count	get_live_fiber_count	15	sint32		no	t/255_http_mock_pool.t
+Acme-Parataxis	Acme::Parataxis::get_outstanding_jobs	get_outstanding_jobs	17	sint32		no	t/255_http_mock_pool.t
+Acme-Parataxis	Acme::Parataxis::get_short_sleep_jobs	get_short_sleep_jobs	16	sint32		no	t/255_http_mock_pool.t
+Acme-Parataxis	Acme::Parataxis::init_system	init_system	1	sint32		no	t/255_http_mock_pool.t
+Acme-Parataxis	Acme::Parataxis::is_finished	is_finished	36	sint32	sint32	yes	t/255_http_mock_pool.t
+Acme-Parataxis	Acme::Parataxis::run_fiber_checked	run_fiber_checked	3	sint32	sint32,SV*	no	t/255_http_mock_pool.t
+Acme-Parataxis	Acme::Parataxis::snapshot_live_fibers	snapshot_live_fibers	1	SV*		no	t/255_http_mock_pool.t
+Acme-Parataxis	Acme::Parataxis::spawn_fiber	spawn_fiber	4	SV*	SV*,SV*	no	t/255_http_mock_pool.t
+Acme-Parataxis	Acme::Parataxis::submit_c_job	submit_c_job	22	sint32	sint32,sint64,sint32	no	t/255_http_mock_pool.t
+Acme-Parataxis	Acme::Parataxis::cleanup	cleanup	1	void		no	t/256_driver_mojo.t
+Acme-Parataxis	Acme::Parataxis::coro_call	coro_call	2	SV*	sint32,SV*	no	t/256_driver_mojo.t
+Acme-Parataxis	Acme::Parataxis::coro_yield	coro_yield	312	SV*	SV*	no	t/256_driver_mojo.t
+Acme-Parataxis	Acme::Parataxis::create_fiber	create_fiber	6	sint32	SV*,SV*	no	t/256_driver_mojo.t
+Acme-Parataxis	Acme::Parataxis::drain_jobs	drain_jobs	83	void	SV*	no	t/256_driver_mojo.t
+Acme-Parataxis	Acme::Parataxis::get_current_parataxis_id	get_current_parataxis_id	1541	sint32		no	t/256_driver_mojo.t
+Acme-Parataxis	Acme::Parataxis::get_fd_setsize	get_fd_setsize	307	sint32		no	t/256_driver_mojo.t
+Acme-Parataxis	Acme::Parataxis::get_fiber_by_id	get_fiber_by_id	629	SV*	sint32	no	t/256_driver_mojo.t
+Acme-Parataxis	Acme::Parataxis::get_live_fiber_count	get_live_fiber_count	101	sint32		no	t/256_driver_mojo.t
+Acme-Parataxis	Acme::Parataxis::get_outstanding_jobs	get_outstanding_jobs	197	sint32		no	t/256_driver_mojo.t
+Acme-Parataxis	Acme::Parataxis::get_short_sleep_jobs	get_short_sleep_jobs	5	sint32		no	t/256_driver_mojo.t
+Acme-Parataxis	Acme::Parataxis::init_system	init_system	1	sint32		no	t/256_driver_mojo.t
+Acme-Parataxis	Acme::Parataxis::is_finished	is_finished	1	sint32	sint32	yes	t/256_driver_mojo.t
+Acme-Parataxis	Acme::Parataxis::recall_sleep_jobs_for_fiber	recall_sleep_jobs_for_fiber	3	sint32	sint32	yes	t/256_driver_mojo.t
+Acme-Parataxis	Acme::Parataxis::run_fiber_checked	run_fiber_checked	316	sint32	sint32,SV*	no	t/256_driver_mojo.t
+Acme-Parataxis	Acme::Parataxis::snapshot_live_fibers	snapshot_live_fibers	6	SV*		no	t/256_driver_mojo.t
+Acme-Parataxis	Acme::Parataxis::spawn_fiber	spawn_fiber	305	SV*	SV*,SV*	no	t/256_driver_mojo.t
+Acme-Parataxis	Acme::Parataxis::submit_c_job	submit_c_job	2	sint32	sint32,sint64,sint32	no	t/256_driver_mojo.t
+Acme-Parataxis	Acme::Parataxis::cleanup	cleanup	1	void		no	t/257_driver_ioasync.t
+Acme-Parataxis	Acme::Parataxis::coro_call	coro_call	2	SV*	sint32,SV*	no	t/257_driver_ioasync.t
+Acme-Parataxis	Acme::Parataxis::coro_yield	coro_yield	310	SV*	SV*	no	t/257_driver_ioasync.t
+Acme-Parataxis	Acme::Parataxis::create_fiber	create_fiber	6	sint32	SV*,SV*	no	t/257_driver_ioasync.t
+Acme-Parataxis	Acme::Parataxis::drain_jobs	drain_jobs	82	void	SV*	no	t/257_driver_ioasync.t
+Acme-Parataxis	Acme::Parataxis::get_current_parataxis_id	get_current_parataxis_id	1537	sint32		no	t/257_driver_ioasync.t
+Acme-Parataxis	Acme::Parataxis::get_fd_setsize	get_fd_setsize	307	sint32		no	t/257_driver_ioasync.t
+Acme-Parataxis	Acme::Parataxis::get_fiber_by_id	get_fiber_by_id	1649	SV*	sint32	no	t/257_driver_ioasync.t
+Acme-Parataxis	Acme::Parataxis::get_fiber_capacity	get_fiber_capacity	1	sint32		no	t/257_driver_ioasync.t
+Acme-Parataxis	Acme::Parataxis::get_live_fiber_count	get_live_fiber_count	97	sint32		no	t/257_driver_ioasync.t
+Acme-Parataxis	Acme::Parataxis::get_outstanding_jobs	get_outstanding_jobs	190	sint32		no	t/257_driver_ioasync.t
+Acme-Parataxis	Acme::Parataxis::get_short_sleep_jobs	get_short_sleep_jobs	5	sint32		no	t/257_driver_ioasync.t
+Acme-Parataxis	Acme::Parataxis::init_system	init_system	1	sint32		no	t/257_driver_ioasync.t
+Acme-Parataxis	Acme::Parataxis::is_finished	is_finished	1	sint32	sint32	yes	t/257_driver_ioasync.t
+Acme-Parataxis	Acme::Parataxis::recall_sleep_jobs_for_fiber	recall_sleep_jobs_for_fiber	3	sint32	sint32	yes	t/257_driver_ioasync.t
+Acme-Parataxis	Acme::Parataxis::run_fiber_checked	run_fiber_checked	314	sint32	sint32,SV*	no	t/257_driver_ioasync.t
+Acme-Parataxis	Acme::Parataxis::snapshot_live_fibers	snapshot_live_fibers	6	SV*		no	t/257_driver_ioasync.t
+Acme-Parataxis	Acme::Parataxis::spawn_fiber	spawn_fiber	304	SV*	SV*,SV*	no	t/257_driver_ioasync.t
+Acme-Parataxis	Acme::Parataxis::submit_c_job	submit_c_job	2	sint32	sint32,sint64,sint32	no	t/257_driver_ioasync.t
+Acme-Parataxis	Acme::Parataxis::cleanup	cleanup	1	void		no	t/101_sync_rwlock.t
+Acme-Parataxis	Acme::Parataxis::coro_call	coro_call	10	SV*	sint32,SV*	no	t/101_sync_rwlock.t
+Acme-Parataxis	Acme::Parataxis::coro_yield	coro_yield	43	SV*	SV*	no	t/101_sync_rwlock.t
+Acme-Parataxis	Acme::Parataxis::create_fiber	create_fiber	10	sint32	SV*,SV*	no	t/101_sync_rwlock.t
+Acme-Parataxis	Acme::Parataxis::drain_jobs	drain_jobs	4349	void	SV*	no	t/101_sync_rwlock.t
+Acme-Parataxis	Acme::Parataxis::get_current_parataxis_id	get_current_parataxis_id	170	sint32		no	t/101_sync_rwlock.t
+Acme-Parataxis	Acme::Parataxis::get_fiber_by_id	get_fiber_by_id	93	SV*	sint32	no	t/101_sync_rwlock.t
+Acme-Parataxis	Acme::Parataxis::get_live_fiber_count	get_live_fiber_count	4370	sint32		no	t/101_sync_rwlock.t
+Acme-Parataxis	Acme::Parataxis::get_outstanding_jobs	get_outstanding_jobs	8726	sint32		no	t/101_sync_rwlock.t
+Acme-Parataxis	Acme::Parataxis::get_short_sleep_jobs	get_short_sleep_jobs	26	sint32		no	t/101_sync_rwlock.t
+Acme-Parataxis	Acme::Parataxis::init_system	init_system	1	sint32		no	t/101_sync_rwlock.t
+Acme-Parataxis	Acme::Parataxis::is_finished	is_finished	2	sint32	sint32	yes	t/101_sync_rwlock.t
+Acme-Parataxis	Acme::Parataxis::recall_sleep_jobs_for_fiber	recall_sleep_jobs_for_fiber	4	sint32	sint32	yes	t/101_sync_rwlock.t
+Acme-Parataxis	Acme::Parataxis::run_fiber_checked	run_fiber_checked	43	sint32	sint32,SV*	no	t/101_sync_rwlock.t
+Acme-Parataxis	Acme::Parataxis::snapshot_live_fibers	snapshot_live_fibers	10	SV*		no	t/101_sync_rwlock.t
+Acme-Parataxis	Acme::Parataxis::spawn_fiber	spawn_fiber	27	SV*	SV*,SV*	no	t/101_sync_rwlock.t
+Acme-Parataxis	Acme::Parataxis::submit_c_job	submit_c_job	10	sint32	sint32,sint64,sint32	no	t/101_sync_rwlock.t
+Acme-Parataxis	Acme::Parataxis::cleanup	cleanup	1	void		no	t/253_real_http.t
+Acme-Parataxis	Acme::Parataxis::coro_call	coro_call	4	SV*	sint32,SV*	no	t/253_real_http.t
+Acme-Parataxis	Acme::Parataxis::coro_yield	coro_yield	6	SV*	SV*	no	t/253_real_http.t
+Acme-Parataxis	Acme::Parataxis::create_fiber	create_fiber	1	sint32	SV*,SV*	no	t/253_real_http.t
+Acme-Parataxis	Acme::Parataxis::drain_jobs	drain_jobs	193	void	SV*	no	t/253_real_http.t
+Acme-Parataxis	Acme::Parataxis::get_current_parataxis_id	get_current_parataxis_id	16	sint32		no	t/253_real_http.t
+Acme-Parataxis	Acme::Parataxis::get_fiber_by_id	get_fiber_by_id	12	SV*	sint32	no	t/253_real_http.t
+Acme-Parataxis	Acme::Parataxis::get_live_fiber_count	get_live_fiber_count	194	sint32		no	t/253_real_http.t
+Acme-Parataxis	Acme::Parataxis::get_outstanding_jobs	get_outstanding_jobs	386	sint32		no	t/253_real_http.t
+Acme-Parataxis	Acme::Parataxis::get_short_sleep_jobs	get_short_sleep_jobs	4	sint32		no	t/253_real_http.t
+Acme-Parataxis	Acme::Parataxis::init_system	init_system	1	sint32		no	t/253_real_http.t
+Acme-Parataxis	Acme::Parataxis::run_fiber_checked	run_fiber_checked	3	sint32	sint32,SV*	no	t/253_real_http.t
+Acme-Parataxis	Acme::Parataxis::snapshot_live_fibers	snapshot_live_fibers	1	SV*		no	t/253_real_http.t
+Acme-Parataxis	Acme::Parataxis::spawn_fiber	spawn_fiber	6	SV*	SV*,SV*	no	t/253_real_http.t
+Acme-Parataxis	Acme::Parataxis::submit_c_job	submit_c_job	4	sint32	sint32,sint64,sint32	no	t/253_real_http.t
+Acme-Parataxis	Acme::Parataxis::cleanup	cleanup	1	void		no	t/254_http_pool.t
+Acme-Parataxis	Acme::Parataxis::coro_call	coro_call	4	SV*	sint32,SV*	no	t/254_http_pool.t
+Acme-Parataxis	Acme::Parataxis::coro_yield	coro_yield	5	SV*	SV*	no	t/254_http_pool.t
+Acme-Parataxis	Acme::Parataxis::create_fiber	create_fiber	1	sint32	SV*,SV*	no	t/254_http_pool.t
+Acme-Parataxis	Acme::Parataxis::drain_jobs	drain_jobs	260	void	SV*	no	t/254_http_pool.t
+Acme-Parataxis	Acme::Parataxis::get_current_parataxis_id	get_current_parataxis_id	10	sint32		no	t/254_http_pool.t
+Acme-Parataxis	Acme::Parataxis::get_fiber_by_id	get_fiber_by_id	10	SV*	sint32	no	t/254_http_pool.t
+Acme-Parataxis	Acme::Parataxis::get_live_fiber_count	get_live_fiber_count	261	sint32		no	t/254_http_pool.t
+Acme-Parataxis	Acme::Parataxis::get_outstanding_jobs	get_outstanding_jobs	519	sint32		no	t/254_http_pool.t
+Acme-Parataxis	Acme::Parataxis::get_short_sleep_jobs	get_short_sleep_jobs	6	sint32		no	t/254_http_pool.t
+Acme-Parataxis	Acme::Parataxis::init_system	init_system	1	sint32		no	t/254_http_pool.t
+Acme-Parataxis	Acme::Parataxis::is_finished	is_finished	2	sint32	sint32	yes	t/254_http_pool.t
+Acme-Parataxis	Acme::Parataxis::run_fiber_checked	run_fiber_checked	2	sint32	sint32,SV*	no	t/254_http_pool.t
+Acme-Parataxis	Acme::Parataxis::snapshot_live_fibers	snapshot_live_fibers	1	SV*		no	t/254_http_pool.t
+Acme-Parataxis	Acme::Parataxis::spawn_fiber	spawn_fiber	3	SV*	SV*,SV*	no	t/254_http_pool.t
+Acme-Parataxis	Acme::Parataxis::submit_c_job	submit_c_job	4	sint32	sint32,sint64,sint32	no	t/254_http_pool.t
+Acme-Parataxis	Acme::Parataxis::cleanup	cleanup	1	void		no	t/302_mock_time.t
+Acme-Parataxis	Acme::Parataxis::coro_call	coro_call	1	SV*	sint32,SV*	no	t/302_mock_time.t
+Acme-Parataxis	Acme::Parataxis::coro_yield	coro_yield	47	SV*	SV*	no	t/302_mock_time.t
+Acme-Parataxis	Acme::Parataxis::create_fiber	create_fiber	10	sint32	SV*,SV*	no	t/302_mock_time.t
+Acme-Parataxis	Acme::Parataxis::drain_jobs	drain_jobs	79	void	SV*	no	t/302_mock_time.t
+Acme-Parataxis	Acme::Parataxis::get_current_parataxis_id	get_current_parataxis_id	90	sint32		no	t/302_mock_time.t
+Acme-Parataxis	Acme::Parataxis::get_fiber_by_id	get_fiber_by_id	76	SV*	sint32	no	t/302_mock_time.t
+Acme-Parataxis	Acme::Parataxis::get_live_fiber_count	get_live_fiber_count	124	sint32		no	t/302_mock_time.t
+Acme-Parataxis	Acme::Parataxis::get_outstanding_jobs	get_outstanding_jobs	218	sint32		no	t/302_mock_time.t
+Acme-Parataxis	Acme::Parataxis::get_short_sleep_jobs	get_short_sleep_jobs	3	sint32		no	t/302_mock_time.t
+Acme-Parataxis	Acme::Parataxis::init_system	init_system	1	sint32		no	t/302_mock_time.t
+Acme-Parataxis	Acme::Parataxis::is_finished	is_finished	1	sint32	sint32	yes	t/302_mock_time.t
+Acme-Parataxis	Acme::Parataxis::recall_sleep_jobs_for_fiber	recall_sleep_jobs_for_fiber	8	sint32	sint32	yes	t/302_mock_time.t
+Acme-Parataxis	Acme::Parataxis::run_fiber_checked	run_fiber_checked	56	sint32	sint32,SV*	no	t/302_mock_time.t
+Acme-Parataxis	Acme::Parataxis::snapshot_live_fibers	snapshot_live_fibers	10	SV*		no	t/302_mock_time.t
+Acme-Parataxis	Acme::Parataxis::spawn_fiber	spawn_fiber	15	SV*	SV*,SV*	no	t/302_mock_time.t
+Acme-Parataxis	Acme::Parataxis::submit_c_job	submit_c_job	1	sint32	sint32,sint64,sint32	no	t/302_mock_time.t
+Acme-Parataxis	Acme::Parataxis::cleanup	cleanup	1	void		no	t/350_generator.t
+Acme-Parataxis	Acme::Parataxis::coro_call	coro_call	40	SV*	sint32,SV*	no	t/350_generator.t
+Acme-Parataxis	Acme::Parataxis::coro_yield	coro_yield	27	SV*	SV*	no	t/350_generator.t
+Acme-Parataxis	Acme::Parataxis::create_fiber	create_fiber	16	sint32	SV*,SV*	no	t/350_generator.t
+Acme-Parataxis	Acme::Parataxis::get_current_parataxis_id	get_current_parataxis_id	1	sint32		no	t/350_generator.t
+Acme-Parataxis	Acme::Parataxis::get_live_fiber_count	get_live_fiber_count	11	sint32		no	t/350_generator.t
+Acme-Parataxis	Acme::Parataxis::get_outstanding_jobs	get_outstanding_jobs	4	sint32		no	t/350_generator.t
+Acme-Parataxis	Acme::Parataxis::init_system	init_system	1	sint32		no	t/350_generator.t
+Acme-Parataxis	Acme::Parataxis::is_finished	is_finished	67	sint32	sint32	yes	t/350_generator.t
+Acme-Parataxis	Acme::Parataxis::run_fiber_checked	run_fiber_checked	2	sint32	sint32,SV*	no	t/350_generator.t
+Acme-Parataxis	Acme::Parataxis::snapshot_live_fibers	snapshot_live_fibers	2	SV*		no	t/350_generator.t
+Acme-Parataxis	Acme::Parataxis::spawn_fiber	spawn_fiber	1	SV*	SV*,SV*	no	t/350_generator.t
+Acme-Parataxis	Acme::Parataxis::cleanup	cleanup	1	void		no	t/351_generator_first_in_run.t
+Acme-Parataxis	Acme::Parataxis::coro_call	coro_call	19	SV*	sint32,SV*	no	t/351_generator_first_in_run.t
+Acme-Parataxis	Acme::Parataxis::coro_yield	coro_yield	16	SV*	SV*	no	t/351_generator_first_in_run.t
+Acme-Parataxis	Acme::Parataxis::create_fiber	create_fiber	11	sint32	SV*,SV*	no	t/351_generator_first_in_run.t
+Acme-Parataxis	Acme::Parataxis::get_current_parataxis_id	get_current_parataxis_id	12	sint32		no	t/351_generator_first_in_run.t
+Acme-Parataxis	Acme::Parataxis::get_fiber_by_id	get_fiber_by_id	2	SV*	sint32	no	t/351_generator_first_in_run.t
+Acme-Parataxis	Acme::Parataxis::get_live_fiber_count	get_live_fiber_count	12	sint32		no	t/351_generator_first_in_run.t
+Acme-Parataxis	Acme::Parataxis::get_outstanding_jobs	get_outstanding_jobs	12	sint32		no	t/351_generator_first_in_run.t
+Acme-Parataxis	Acme::Parataxis::init_system	init_system	1	sint32		no	t/351_generator_first_in_run.t
+Acme-Parataxis	Acme::Parataxis::is_finished	is_finished	32	sint32	sint32	yes	t/351_generator_first_in_run.t
+Acme-Parataxis	Acme::Parataxis::run_fiber_checked	run_fiber_checked	7	sint32	sint32,SV*	no	t/351_generator_first_in_run.t
+Acme-Parataxis	Acme::Parataxis::snapshot_live_fibers	snapshot_live_fibers	5	SV*		no	t/351_generator_first_in_run.t
+Acme-Parataxis	Acme::Parataxis::spawn_fiber	spawn_fiber	2	SV*	SV*,SV*	no	t/351_generator_first_in_run.t
+Acme-Parataxis	Acme::Parataxis::cleanup	cleanup	1	void		no	t/353_stm.t
+Acme-Parataxis	Acme::Parataxis::coro_call	coro_call	2	SV*	sint32,SV*	no	t/353_stm.t
+Acme-Parataxis	Acme::Parataxis::coro_yield	coro_yield	14	SV*	SV*	no	t/353_stm.t
+Acme-Parataxis	Acme::Parataxis::create_fiber	create_fiber	7	sint32	SV*,SV*	no	t/353_stm.t
+Acme-Parataxis	Acme::Parataxis::drain_jobs	drain_jobs	156	void	SV*	no	t/353_stm.t
+Acme-Parataxis	Acme::Parataxis::get_current_parataxis_id	get_current_parataxis_id	106	sint32		no	t/353_stm.t
+Acme-Parataxis	Acme::Parataxis::get_fiber_by_id	get_fiber_by_id	69	SV*	sint32	no	t/353_stm.t
+Acme-Parataxis	Acme::Parataxis::get_live_fiber_count	get_live_fiber_count	171	sint32		no	t/353_stm.t
+Acme-Parataxis	Acme::Parataxis::get_outstanding_jobs	get_outstanding_jobs	334	sint32		no	t/353_stm.t
+Acme-Parataxis	Acme::Parataxis::get_short_sleep_jobs	get_short_sleep_jobs	6	sint32		no	t/353_stm.t
+Acme-Parataxis	Acme::Parataxis::init_system	init_system	1	sint32		no	t/353_stm.t
+Acme-Parataxis	Acme::Parataxis::is_finished	is_finished	3	sint32	sint32	yes	t/353_stm.t
+Acme-Parataxis	Acme::Parataxis::recall_sleep_jobs_for_fiber	recall_sleep_jobs_for_fiber	2	sint32	sint32	yes	t/353_stm.t
+Acme-Parataxis	Acme::Parataxis::run_fiber_checked	run_fiber_checked	19	sint32	sint32,SV*	no	t/353_stm.t
+Acme-Parataxis	Acme::Parataxis::snapshot_live_fibers	snapshot_live_fibers	7	SV*		no	t/353_stm.t
+Acme-Parataxis	Acme::Parataxis::spawn_fiber	spawn_fiber	11	SV*	SV*,SV*	no	t/353_stm.t
+Acme-Parataxis	Acme::Parataxis::submit_c_job	submit_c_job	2	sint32	sint32,sint64,sint32	no	t/353_stm.t
+Acme-Parataxis	Acme::Parataxis::cleanup	cleanup	1	void		no	t/352_stream.t
+Acme-Parataxis	Acme::Parataxis::coro_call	coro_call	122	SV*	sint32,SV*	no	t/352_stream.t
+Acme-Parataxis	Acme::Parataxis::coro_yield	coro_yield	161	SV*	SV*	no	t/352_stream.t
+Acme-Parataxis	Acme::Parataxis::create_fiber	create_fiber	5	sint32	SV*,SV*	no	t/352_stream.t
+Acme-Parataxis	Acme::Parataxis::drain_jobs	drain_jobs	736	void	SV*	no	t/352_stream.t
+Acme-Parataxis	Acme::Parataxis::get_current_parataxis_id	get_current_parataxis_id	219	sint32		no	t/352_stream.t
+Acme-Parataxis	Acme::Parataxis::get_fiber_by_id	get_fiber_by_id	4476	SV*	sint32	no	t/352_stream.t
+Acme-Parataxis	Acme::Parataxis::get_fiber_capacity	get_fiber_capacity	4	sint32		no	t/352_stream.t
+Acme-Parataxis	Acme::Parataxis::get_live_fiber_count	get_live_fiber_count	764	sint32		no	t/352_stream.t
+Acme-Parataxis	Acme::Parataxis::get_outstanding_jobs	get_outstanding_jobs	1353	sint32		no	t/352_stream.t
+Acme-Parataxis	Acme::Parataxis::get_short_sleep_jobs	get_short_sleep_jobs	139	sint32		no	t/352_stream.t
+Acme-Parataxis	Acme::Parataxis::init_system	init_system	1	sint32		no	t/352_stream.t
+Acme-Parataxis	Acme::Parataxis::is_finished	is_finished	228	sint32	sint32	yes	t/352_stream.t
+Acme-Parataxis	Acme::Parataxis::recall_sleep_jobs_for_fiber	recall_sleep_jobs_for_fiber	5	sint32	sint32	yes	t/352_stream.t
+Acme-Parataxis	Acme::Parataxis::run_fiber_checked	run_fiber_checked	45	sint32	sint32,SV*	no	t/352_stream.t
+Acme-Parataxis	Acme::Parataxis::snapshot_live_fibers	snapshot_live_fibers	5	SV*		no	t/352_stream.t
+Acme-Parataxis	Acme::Parataxis::spawn_fiber	spawn_fiber	16	SV*	SV*,SV*	no	t/352_stream.t
+Acme-Parataxis	Acme::Parataxis::submit_c_job	submit_c_job	122	sint32	sint32,sint64,sint32	no	t/352_stream.t
+Acme-Parataxis	Acme::Parataxis::cleanup	cleanup	1	void		no	t/355_shared_pads.t
+Acme-Parataxis	Acme::Parataxis::coro_yield	coro_yield	18	SV*	SV*	no	t/355_shared_pads.t
+Acme-Parataxis	Acme::Parataxis::create_fiber	create_fiber	1	sint32	SV*,SV*	no	t/355_shared_pads.t
+Acme-Parataxis	Acme::Parataxis::get_current_parataxis_id	get_current_parataxis_id	12	sint32		no	t/355_shared_pads.t
+Acme-Parataxis	Acme::Parataxis::get_fiber_by_id	get_fiber_by_id	18	SV*	sint32	no	t/355_shared_pads.t
+Acme-Parataxis	Acme::Parataxis::get_live_fiber_count	get_live_fiber_count	11	sint32		no	t/355_shared_pads.t
+Acme-Parataxis	Acme::Parataxis::get_outstanding_jobs	get_outstanding_jobs	10	sint32		no	t/355_shared_pads.t
+Acme-Parataxis	Acme::Parataxis::init_system	init_system	1	sint32		no	t/355_shared_pads.t
+Acme-Parataxis	Acme::Parataxis::run_fiber_checked	run_fiber_checked	19	sint32	sint32,SV*	no	t/355_shared_pads.t
+Acme-Parataxis	Acme::Parataxis::snapshot_live_fibers	snapshot_live_fibers	1	SV*		no	t/355_shared_pads.t
+Acme-Parataxis	Acme::Parataxis::spawn_fiber	spawn_fiber	4	SV*	SV*,SV*	no	t/355_shared_pads.t
+Acme-Parataxis	Acme::Parataxis::cleanup	cleanup	1	void		no	/tmp/IQ6gDA9bXk.pl
+Acme-Parataxis	Acme::Parataxis::coro_call	coro_call	1	SV*	sint32,SV*	no	/tmp/IQ6gDA9bXk.pl
+Acme-Parataxis	Acme::Parataxis::coro_yield	coro_yield	2	SV*	SV*	no	/tmp/IQ6gDA9bXk.pl
+Acme-Parataxis	Acme::Parataxis::create_fiber	create_fiber	1	sint32	SV*,SV*	no	/tmp/IQ6gDA9bXk.pl
+Acme-Parataxis	Acme::Parataxis::drain_jobs	drain_jobs	1	void	SV*	no	/tmp/IQ6gDA9bXk.pl
+Acme-Parataxis	Acme::Parataxis::get_current_parataxis_id	get_current_parataxis_id	4	sint32		no	/tmp/IQ6gDA9bXk.pl
+Acme-Parataxis	Acme::Parataxis::get_fiber_by_id	get_fiber_by_id	4	SV*	sint32	no	/tmp/IQ6gDA9bXk.pl
+Acme-Parataxis	Acme::Parataxis::get_live_fiber_count	get_live_fiber_count	3	sint32		no	/tmp/IQ6gDA9bXk.pl
+Acme-Parataxis	Acme::Parataxis::get_outstanding_jobs	get_outstanding_jobs	5	sint32		no	/tmp/IQ6gDA9bXk.pl
+Acme-Parataxis	Acme::Parataxis::get_short_sleep_jobs	get_short_sleep_jobs	3	sint32		no	/tmp/IQ6gDA9bXk.pl
+Acme-Parataxis	Acme::Parataxis::init_system	init_system	1	sint32		no	/tmp/IQ6gDA9bXk.pl
+Acme-Parataxis	Acme::Parataxis::run_fiber_checked	run_fiber_checked	2	sint32	sint32,SV*	no	/tmp/IQ6gDA9bXk.pl
+Acme-Parataxis	Acme::Parataxis::snapshot_live_fibers	snapshot_live_fibers	1	SV*		no	/tmp/IQ6gDA9bXk.pl
+Acme-Parataxis	Acme::Parataxis::spawn_fiber	spawn_fiber	1	SV*	SV*,SV*	no	/tmp/IQ6gDA9bXk.pl
+Acme-Parataxis	Acme::Parataxis::submit_c_job	submit_c_job	1	sint32	sint32,sint64,sint32	no	/tmp/IQ6gDA9bXk.pl
+Acme-Parataxis	Acme::Parataxis::cleanup	cleanup	1	void		no	/tmp/40xiyyaQtD.pl
+Acme-Parataxis	Acme::Parataxis::create_fiber	create_fiber	1	sint32	SV*,SV*	no	/tmp/40xiyyaQtD.pl
+Acme-Parataxis	Acme::Parataxis::get_live_fiber_count	get_live_fiber_count	1	sint32		no	/tmp/40xiyyaQtD.pl
+Acme-Parataxis	Acme::Parataxis::get_outstanding_jobs	get_outstanding_jobs	2	sint32		no	/tmp/40xiyyaQtD.pl
+Acme-Parataxis	Acme::Parataxis::init_system	init_system	1	sint32		no	/tmp/40xiyyaQtD.pl
+Acme-Parataxis	Acme::Parataxis::run_fiber_checked	run_fiber_checked	1	sint32	sint32,SV*	no	/tmp/40xiyyaQtD.pl
+Acme-Parataxis	Acme::Parataxis::snapshot_live_fibers	snapshot_live_fibers	1	SV*		no	/tmp/40xiyyaQtD.pl
+Acme-Parataxis	Acme::Parataxis::spawn_fiber	spawn_fiber	4	SV*	SV*,SV*	no	/tmp/40xiyyaQtD.pl
+Acme-Parataxis	Acme::Parataxis::cleanup	cleanup	1	void		no	/tmp/Jl0lm6SN2k.pl
+Acme-Parataxis	Acme::Parataxis::coro_call	coro_call	2	SV*	sint32,SV*	no	/tmp/Jl0lm6SN2k.pl
+Acme-Parataxis	Acme::Parataxis::coro_yield	coro_yield	4	SV*	SV*	no	/tmp/Jl0lm6SN2k.pl
+Acme-Parataxis	Acme::Parataxis::create_fiber	create_fiber	1	sint32	SV*,SV*	no	/tmp/Jl0lm6SN2k.pl
+Acme-Parataxis	Acme::Parataxis::drain_jobs	drain_jobs	2	void	SV*	no	/tmp/Jl0lm6SN2k.pl
+Acme-Parataxis	Acme::Parataxis::get_current_parataxis_id	get_current_parataxis_id	8	sint32		no	/tmp/Jl0lm6SN2k.pl
+Acme-Parataxis	Acme::Parataxis::get_fiber_by_id	get_fiber_by_id	8	SV*	sint32	no	/tmp/Jl0lm6SN2k.pl
+Acme-Parataxis	Acme::Parataxis::get_live_fiber_count	get_live_fiber_count	4	sint32		no	/tmp/Jl0lm6SN2k.pl
+Acme-Parataxis	Acme::Parataxis::get_outstanding_jobs	get_outstanding_jobs	6	sint32		no	/tmp/Jl0lm6SN2k.pl
+Acme-Parataxis	Acme::Parataxis::get_short_sleep_jobs	get_short_sleep_jobs	4	sint32		no	/tmp/Jl0lm6SN2k.pl
+Acme-Parataxis	Acme::Parataxis::init_system	init_system	1	sint32		no	/tmp/Jl0lm6SN2k.pl
+Acme-Parataxis	Acme::Parataxis::run_fiber_checked	run_fiber_checked	3	sint32	sint32,SV*	no	/tmp/Jl0lm6SN2k.pl
+Acme-Parataxis	Acme::Parataxis::snapshot_live_fibers	snapshot_live_fibers	1	SV*		no	/tmp/Jl0lm6SN2k.pl
+Acme-Parataxis	Acme::Parataxis::spawn_fiber	spawn_fiber	2	SV*	SV*,SV*	no	/tmp/Jl0lm6SN2k.pl
+Acme-Parataxis	Acme::Parataxis::submit_c_job	submit_c_job	2	sint32	sint32,sint64,sint32	no	/tmp/Jl0lm6SN2k.pl
+Acme-Parataxis	Acme::Parataxis::cleanup	cleanup	1	void		no	/tmp/phq2xxIs0E.pl
+Acme-Parataxis	Acme::Parataxis::coro_call	coro_call	2	SV*	sint32,SV*	no	/tmp/phq2xxIs0E.pl
+Acme-Parataxis	Acme::Parataxis::coro_yield	coro_yield	3	SV*	SV*	no	/tmp/phq2xxIs0E.pl
+Acme-Parataxis	Acme::Parataxis::create_fiber	create_fiber	1	sint32	SV*,SV*	no	/tmp/phq2xxIs0E.pl
+Acme-Parataxis	Acme::Parataxis::drain_jobs	drain_jobs	1	void	SV*	no	/tmp/phq2xxIs0E.pl
+Acme-Parataxis	Acme::Parataxis::get_current_parataxis_id	get_current_parataxis_id	5	sint32		no	/tmp/phq2xxIs0E.pl
+Acme-Parataxis	Acme::Parataxis::get_fiber_by_id	get_fiber_by_id	6	SV*	sint32	no	/tmp/phq2xxIs0E.pl
+Acme-Parataxis	Acme::Parataxis::get_live_fiber_count	get_live_fiber_count	3	sint32		no	/tmp/phq2xxIs0E.pl
+Acme-Parataxis	Acme::Parataxis::get_outstanding_jobs	get_outstanding_jobs	5	sint32		no	/tmp/phq2xxIs0E.pl
+Acme-Parataxis	Acme::Parataxis::get_short_sleep_jobs	get_short_sleep_jobs	3	sint32		no	/tmp/phq2xxIs0E.pl
+Acme-Parataxis	Acme::Parataxis::init_system	init_system	1	sint32		no	/tmp/phq2xxIs0E.pl
+Acme-Parataxis	Acme::Parataxis::run_fiber_checked	run_fiber_checked	2	sint32	sint32,SV*	no	/tmp/phq2xxIs0E.pl
+Acme-Parataxis	Acme::Parataxis::snapshot_live_fibers	snapshot_live_fibers	1	SV*		no	/tmp/phq2xxIs0E.pl
+Acme-Parataxis	Acme::Parataxis::spawn_fiber	spawn_fiber	2	SV*	SV*,SV*	no	/tmp/phq2xxIs0E.pl
+Acme-Parataxis	Acme::Parataxis::submit_c_job	submit_c_job	2	sint32	sint32,sint64,sint32	no	/tmp/phq2xxIs0E.pl
+Acme-Parataxis	Acme::Parataxis::cleanup	cleanup	1	void		no	/tmp/g91laW3dRM.pl
+Acme-Parataxis	Acme::Parataxis::coro_call	coro_call	20	SV*	sint32,SV*	no	/tmp/g91laW3dRM.pl
+Acme-Parataxis	Acme::Parataxis::coro_yield	coro_yield	21	SV*	SV*	no	/tmp/g91laW3dRM.pl
+Acme-Parataxis	Acme::Parataxis::create_fiber	create_fiber	1	sint32	SV*,SV*	no	/tmp/g91laW3dRM.pl
+Acme-Parataxis	Acme::Parataxis::drain_jobs	drain_jobs	1	void	SV*	no	/tmp/g91laW3dRM.pl
+Acme-Parataxis	Acme::Parataxis::get_current_parataxis_id	get_current_parataxis_id	23	sint32		no	/tmp/g91laW3dRM.pl
+Acme-Parataxis	Acme::Parataxis::get_fiber_by_id	get_fiber_by_id	42	SV*	sint32	no	/tmp/g91laW3dRM.pl
+Acme-Parataxis	Acme::Parataxis::get_live_fiber_count	get_live_fiber_count	3	sint32		no	/tmp/g91laW3dRM.pl
+Acme-Parataxis	Acme::Parataxis::get_outstanding_jobs	get_outstanding_jobs	5	sint32		no	/tmp/g91laW3dRM.pl
+Acme-Parataxis	Acme::Parataxis::get_short_sleep_jobs	get_short_sleep_jobs	3	sint32		no	/tmp/g91laW3dRM.pl
+Acme-Parataxis	Acme::Parataxis::init_system	init_system	1	sint32		no	/tmp/g91laW3dRM.pl
+Acme-Parataxis	Acme::Parataxis::run_fiber_checked	run_fiber_checked	2	sint32	sint32,SV*	no	/tmp/g91laW3dRM.pl
+Acme-Parataxis	Acme::Parataxis::snapshot_live_fibers	snapshot_live_fibers	1	SV*		no	/tmp/g91laW3dRM.pl
+Acme-Parataxis	Acme::Parataxis::spawn_fiber	spawn_fiber	20	SV*	SV*,SV*	no	/tmp/g91laW3dRM.pl
+Acme-Parataxis	Acme::Parataxis::submit_c_job	submit_c_job	20	sint32	sint32,sint64,sint32	no	/tmp/g91laW3dRM.pl
+Acme-Parataxis	Acme::Parataxis::cleanup	cleanup	1	void		no	t/356_parked_depth.t
+Acme-Parataxis	Acme::Parataxis::init_system	init_system	1	sint32		no	t/356_parked_depth.t
+Acme-Parataxis	Acme::Parataxis::cleanup	cleanup	1	void		no	t/357_clone_unblocking.t
+Acme-Parataxis	Acme::Parataxis::init_system	init_system	1	sint32		no	t/357_clone_unblocking.t
+Acme-Parataxis	Acme::Parataxis::cleanup	cleanup	1	void		no	t/354_transparent.t
+Acme-Parataxis	Acme::Parataxis::coro_call	coro_call	361	SV*	sint32,SV*	no	t/354_transparent.t
+Acme-Parataxis	Acme::Parataxis::coro_yield	coro_yield	388	SV*	SV*	no	t/354_transparent.t
+Acme-Parataxis	Acme::Parataxis::create_fiber	create_fiber	14	sint32	SV*,SV*	no	t/354_transparent.t
+Acme-Parataxis	Acme::Parataxis::drain_jobs	drain_jobs	1337	void	SV*	no	t/354_transparent.t
+Acme-Parataxis	Acme::Parataxis::get_current_parataxis_id	get_current_parataxis_id	814	sint32		no	t/354_transparent.t
+Acme-Parataxis	Acme::Parataxis::get_fiber_by_id	get_fiber_by_id	808	SV*	sint32	no	t/354_transparent.t
+Acme-Parataxis	Acme::Parataxis::get_live_fiber_count	get_live_fiber_count	1365	sint32		no	t/354_transparent.t
+Acme-Parataxis	Acme::Parataxis::get_outstanding_jobs	get_outstanding_jobs	2377	sint32		no	t/354_transparent.t
+Acme-Parataxis	Acme::Parataxis::get_short_sleep_jobs	get_short_sleep_jobs	412	sint32		no	t/354_transparent.t
+Acme-Parataxis	Acme::Parataxis::init_system	init_system	1	sint32		no	t/354_transparent.t
+Acme-Parataxis	Acme::Parataxis::is_finished	is_finished	612	sint32	sint32	yes	t/354_transparent.t
+Acme-Parataxis	Acme::Parataxis::para_release_cv_depth	para_release_cv_depth	3	void	SV*	no	t/354_transparent.t
+Acme-Parataxis	Acme::Parataxis::recall_sleep_jobs_for_fiber	recall_sleep_jobs_for_fiber	8	sint32	sint32	yes	t/354_transparent.t
+Acme-Parataxis	Acme::Parataxis::run_fiber_checked	run_fiber_checked	44	sint32	sint32,SV*	no	t/354_transparent.t
+Acme-Parataxis	Acme::Parataxis::snapshot_live_fibers	snapshot_live_fibers	14	SV*		no	t/354_transparent.t
+Acme-Parataxis	Acme::Parataxis::spawn_fiber	spawn_fiber	67	SV*	SV*,SV*	no	t/354_transparent.t
+Acme-Parataxis	Acme::Parataxis::submit_c_job	submit_c_job	366	sint32	sint32,sint64,sint32	no	t/354_transparent.t
+Acme-Parataxis	Acme::Parataxis::cleanup	cleanup	1	void		no	t/401_wait_reason.t
+Acme-Parataxis	Acme::Parataxis::coro_call	coro_call	3	SV*	sint32,SV*	no	t/401_wait_reason.t
+Acme-Parataxis	Acme::Parataxis::coro_yield	coro_yield	3480	SV*	SV*	no	t/401_wait_reason.t
+Acme-Parataxis	Acme::Parataxis::create_fiber	create_fiber	11	sint32	SV*,SV*	no	t/401_wait_reason.t
+Acme-Parataxis	Acme::Parataxis::drain_jobs	drain_jobs	3623	void	SV*	no	t/401_wait_reason.t
+Acme-Parataxis	Acme::Parataxis::get_current_parataxis_id	get_current_parataxis_id	60	sint32		no	t/401_wait_reason.t
+Acme-Parataxis	Acme::Parataxis::get_fiber_by_id	get_fiber_by_id	51	SV*	sint32	no	t/401_wait_reason.t
+Acme-Parataxis	Acme::Parataxis::get_live_fiber_count	get_live_fiber_count	3659	sint32		no	t/401_wait_reason.t
+Acme-Parataxis	Acme::Parataxis::get_outstanding_jobs	get_outstanding_jobs	3845	sint32		no	t/401_wait_reason.t
+Acme-Parataxis	Acme::Parataxis::get_short_sleep_jobs	get_short_sleep_jobs	9	sint32		no	t/401_wait_reason.t
+Acme-Parataxis	Acme::Parataxis::init_system	init_system	1	sint32		no	t/401_wait_reason.t
+Acme-Parataxis	Acme::Parataxis::is_finished	is_finished	3448	sint32	sint32	yes	t/401_wait_reason.t
+Acme-Parataxis	Acme::Parataxis::run_fiber_checked	run_fiber_checked	3488	sint32	sint32,SV*	no	t/401_wait_reason.t
+Acme-Parataxis	Acme::Parataxis::snapshot_live_fibers	snapshot_live_fibers	11	SV*		no	t/401_wait_reason.t
+Acme-Parataxis	Acme::Parataxis::spawn_fiber	spawn_fiber	15	SV*	SV*,SV*	no	t/401_wait_reason.t
+Acme-Parataxis	Acme::Parataxis::submit_c_job	submit_c_job	3	sint32	sint32,sint64,sint32	no	t/401_wait_reason.t
+Acme-Parataxis	Acme::Parataxis::cleanup	cleanup	1	void		no	t/402_waiter_removal.t
+Acme-Parataxis	Acme::Parataxis::coro_yield	coro_yield	14	SV*	SV*	no	t/402_waiter_removal.t
+Acme-Parataxis	Acme::Parataxis::create_fiber	create_fiber	5	sint32	SV*,SV*	no	t/402_waiter_removal.t
+Acme-Parataxis	Acme::Parataxis::get_current_parataxis_id	get_current_parataxis_id	10	sint32		no	t/402_waiter_removal.t
+Acme-Parataxis	Acme::Parataxis::get_fiber_by_id	get_fiber_by_id	5	SV*	sint32	no	t/402_waiter_removal.t
+Acme-Parataxis	Acme::Parataxis::get_live_fiber_count	get_live_fiber_count	14	sint32		no	t/402_waiter_removal.t
+Acme-Parataxis	Acme::Parataxis::get_outstanding_jobs	get_outstanding_jobs	14	sint32		no	t/402_waiter_removal.t
+Acme-Parataxis	Acme::Parataxis::init_system	init_system	1	sint32		no	t/402_waiter_removal.t
+Acme-Parataxis	Acme::Parataxis::run_fiber_checked	run_fiber_checked	14	sint32	sint32,SV*	no	t/402_waiter_removal.t
+Acme-Parataxis	Acme::Parataxis::snapshot_live_fibers	snapshot_live_fibers	5	SV*		no	t/402_waiter_removal.t
+Acme-Parataxis	Acme::Parataxis::spawn_fiber	spawn_fiber	10	SV*	SV*,SV*	no	t/402_waiter_removal.t
+Acme-Parataxis	Acme::Parataxis::cleanup	cleanup	1	void		no	t/400_diagnostics.t
+Acme-Parataxis	Acme::Parataxis::coro_call	coro_call	1	SV*	sint32,SV*	no	t/400_diagnostics.t
+Acme-Parataxis	Acme::Parataxis::coro_yield	coro_yield	5	SV*	SV*	no	t/400_diagnostics.t
+Acme-Parataxis	Acme::Parataxis::create_fiber	create_fiber	3	sint32	SV*,SV*	no	t/400_diagnostics.t
+Acme-Parataxis	Acme::Parataxis::destroy_coro	destroy_coro	1	void	sint32	yes	t/400_diagnostics.t
+Acme-Parataxis	Acme::Parataxis::drain_jobs	drain_jobs	334	void	SV*	no	t/400_diagnostics.t
+Acme-Parataxis	Acme::Parataxis::get_current_parataxis_id	get_current_parataxis_id	16	sint32		no	t/400_diagnostics.t
+Acme-Parataxis	Acme::Parataxis::get_fiber_by_id	get_fiber_by_id	8211	SV*	sint32	no	t/400_diagnostics.t
+Acme-Parataxis	Acme::Parataxis::get_fiber_capacity	get_fiber_capacity	8	sint32		no	t/400_diagnostics.t
+Acme-Parataxis	Acme::Parataxis::get_live_fiber_count	get_live_fiber_count	339	sint32		no	t/400_diagnostics.t
+Acme-Parataxis	Acme::Parataxis::get_outstanding_jobs	get_outstanding_jobs	674	sint32		no	t/400_diagnostics.t
+Acme-Parataxis	Acme::Parataxis::get_short_sleep_jobs	get_short_sleep_jobs	3	sint32		no	t/400_diagnostics.t
+Acme-Parataxis	Acme::Parataxis::init_system	init_system	1	sint32		no	t/400_diagnostics.t
+Acme-Parataxis	Acme::Parataxis::para_cvreg_purge_fiber	para_cvreg_purge_fiber	2	void	sint32	yes	t/400_diagnostics.t
+Acme-Parataxis	Acme::Parataxis::run_fiber_checked	run_fiber_checked	6	sint32	sint32,SV*	no	t/400_diagnostics.t
+Acme-Parataxis	Acme::Parataxis::snapshot_live_fibers	snapshot_live_fibers	4	SV*		no	t/400_diagnostics.t
+Acme-Parataxis	Acme::Parataxis::spawn_fiber	spawn_fiber	3	SV*	SV*,SV*	no	t/400_diagnostics.t
+Acme-Parataxis	Acme::Parataxis::submit_c_job	submit_c_job	1	sint32	sint32,sint64,sint32	no	t/400_diagnostics.t
+Acme-Parataxis	Acme::Parataxis::cleanup	cleanup	1	void		no	t/404_m0_destroy_parked.t
+Acme-Parataxis	Acme::Parataxis::coro_yield	coro_yield	4	SV*	SV*	no	t/404_m0_destroy_parked.t
+Acme-Parataxis	Acme::Parataxis::create_fiber	create_fiber	5	sint32	SV*,SV*	no	t/404_m0_destroy_parked.t
+Acme-Parataxis	Acme::Parataxis::destroy_coro	destroy_coro	5	void	sint32	yes	t/404_m0_destroy_parked.t
+Acme-Parataxis	Acme::Parataxis::drain_jobs	drain_jobs	1000	void	SV*	no	t/404_m0_destroy_parked.t
+Acme-Parataxis	Acme::Parataxis::get_current_parataxis_id	get_current_parataxis_id	1	sint32		no	t/404_m0_destroy_parked.t
+Acme-Parataxis	Acme::Parataxis::get_fiber_by_id	get_fiber_by_id	2	SV*	sint32	no	t/404_m0_destroy_parked.t
+Acme-Parataxis	Acme::Parataxis::get_live_fiber_count	get_live_fiber_count	1006	sint32		no	t/404_m0_destroy_parked.t
+Acme-Parataxis	Acme::Parataxis::get_outstanding_jobs	get_outstanding_jobs	2011	sint32		no	t/404_m0_destroy_parked.t
+Acme-Parataxis	Acme::Parataxis::get_short_sleep_jobs	get_short_sleep_jobs	3	sint32		no	t/404_m0_destroy_parked.t
+Acme-Parataxis	Acme::Parataxis::init_system	init_system	1	sint32		no	t/404_m0_destroy_parked.t
+Acme-Parataxis	Acme::Parataxis::is_finished	is_finished	4	sint32	sint32	yes	t/404_m0_destroy_parked.t
+Acme-Parataxis	Acme::Parataxis::run_fiber_checked	run_fiber_checked	5	sint32	sint32,SV*	no	t/404_m0_destroy_parked.t
+Acme-Parataxis	Acme::Parataxis::snapshot_live_fibers	snapshot_live_fibers	5	SV*		no	t/404_m0_destroy_parked.t
+Acme-Parataxis	Acme::Parataxis::spawn_fiber	spawn_fiber	10	SV*	SV*,SV*	no	t/404_m0_destroy_parked.t
+Acme-Parataxis	Acme::Parataxis::submit_c_job	submit_c_job	1	sint32	sint32,sint64,sint32	no	t/404_m0_destroy_parked.t
+Acme-Parataxis	Acme::Parataxis::cleanup	cleanup	1	void		no	t/403_job_id_reuse.t
+Acme-Parataxis	Acme::Parataxis::coro_call	coro_call	4	SV*	sint32,SV*	no	t/403_job_id_reuse.t
+Acme-Parataxis	Acme::Parataxis::coro_yield	coro_yield	9	SV*	SV*	no	t/403_job_id_reuse.t
+Acme-Parataxis	Acme::Parataxis::create_fiber	create_fiber	3	sint32	SV*,SV*	no	t/403_job_id_reuse.t
+Acme-Parataxis	Acme::Parataxis::destroy_coro	destroy_coro	1	void	sint32	yes	t/403_job_id_reuse.t
+Acme-Parataxis	Acme::Parataxis::drain_jobs	drain_jobs	1401	void	SV*	no	t/403_job_id_reuse.t
+Acme-Parataxis	Acme::Parataxis::get_current_parataxis_id	get_current_parataxis_id	14	sint32		no	t/403_job_id_reuse.t
+Acme-Parataxis	Acme::Parataxis::get_fiber_by_id	get_fiber_by_id	15	SV*	sint32	no	t/403_job_id_reuse.t
+Acme-Parataxis	Acme::Parataxis::get_live_fiber_count	get_live_fiber_count	1405	sint32		no	t/403_job_id_reuse.t
+Acme-Parataxis	Acme::Parataxis::get_outstanding_jobs	get_outstanding_jobs	2802	sint32		no	t/403_job_id_reuse.t
+Acme-Parataxis	Acme::Parataxis::get_short_sleep_jobs	get_short_sleep_jobs	13	sint32		no	t/403_job_id_reuse.t
+Acme-Parataxis	Acme::Parataxis::init_system	init_system	1	sint32		no	t/403_job_id_reuse.t
+Acme-Parataxis	Acme::Parataxis::is_finished	is_finished	2	sint32	sint32	yes	t/403_job_id_reuse.t
+Acme-Parataxis	Acme::Parataxis::run_fiber_checked	run_fiber_checked	8	sint32	sint32,SV*	no	t/403_job_id_reuse.t
+Acme-Parataxis	Acme::Parataxis::snapshot_live_fibers	snapshot_live_fibers	3	SV*		no	t/403_job_id_reuse.t
+Acme-Parataxis	Acme::Parataxis::spawn_fiber	spawn_fiber	4	SV*	SV*,SV*	no	t/403_job_id_reuse.t
+Acme-Parataxis	Acme::Parataxis::submit_c_job	submit_c_job	5	sint32	sint32,sint64,sint32	no	t/403_job_id_reuse.t
+Acme-Parataxis	Acme::Parataxis::cleanup	cleanup	1	void		no	t/405_fiber_table_growth.t
+Acme-Parataxis	Acme::Parataxis::coro_yield	coro_yield	3590	SV*	SV*	no	t/405_fiber_table_growth.t
+Acme-Parataxis	Acme::Parataxis::create_fiber	create_fiber	1	sint32	SV*,SV*	no	t/405_fiber_table_growth.t
+Acme-Parataxis	Acme::Parataxis::get_current_parataxis_id	get_current_parataxis_id	7171	sint32		no	t/405_fiber_table_growth.t
+Acme-Parataxis	Acme::Parataxis::get_fiber_by_id	get_fiber_by_id	10318	SV*	sint32	no	t/405_fiber_table_growth.t
+Acme-Parataxis	Acme::Parataxis::get_fiber_capacity	get_fiber_capacity	1	sint32		no	t/405_fiber_table_growth.t
+Acme-Parataxis	Acme::Parataxis::get_live_fiber_count	get_live_fiber_count	22	sint32		no	t/405_fiber_table_growth.t
+Acme-Parataxis	Acme::Parataxis::get_max_fibers	get_max_fibers	3	sint32		no	t/405_fiber_table_growth.t
+Acme-Parataxis	Acme::Parataxis::get_outstanding_jobs	get_outstanding_jobs	7	sint32		no	t/405_fiber_table_growth.t
+Acme-Parataxis	Acme::Parataxis::init_system	init_system	1	sint32		no	t/405_fiber_table_growth.t
+Acme-Parataxis	Acme::Parataxis::run_fiber_checked	run_fiber_checked	3591	sint32	sint32,SV*	no	t/405_fiber_table_growth.t
+Acme-Parataxis	Acme::Parataxis::set_max_fibers	set_max_fibers	3	void	sint32	yes	t/405_fiber_table_growth.t
+Acme-Parataxis	Acme::Parataxis::snapshot_live_fibers	snapshot_live_fibers	1	SV*		no	t/405_fiber_table_growth.t
+Acme-Parataxis	Acme::Parataxis::spawn_fiber	spawn_fiber	3592	SV*	SV*,SV*	no	t/405_fiber_table_growth.t
+Acme-Parataxis	Acme::Parataxis::cleanup	cleanup	1	void		no	t/406_backtrace.t
+Acme-Parataxis	Acme::Parataxis::coro_call	coro_call	1	SV*	sint32,SV*	no	t/406_backtrace.t
+Acme-Parataxis	Acme::Parataxis::coro_yield	coro_yield	16	SV*	SV*	no	t/406_backtrace.t
+Acme-Parataxis	Acme::Parataxis::create_fiber	create_fiber	6	sint32	SV*,SV*	no	t/406_backtrace.t
+Acme-Parataxis	Acme::Parataxis::destroy_coro	destroy_coro	1	void	sint32	yes	t/406_backtrace.t
+Acme-Parataxis	Acme::Parataxis::drain_jobs	drain_jobs	78	void	SV*	no	t/406_backtrace.t
+Acme-Parataxis	Acme::Parataxis::get_current_parataxis_id	get_current_parataxis_id	31	sint32		no	t/406_backtrace.t
+Acme-Parataxis	Acme::Parataxis::get_fiber_by_id	get_fiber_by_id	6176	SV*	sint32	no	t/406_backtrace.t
+Acme-Parataxis	Acme::Parataxis::get_fiber_capacity	get_fiber_capacity	6	sint32		no	t/406_backtrace.t
+Acme-Parataxis	Acme::Parataxis::get_live_fiber_count	get_live_fiber_count	97	sint32		no	t/406_backtrace.t
+Acme-Parataxis	Acme::Parataxis::get_outstanding_jobs	get_outstanding_jobs	180	sint32		no	t/406_backtrace.t
+Acme-Parataxis	Acme::Parataxis::get_short_sleep_jobs	get_short_sleep_jobs	3	sint32		no	t/406_backtrace.t
+Acme-Parataxis	Acme::Parataxis::init_system	init_system	1	sint32		no	t/406_backtrace.t
+Acme-Parataxis	Acme::Parataxis::para_cvreg_purge_fiber	para_cvreg_purge_fiber	2	void	sint32	yes	t/406_backtrace.t
+Acme-Parataxis	Acme::Parataxis::run_fiber_checked	run_fiber_checked	20	sint32	sint32,SV*	no	t/406_backtrace.t
+Acme-Parataxis	Acme::Parataxis::snapshot_live_fibers	snapshot_live_fibers	7	SV*		no	t/406_backtrace.t
+Acme-Parataxis	Acme::Parataxis::spawn_fiber	spawn_fiber	5	SV*	SV*,SV*	no	t/406_backtrace.t
+Acme-Parataxis	Acme::Parataxis::submit_c_job	submit_c_job	1	sint32	sint32,sint64,sint32	no	t/406_backtrace.t
+Acme-Parataxis	Acme::Parataxis::cleanup	cleanup	1	void		no	t/407_trace_propagation.t
+Acme-Parataxis	Acme::Parataxis::coro_yield	coro_yield	7	SV*	SV*	no	t/407_trace_propagation.t
+Acme-Parataxis	Acme::Parataxis::create_fiber	create_fiber	9	sint32	SV*,SV*	no	t/407_trace_propagation.t
+Acme-Parataxis	Acme::Parataxis::get_current_parataxis_id	get_current_parataxis_id	63	sint32		no	t/407_trace_propagation.t
+Acme-Parataxis	Acme::Parataxis::get_fiber_by_id	get_fiber_by_id	56	SV*	sint32	no	t/407_trace_propagation.t
+Acme-Parataxis	Acme::Parataxis::get_live_fiber_count	get_live_fiber_count	15	sint32		no	t/407_trace_propagation.t
+Acme-Parataxis	Acme::Parataxis::get_outstanding_jobs	get_outstanding_jobs	24	sint32		no	t/407_trace_propagation.t
+Acme-Parataxis	Acme::Parataxis::init_system	init_system	1	sint32		no	t/407_trace_propagation.t
+Acme-Parataxis	Acme::Parataxis::is_finished	is_finished	1	sint32	sint32	yes	t/407_trace_propagation.t
+Acme-Parataxis	Acme::Parataxis::run_fiber_checked	run_fiber_checked	16	sint32	sint32,SV*	no	t/407_trace_propagation.t
+Acme-Parataxis	Acme::Parataxis::snapshot_live_fibers	snapshot_live_fibers	9	SV*		no	t/407_trace_propagation.t
+Acme-Parataxis	Acme::Parataxis::spawn_fiber	spawn_fiber	12	SV*	SV*,SV*	no	t/407_trace_propagation.t
+Acme-Parataxis	Acme::Parataxis::cleanup	cleanup	1	void		no	t/408_fiber_local.t
+Acme-Parataxis	Acme::Parataxis::coro_call	coro_call	1	SV*	sint32,SV*	no	t/408_fiber_local.t
+Acme-Parataxis	Acme::Parataxis::coro_yield	coro_yield	3	SV*	SV*	no	t/408_fiber_local.t
+Acme-Parataxis	Acme::Parataxis::create_fiber	create_fiber	5	sint32	SV*,SV*	no	t/408_fiber_local.t
+Acme-Parataxis	Acme::Parataxis::drain_jobs	drain_jobs	9	void	SV*	no	t/408_fiber_local.t
+Acme-Parataxis	Acme::Parataxis::get_current_parataxis_id	get_current_parataxis_id	1049	sint32		no	t/408_fiber_local.t
+Acme-Parataxis	Acme::Parataxis::get_fiber_by_id	get_fiber_by_id	1047	SV*	sint32	no	t/408_fiber_local.t
+Acme-Parataxis	Acme::Parataxis::get_live_fiber_count	get_live_fiber_count	16	sint32		no	t/408_fiber_local.t
+Acme-Parataxis	Acme::Parataxis::get_outstanding_jobs	get_outstanding_jobs	30	sint32		no	t/408_fiber_local.t
+Acme-Parataxis	Acme::Parataxis::get_short_sleep_jobs	get_short_sleep_jobs	3	sint32		no	t/408_fiber_local.t
+Acme-Parataxis	Acme::Parataxis::init_system	init_system	1	sint32		no	t/408_fiber_local.t
+Acme-Parataxis	Acme::Parataxis::run_fiber_checked	run_fiber_checked	7	sint32	sint32,SV*	no	t/408_fiber_local.t
+Acme-Parataxis	Acme::Parataxis::snapshot_live_fibers	snapshot_live_fibers	5	SV*		no	t/408_fiber_local.t
+Acme-Parataxis	Acme::Parataxis::spawn_fiber	spawn_fiber	1031	SV*	SV*,SV*	no	t/408_fiber_local.t
+Acme-Parataxis	Acme::Parataxis::submit_c_job	submit_c_job	1	sint32	sint32,sint64,sint32	no	t/408_fiber_local.t
+Acme-Parataxis	Acme::Parataxis::cleanup	cleanup	1	void		no	t/450_parallel.t
+Acme-Parataxis	Acme::Parataxis::coro_call	coro_call	2	SV*	sint32,SV*	no	t/450_parallel.t
+Acme-Parataxis	Acme::Parataxis::coro_yield	coro_yield	4	SV*	SV*	no	t/450_parallel.t
+Acme-Parataxis	Acme::Parataxis::create_fiber	create_fiber	1	sint32	SV*,SV*	no	t/450_parallel.t
+Acme-Parataxis	Acme::Parataxis::drain_jobs	drain_jobs	1000	void	SV*	no	t/450_parallel.t
+Acme-Parataxis	Acme::Parataxis::get_current_parataxis_id	get_current_parataxis_id	10	sint32		no	t/450_parallel.t
+Acme-Parataxis	Acme::Parataxis::get_fiber_by_id	get_fiber_by_id	8	SV*	sint32	no	t/450_parallel.t
+Acme-Parataxis	Acme::Parataxis::get_live_fiber_count	get_live_fiber_count	1002	sint32		no	t/450_parallel.t
+Acme-Parataxis	Acme::Parataxis::get_outstanding_jobs	get_outstanding_jobs	2003	sint32		no	t/450_parallel.t
+Acme-Parataxis	Acme::Parataxis::get_short_sleep_jobs	get_short_sleep_jobs	5	sint32		no	t/450_parallel.t
+Acme-Parataxis	Acme::Parataxis::get_thread_pool_size	get_thread_pool_size	1	sint32		no	t/450_parallel.t
+Acme-Parataxis	Acme::Parataxis::init_system	init_system	1	sint32		no	t/450_parallel.t
+Acme-Parataxis	Acme::Parataxis::run_fiber_checked	run_fiber_checked	3	sint32	sint32,SV*	no	t/450_parallel.t
+Acme-Parataxis	Acme::Parataxis::snapshot_live_fibers	snapshot_live_fibers	1	SV*		no	t/450_parallel.t
+Acme-Parataxis	Acme::Parataxis::spawn_fiber	spawn_fiber	2	SV*	SV*,SV*	no	t/450_parallel.t
+Acme-Parataxis	Acme::Parataxis::submit_c_job	submit_c_job	2	sint32	sint32,sint64,sint32	no	t/450_parallel.t
+Acme-Parataxis	Acme::Parataxis::cleanup	cleanup	1	void		no	t/301_rate_limiter.t
+Acme-Parataxis	Acme::Parataxis::coro_call	coro_call	2303	SV*	sint32,SV*	no	t/301_rate_limiter.t
+Acme-Parataxis	Acme::Parataxis::coro_yield	coro_yield	6942	SV*	SV*	no	t/301_rate_limiter.t
+Acme-Parataxis	Acme::Parataxis::create_fiber	create_fiber	5	sint32	SV*,SV*	no	t/301_rate_limiter.t
+Acme-Parataxis	Acme::Parataxis::drain_jobs	drain_jobs	12690	void	SV*	no	t/301_rate_limiter.t
+Acme-Parataxis	Acme::Parataxis::get_current_parataxis_id	get_current_parataxis_id	16362	sint32		no	t/301_rate_limiter.t
+Acme-Parataxis	Acme::Parataxis::get_fiber_by_id	get_fiber_by_id	19535	SV*	sint32	no	t/301_rate_limiter.t
+Acme-Parataxis	Acme::Parataxis::get_fiber_capacity	get_fiber_capacity	1	sint32		no	t/301_rate_limiter.t
+Acme-Parataxis	Acme::Parataxis::get_live_fiber_count	get_live_fiber_count	12706	sint32		no	t/301_rate_limiter.t
+Acme-Parataxis	Acme::Parataxis::get_max_fibers	get_max_fibers	1	sint32		no	t/301_rate_limiter.t
+Acme-Parataxis	Acme::Parataxis::get_outstanding_jobs	get_outstanding_jobs	23067	sint32		no	t/301_rate_limiter.t
+Acme-Parataxis	Acme::Parataxis::get_short_sleep_jobs	get_short_sleep_jobs	2314	sint32		no	t/301_rate_limiter.t
+Acme-Parataxis	Acme::Parataxis::init_system	init_system	1	sint32		no	t/301_rate_limiter.t
+Acme-Parataxis	Acme::Parataxis::is_finished	is_finished	4595	sint32	sint32	yes	t/301_rate_limiter.t
+Acme-Parataxis	Acme::Parataxis::recall_sleep_jobs_for_fiber	recall_sleep_jobs_for_fiber	7	sint32	sint32	yes	t/301_rate_limiter.t
+Acme-Parataxis	Acme::Parataxis::run_fiber_checked	run_fiber_checked	4649	sint32	sint32,SV*	no	t/301_rate_limiter.t
+Acme-Parataxis	Acme::Parataxis::snapshot_live_fibers	snapshot_live_fibers	5	SV*		no	t/301_rate_limiter.t
+Acme-Parataxis	Acme::Parataxis::spawn_fiber	spawn_fiber	816	SV*	SV*,SV*	no	t/301_rate_limiter.t
+Acme-Parataxis	Acme::Parataxis::submit_c_job	submit_c_job	2303	sint32	sint32,sint64,sint32	no	t/301_rate_limiter.t
+Acme-Parataxis	Acme::Parataxis::cleanup	cleanup	1	void		no	t/500_stress_fuzz.t
+Acme-Parataxis	Acme::Parataxis::coro_call	coro_call	134	SV*	sint32,SV*	no	t/500_stress_fuzz.t
+Acme-Parataxis	Acme::Parataxis::coro_yield	coro_yield	463	SV*	SV*	no	t/500_stress_fuzz.t
+Acme-Parataxis	Acme::Parataxis::create_fiber	create_fiber	9	sint32	SV*,SV*	no	t/500_stress_fuzz.t
+Acme-Parataxis	Acme::Parataxis::drain_jobs	drain_jobs	362	void	SV*	no	t/500_stress_fuzz.t
+Acme-Parataxis	Acme::Parataxis::get_current_parataxis_id	get_current_parataxis_id	438	sint32		no	t/500_stress_fuzz.t
+Acme-Parataxis	Acme::Parataxis::get_fiber_by_id	get_fiber_by_id	640	SV*	sint32	no	t/500_stress_fuzz.t
+Acme-Parataxis	Acme::Parataxis::get_live_fiber_count	get_live_fiber_count	386	sint32		no	t/500_stress_fuzz.t
+Acme-Parataxis	Acme::Parataxis::get_outstanding_jobs	get_outstanding_jobs	585	sint32		no	t/500_stress_fuzz.t
+Acme-Parataxis	Acme::Parataxis::get_short_sleep_jobs	get_short_sleep_jobs	177	sint32		no	t/500_stress_fuzz.t
+Acme-Parataxis	Acme::Parataxis::init_system	init_system	1	sint32		no	t/500_stress_fuzz.t
+Acme-Parataxis	Acme::Parataxis::is_finished	is_finished	66	sint32	sint32	yes	t/500_stress_fuzz.t
+Acme-Parataxis	Acme::Parataxis::run_fiber_checked	run_fiber_checked	338	sint32	sint32,SV*	no	t/500_stress_fuzz.t
+Acme-Parataxis	Acme::Parataxis::snapshot_live_fibers	snapshot_live_fibers	9	SV*		no	t/500_stress_fuzz.t
+Acme-Parataxis	Acme::Parataxis::spawn_fiber	spawn_fiber	285	SV*	SV*,SV*	no	t/500_stress_fuzz.t
+Acme-Parataxis	Acme::Parataxis::submit_c_job	submit_c_job	134	sint32	sint32,sint64,sint32	no	t/500_stress_fuzz.t
+Acme-Parataxis	Acme::Parataxis::cleanup	cleanup	1	void		no	t/451_thread_pool_growth.t
+Acme-Parataxis	Acme::Parataxis::coro_call	coro_call	13	SV*	sint32,SV*	no	t/451_thread_pool_growth.t
+Acme-Parataxis	Acme::Parataxis::coro_yield	coro_yield	17	SV*	SV*	no	t/451_thread_pool_growth.t
+Acme-Parataxis	Acme::Parataxis::create_fiber	create_fiber	2	sint32	SV*,SV*	no	t/451_thread_pool_growth.t
+Acme-Parataxis	Acme::Parataxis::drain_jobs	drain_jobs	1750	void	SV*	no	t/451_thread_pool_growth.t
+Acme-Parataxis	Acme::Parataxis::get_current_parataxis_id	get_current_parataxis_id	25	sint32		no	t/451_thread_pool_growth.t
+Acme-Parataxis	Acme::Parataxis::get_fiber_by_id	get_fiber_by_id	34	SV*	sint32	no	t/451_thread_pool_growth.t
+Acme-Parataxis	Acme::Parataxis::get_live_fiber_count	get_live_fiber_count	1756	sint32		no	t/451_thread_pool_growth.t
+Acme-Parataxis	Acme::Parataxis::get_outstanding_jobs	get_outstanding_jobs	3505	sint32		no	t/451_thread_pool_growth.t
+Acme-Parataxis	Acme::Parataxis::get_short_sleep_jobs	get_short_sleep_jobs	14	sint32		no	t/451_thread_pool_growth.t
+Acme-Parataxis	Acme::Parataxis::init_system	init_system	1	sint32		no	t/451_thread_pool_growth.t
+Acme-Parataxis	Acme::Parataxis::is_finished	is_finished	2	sint32	sint32	yes	t/451_thread_pool_growth.t
+Acme-Parataxis	Acme::Parataxis::run_fiber_checked	run_fiber_checked	6	sint32	sint32,SV*	no	t/451_thread_pool_growth.t
+Acme-Parataxis	Acme::Parataxis::snapshot_live_fibers	snapshot_live_fibers	2	SV*		no	t/451_thread_pool_growth.t
+Acme-Parataxis	Acme::Parataxis::spawn_fiber	spawn_fiber	12	SV*	SV*,SV*	no	t/451_thread_pool_growth.t
+Acme-Parataxis	Acme::Parataxis::submit_c_job	submit_c_job	13	sint32	sint32,sint64,sint32	no	t/451_thread_pool_growth.t
+Acme-Parataxis	Acme::Parataxis::cleanup	cleanup	1	void		no	-e
+Acme-Parataxis	Acme::Parataxis::coro_yield	coro_yield	1	SV*	SV*	no	-e
+Acme-Parataxis	Acme::Parataxis::create_fiber	create_fiber	1	sint32	SV*,SV*	no	-e
+Acme-Parataxis	Acme::Parataxis::drain_jobs	drain_jobs	2	void	SV*	no	-e
+Acme-Parataxis	Acme::Parataxis::get_current_parataxis_id	get_current_parataxis_id	1	sint32		no	-e
+Acme-Parataxis	Acme::Parataxis::get_fiber_by_id	get_fiber_by_id	1029	SV*	sint32	no	-e
+Acme-Parataxis	Acme::Parataxis::get_fiber_capacity	get_fiber_capacity	1	sint32		no	-e
+Acme-Parataxis	Acme::Parataxis::get_live_fiber_count	get_live_fiber_count	4	sint32		no	-e
+Acme-Parataxis	Acme::Parataxis::get_outstanding_jobs	get_outstanding_jobs	7	sint32		no	-e
+Acme-Parataxis	Acme::Parataxis::get_short_sleep_jobs	get_short_sleep_jobs	3	sint32		no	-e
+Acme-Parataxis	Acme::Parataxis::init_system	init_system	1	sint32		no	-e
+Acme-Parataxis	Acme::Parataxis::is_finished	is_finished	1	sint32	sint32	yes	-e
+Acme-Parataxis	Acme::Parataxis::recall_sleep_jobs_for_fiber	recall_sleep_jobs_for_fiber	1	sint32	sint32	yes	-e
+Acme-Parataxis	Acme::Parataxis::run_fiber_checked	run_fiber_checked	2	sint32	sint32,SV*	no	-e
+Acme-Parataxis	Acme::Parataxis::snapshot_live_fibers	snapshot_live_fibers	1	SV*		no	-e
+Acme-Parataxis	Acme::Parataxis::submit_c_job	submit_c_job	1	sint32	sint32,sint64,sint32	no	-e
+Acme-Parataxis	Acme::Parataxis::cleanup	cleanup	1	void		no	-e
+Acme-Parataxis	Acme::Parataxis::coro_call	coro_call	1	SV*	sint32,SV*	no	-e
+Acme-Parataxis	Acme::Parataxis::coro_yield	coro_yield	1	SV*	SV*	no	-e
+Acme-Parataxis	Acme::Parataxis::create_fiber	create_fiber	1	sint32	SV*,SV*	no	-e
+Acme-Parataxis	Acme::Parataxis::drain_jobs	drain_jobs	1	void	SV*	no	-e
+Acme-Parataxis	Acme::Parataxis::get_current_parataxis_id	get_current_parataxis_id	1	sint32		no	-e
+Acme-Parataxis	Acme::Parataxis::get_fiber_by_id	get_fiber_by_id	1029	SV*	sint32	no	-e
+Acme-Parataxis	Acme::Parataxis::get_fiber_capacity	get_fiber_capacity	1	sint32		no	-e
+Acme-Parataxis	Acme::Parataxis::get_live_fiber_count	get_live_fiber_count	3	sint32		no	-e
+Acme-Parataxis	Acme::Parataxis::get_outstanding_jobs	get_outstanding_jobs	5	sint32		no	-e
+Acme-Parataxis	Acme::Parataxis::get_short_sleep_jobs	get_short_sleep_jobs	3	sint32		no	-e
+Acme-Parataxis	Acme::Parataxis::init_system	init_system	1	sint32		no	-e
+Acme-Parataxis	Acme::Parataxis::is_finished	is_finished	1	sint32	sint32	yes	-e
+Acme-Parataxis	Acme::Parataxis::recall_sleep_jobs_for_fiber	recall_sleep_jobs_for_fiber	1	sint32	sint32	yes	-e
+Acme-Parataxis	Acme::Parataxis::run_fiber_checked	run_fiber_checked	2	sint32	sint32,SV*	no	-e
+Acme-Parataxis	Acme::Parataxis::snapshot_live_fibers	snapshot_live_fibers	1	SV*		no	-e
+Acme-Parataxis	Acme::Parataxis::submit_c_job	submit_c_job	1	sint32	sint32,sint64,sint32	no	-e
+Acme-Parataxis	Acme::Parataxis::cleanup	cleanup	1	void		no	t/503_shutdown.t
+Acme-Parataxis	Acme::Parataxis::coro_call	coro_call	1	SV*	sint32,SV*	no	t/503_shutdown.t
+Acme-Parataxis	Acme::Parataxis::coro_yield	coro_yield	3	SV*	SV*	no	t/503_shutdown.t
+Acme-Parataxis	Acme::Parataxis::create_fiber	create_fiber	9	sint32	SV*,SV*	no	t/503_shutdown.t
+Acme-Parataxis	Acme::Parataxis::drain_jobs	drain_jobs	3	void	SV*	no	t/503_shutdown.t
+Acme-Parataxis	Acme::Parataxis::get_current_parataxis_id	get_current_parataxis_id	5	sint32		no	t/503_shutdown.t
+Acme-Parataxis	Acme::Parataxis::get_fiber_by_id	get_fiber_by_id	1036	SV*	sint32	no	t/503_shutdown.t
+Acme-Parataxis	Acme::Parataxis::get_fiber_capacity	get_fiber_capacity	1	sint32		no	t/503_shutdown.t
+Acme-Parataxis	Acme::Parataxis::get_live_fiber_count	get_live_fiber_count	14	sint32		no	t/503_shutdown.t
+Acme-Parataxis	Acme::Parataxis::get_outstanding_jobs	get_outstanding_jobs	24	sint32		no	t/503_shutdown.t
+Acme-Parataxis	Acme::Parataxis::get_short_sleep_jobs	get_short_sleep_jobs	5	sint32		no	t/503_shutdown.t
+Acme-Parataxis	Acme::Parataxis::init_system	init_system	1	sint32		no	t/503_shutdown.t
+Acme-Parataxis	Acme::Parataxis::is_finished	is_finished	2	sint32	sint32	yes	t/503_shutdown.t
+Acme-Parataxis	Acme::Parataxis::recall_sleep_jobs_for_fiber	recall_sleep_jobs_for_fiber	2	sint32	sint32	yes	t/503_shutdown.t
+Acme-Parataxis	Acme::Parataxis::run_fiber_checked	run_fiber_checked	12	sint32	sint32,SV*	no	t/503_shutdown.t
+Acme-Parataxis	Acme::Parataxis::snapshot_live_fibers	snapshot_live_fibers	8	SV*		no	t/503_shutdown.t
+Acme-Parataxis	Acme::Parataxis::spawn_fiber	spawn_fiber	3	SV*	SV*,SV*	no	t/503_shutdown.t
+Acme-Parataxis	Acme::Parataxis::submit_c_job	submit_c_job	2	sint32	sint32,sint64,sint32	no	t/503_shutdown.t
+Acme-Parataxis	Acme::Parataxis::cleanup	cleanup	1	void		no	t/300_ticker.t
+Acme-Parataxis	Acme::Parataxis::coro_call	coro_call	108	SV*	sint32,SV*	no	t/300_ticker.t
+Acme-Parataxis	Acme::Parataxis::coro_yield	coro_yield	144	SV*	SV*	no	t/300_ticker.t
+Acme-Parataxis	Acme::Parataxis::create_fiber	create_fiber	7	sint32	SV*,SV*	no	t/300_ticker.t
+Acme-Parataxis	Acme::Parataxis::drain_jobs	drain_jobs	10146	void	SV*	no	t/300_ticker.t
+Acme-Parataxis	Acme::Parataxis::get_current_parataxis_id	get_current_parataxis_id	230	sint32		no	t/300_ticker.t
+Acme-Parataxis	Acme::Parataxis::get_fiber_by_id	get_fiber_by_id	333	SV*	sint32	no	t/300_ticker.t
+Acme-Parataxis	Acme::Parataxis::get_live_fiber_count	get_live_fiber_count	10164	sint32		no	t/300_ticker.t
+Acme-Parataxis	Acme::Parataxis::get_outstanding_jobs	get_outstanding_jobs	20207	sint32		no	t/300_ticker.t
+Acme-Parataxis	Acme::Parataxis::get_short_sleep_jobs	get_short_sleep_jobs	184	sint32		no	t/300_ticker.t
+Acme-Parataxis	Acme::Parataxis::init_system	init_system	1	sint32		no	t/300_ticker.t
+Acme-Parataxis	Acme::Parataxis::is_finished	is_finished	204	sint32	sint32	yes	t/300_ticker.t
+Acme-Parataxis	Acme::Parataxis::recall_sleep_jobs_for_fiber	recall_sleep_jobs_for_fiber	6	sint32	sint32	yes	t/300_ticker.t
+Acme-Parataxis	Acme::Parataxis::run_fiber_checked	run_fiber_checked	47	sint32	sint32,SV*	no	t/300_ticker.t
+Acme-Parataxis	Acme::Parataxis::snapshot_live_fibers	snapshot_live_fibers	7	SV*		no	t/300_ticker.t
+Acme-Parataxis	Acme::Parataxis::spawn_fiber	spawn_fiber	7	SV*	SV*,SV*	no	t/300_ticker.t
+Acme-Parataxis	Acme::Parataxis::submit_c_job	submit_c_job	110	sint32	sint32,sint64,sint32	no	t/300_ticker.t
+Acme-Parataxis	Acme::Parataxis::cleanup	cleanup	1	void		no	t/502_soak.t
+Acme-Parataxis	Acme::Parataxis::coro_call	coro_call	5708	SV*	sint32,SV*	no	t/502_soak.t
+Acme-Parataxis	Acme::Parataxis::coro_yield	coro_yield	17424	SV*	SV*	no	t/502_soak.t
+Acme-Parataxis	Acme::Parataxis::create_fiber	create_fiber	157	sint32	SV*,SV*	no	t/502_soak.t
+Acme-Parataxis	Acme::Parataxis::drain_jobs	drain_jobs	15857	void	SV*	no	t/502_soak.t
+Acme-Parataxis	Acme::Parataxis::get_current_parataxis_id	get_current_parataxis_id	16632	sint32		no	t/502_soak.t
+Acme-Parataxis	Acme::Parataxis::get_fiber_by_id	get_fiber_by_id	25056	SV*	sint32	no	t/502_soak.t
+Acme-Parataxis	Acme::Parataxis::get_live_fiber_count	get_live_fiber_count	16481	sint32		no	t/502_soak.t
+Acme-Parataxis	Acme::Parataxis::get_max_fibers	get_max_fibers	1	sint32		no	t/502_soak.t
+Acme-Parataxis	Acme::Parataxis::get_outstanding_jobs	get_outstanding_jobs	26807	sint32		no	t/502_soak.t
+Acme-Parataxis	Acme::Parataxis::get_short_sleep_jobs	get_short_sleep_jobs	5960	sint32		no	t/502_soak.t
+Acme-Parataxis	Acme::Parataxis::init_system	init_system	1	sint32		no	t/502_soak.t
+Acme-Parataxis	Acme::Parataxis::is_finished	is_finished	4022	sint32	sint32	yes	t/502_soak.t
+Acme-Parataxis	Acme::Parataxis::run_fiber_checked	run_fiber_checked	11873	sint32	sint32,SV*	no	t/502_soak.t
+Acme-Parataxis	Acme::Parataxis::snapshot_live_fibers	snapshot_live_fibers	157	SV*		no	t/502_soak.t
+Acme-Parataxis	Acme::Parataxis::spawn_fiber	spawn_fiber	9831	SV*	SV*,SV*	no	t/502_soak.t
+Acme-Parataxis	Acme::Parataxis::submit_c_job	submit_c_job	5708	sint32	sint32,sint64,sint32	no	t/502_soak.t
+Acme-Parataxis	Acme::Parataxis::cleanup	cleanup	1	void		no	t/501_saturation.t
+Acme-Parataxis	Acme::Parataxis::coro_call	coro_call	1025	SV*	sint32,SV*	no	t/501_saturation.t
+Acme-Parataxis	Acme::Parataxis::coro_yield	coro_yield	2168479	SV*	SV*	no	t/501_saturation.t
+Acme-Parataxis	Acme::Parataxis::create_fiber	create_fiber	6	sint32	SV*,SV*	no	t/501_saturation.t
+Acme-Parataxis	Acme::Parataxis::drain_jobs	drain_jobs	2165482	void	SV*	no	t/501_saturation.t
+Acme-Parataxis	Acme::Parataxis::get_current_parataxis_id	get_current_parataxis_id	4207	sint32		no	t/501_saturation.t
+Acme-Parataxis	Acme::Parataxis::get_fiber_by_id	get_fiber_by_id	6253	SV*	sint32	no	t/501_saturation.t
+Acme-Parataxis	Acme::Parataxis::get_live_fiber_count	get_live_fiber_count	2166535	sint32		no	t/501_saturation.t
+Acme-Parataxis	Acme::Parataxis::get_max_fibers	get_max_fibers	1	sint32		no	t/501_saturation.t
+Acme-Parataxis	Acme::Parataxis::get_outstanding_jobs	get_outstanding_jobs	4333040	sint32		no	t/501_saturation.t
+Acme-Parataxis	Acme::Parataxis::get_short_sleep_jobs	get_short_sleep_jobs	1071	sint32		no	t/501_saturation.t
+Acme-Parataxis	Acme::Parataxis::init_system	init_system	1	sint32		no	t/501_saturation.t
+Acme-Parataxis	Acme::Parataxis::is_finished	is_finished	2046	sint32	sint32	yes	t/501_saturation.t
+Acme-Parataxis	Acme::Parataxis::run_fiber_checked	run_fiber_checked	2167461	sint32	sint32,SV*	no	t/501_saturation.t
+Acme-Parataxis	Acme::Parataxis::set_max_fibers	set_max_fibers	1	void	sint32	yes	t/501_saturation.t
+Acme-Parataxis	Acme::Parataxis::snapshot_live_fibers	snapshot_live_fibers	6	SV*		no	t/501_saturation.t
+Acme-Parataxis	Acme::Parataxis::spawn_fiber	spawn_fiber	3128	SV*	SV*,SV*	no	t/501_saturation.t
+Acme-Parataxis	Acme::Parataxis::submit_c_job	submit_c_job	1027	sint32	sint32,sint64,sint32	no	t/501_saturation.t

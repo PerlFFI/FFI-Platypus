@@ -1,0 +1,13 @@
+SDL3-eg-boids	SDL3::SDL_CreateRenderer	SDL_CreateRenderer	1	opaque	opaque,char*	no	boids.pl
+SDL3-eg-boids	SDL3::SDL_CreateWindow	SDL_CreateWindow	1	opaque	char*,sint32,sint32,uint64	no	boids.pl
+SDL3-eg-boids	SDL3::SDL_Delay	SDL_Delay	177	void	uint32	yes	boids.pl
+SDL3-eg-boids	SDL3::SDL_GetMouseState	SDL_GetMouseState	178	uint32	ptr(float),ptr(float)	no	boids.pl
+SDL3-eg-boids	SDL3::SDL_GetVersion	SDL_GetVersion	3	sint32		no	boids.pl
+SDL3-eg-boids	SDL3::SDL_HideCursor	SDL_HideCursor	1	bool		no	boids.pl
+SDL3-eg-boids	SDL3::SDL_Init	SDL_Init	1	bool	uint32	no	boids.pl
+SDL3-eg-boids	SDL3::SDL_PollEvent	SDL_PollEvent	182	bool	ptr(union)	no	boids.pl
+SDL3-eg-boids	SDL3::SDL_RenderClear	SDL_RenderClear	177	bool	opaque	no	boids.pl
+SDL3-eg-boids	SDL3::SDL_RenderGeometry	SDL_RenderGeometry	177	bool	opaque,ptr(struct),ptr(struct),sint32,ptr(sint32),sint32	no	boids.pl
+SDL3-eg-boids	SDL3::SDL_RenderLine	SDL_RenderLine	708	bool	opaque,float,float,float,float	no	boids.pl
+SDL3-eg-boids	SDL3::SDL_RenderPresent	SDL_RenderPresent	177	bool	opaque	no	boids.pl
+SDL3-eg-boids	SDL3::SDL_SetRenderDrawColor	SDL_SetRenderDrawColor	354	bool	opaque,uint8,uint8,uint8,uint8	no	boids.pl

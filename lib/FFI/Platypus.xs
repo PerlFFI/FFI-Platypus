@@ -121,6 +121,8 @@ XS(ffi_pl_sub_call_rv)
   }
 }
 
+#include "ffi_platypus_fast.h"
+
 MODULE = FFI::Platypus PACKAGE = FFI::Platypus
 
 BOOT:

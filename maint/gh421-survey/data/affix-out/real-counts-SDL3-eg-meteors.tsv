@@ -1,0 +1,12 @@
+SDL3-eg-meteors	SDL3::SDL_CreateRenderer	SDL_CreateRenderer	1	opaque	opaque,char*	no	meteors.pl
+SDL3-eg-meteors	SDL3::SDL_CreateWindow	SDL_CreateWindow	1	opaque	char*,sint32,sint32,uint64	no	meteors.pl
+SDL3-eg-meteors	SDL3::SDL_Delay	SDL_Delay	307	void	uint32	yes	meteors.pl
+SDL3-eg-meteors	SDL3::SDL_GetTicks	SDL_GetTicks	614	uint64		no	meteors.pl
+SDL3-eg-meteors	SDL3::SDL_GetVersion	SDL_GetVersion	3	sint32		no	meteors.pl
+SDL3-eg-meteors	SDL3::SDL_Init	SDL_Init	1	bool	uint32	no	meteors.pl
+SDL3-eg-meteors	SDL3::SDL_PollEvent	SDL_PollEvent	311	bool	ptr(union)	no	meteors.pl
+SDL3-eg-meteors	SDL3::SDL_RenderClear	SDL_RenderClear	307	bool	opaque	no	meteors.pl
+SDL3-eg-meteors	SDL3::SDL_RenderDebugText	SDL_RenderDebugText	679	bool	opaque,float,float,char*	no	meteors.pl
+SDL3-eg-meteors	SDL3::SDL_RenderFillRect	SDL_RenderFillRect	636	bool	opaque,ptr(struct)	no	meteors.pl
+SDL3-eg-meteors	SDL3::SDL_RenderPresent	SDL_RenderPresent	307	bool	opaque	no	meteors.pl
+SDL3-eg-meteors	SDL3::SDL_SetRenderDrawColor	SDL_SetRenderDrawColor	856	bool	opaque,uint8,uint8,uint8,uint8	no	meteors.pl

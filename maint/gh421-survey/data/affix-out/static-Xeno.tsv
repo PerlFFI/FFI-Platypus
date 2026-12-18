@@ -1,0 +1,6 @@
+Xeno	<anon:GetConsoleOutputCP>	GetConsoleOutputCP	uint32		0	no		wrap	<affix>/gh/Xeno.pm/lib/Xeno/UX.pm:84	()->uint32
+Xeno	<anon:SetConsoleOutputCP>	SetConsoleOutputCP	sint32	uint32	0	no		wrap	<affix>/gh/Xeno.pm/lib/Xeno/UX.pm:85	(uint32)->int
+Xeno	<anon:SetConsoleCP>	SetConsoleCP	sint32	uint32	0	no		wrap	<affix>/gh/Xeno.pm/lib/Xeno/UX.pm:86	(uint32)->int
+Xeno	<anon:GetStdHandle>	GetStdHandle	opaque	sint32	0	no		wrap	<affix>/gh/Xeno.pm/lib/Xeno/UX.pm:87	(sint32)->*void
+Xeno	<anon:GetConsoleMode>	GetConsoleMode	sint32	opaque,ptr(uint32)	0	no		wrap	<affix>/gh/Xeno.pm/lib/Xeno/UX.pm:88	(*void,*uint32)->int
+Xeno	<anon:SetConsoleMode>	SetConsoleMode	sint32	opaque,uint32	0	no		wrap	<affix>/gh/Xeno.pm/lib/Xeno/UX.pm:89	(*void,uint32)->int

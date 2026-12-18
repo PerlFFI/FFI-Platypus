@@ -1,0 +1,19 @@
+Alien-PhysFS	Game::PhysicsFS::getLinkedVersion	PHYSFS_getLinkedVersion	1	void	ptr(struct)	no	t/000_compile.t
+Alien-PhysFS	Game::PhysicsFS::close	PHYSFS_close	3	bool	opaque	no	t/001_smoke.t
+Alien-PhysFS	Game::PhysicsFS::deinit	PHYSFS_deinit	1	bool		no	t/001_smoke.t
+Alien-PhysFS	Game::PhysicsFS::enumerateFiles	PHYSFS_enumerateFiles	1	char**	char*	no	t/001_smoke.t
+Alien-PhysFS	Game::PhysicsFS::exists	PHYSFS_exists	1	bool	char*	no	t/001_smoke.t
+Alien-PhysFS	Game::PhysicsFS::fileLength	PHYSFS_fileLength	2	sint64	opaque	no	t/001_smoke.t
+Alien-PhysFS	Game::PhysicsFS::getErrorByCode	PHYSFS_getErrorByCode	1	char*	enum(sint32)	no	t/001_smoke.t
+Alien-PhysFS	Game::PhysicsFS::getLastErrorCode	PHYSFS_getLastErrorCode	2	enum(sint32)		no	t/001_smoke.t
+Alien-PhysFS	Game::PhysicsFS::getLinkedVersion	PHYSFS_getLinkedVersion	2	void	ptr(struct)	no	t/001_smoke.t
+Alien-PhysFS	Game::PhysicsFS::init	PHYSFS_init	1	bool	char*	no	t/001_smoke.t
+Alien-PhysFS	Game::PhysicsFS::isInit	PHYSFS_isInit	1	bool		no	t/001_smoke.t
+Alien-PhysFS	Game::PhysicsFS::mount	PHYSFS_mount	1	bool	char*,char*,bool	no	t/001_smoke.t
+Alien-PhysFS	Game::PhysicsFS::openRead	PHYSFS_openRead	2	opaque	char*	no	t/001_smoke.t
+Alien-PhysFS	Game::PhysicsFS::openWrite	PHYSFS_openWrite	1	opaque	char*	no	t/001_smoke.t
+Alien-PhysFS	Game::PhysicsFS::readBytes	PHYSFS_readBytes	2	sint64	opaque,opaque,uint64	no	t/001_smoke.t
+Alien-PhysFS	Game::PhysicsFS::setErrorCode	PHYSFS_setErrorCode	3	void	enum(sint32)	no	t/001_smoke.t
+Alien-PhysFS	Game::PhysicsFS::setWriteDir	PHYSFS_setWriteDir	1	bool	char*	no	t/001_smoke.t
+Alien-PhysFS	Game::PhysicsFS::stat	PHYSFS_stat	1	bool	char*,ptr(struct)	no	t/001_smoke.t
+Alien-PhysFS	Game::PhysicsFS::writeBytes	PHYSFS_writeBytes	1	sint64	opaque,opaque,uint64	no	t/001_smoke.t
