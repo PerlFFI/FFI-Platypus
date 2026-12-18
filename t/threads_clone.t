@@ -279,7 +279,12 @@ sub after_creator_exits
   my $from_b = Thread::Queue->new;
 
   my $a = threads->create(sub {
-    $setup->();
+    # (report a failure to set up, rather than leave the other thread waiting)
+    unless(eval { $setup->(); 1 })
+    {
+      $from_b->enqueue("setup failed: $@");
+      return;
+    }
     threads->create(sub {
       $from_b->enqueue(threads->tid);
       $to_b->dequeue;
@@ -289,6 +294,11 @@ sub after_creator_exits
   });
 
   my $tid = $from_b->dequeue;
+  if($tid !~ /^[0-9]+$/)
+  {
+    $a->join;
+    return $tid;
+  }
   $a->join;
   my $b = threads->object($tid);
   $to_b->enqueue('go');
