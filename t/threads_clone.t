@@ -44,7 +44,7 @@ subtest 'same Platypus instance after the type caches are populated' => sub {
         $ffi->function( f0 => ['uint8'] => 'uint8' )->call(5),
         $ffi->function( f0 => ['my_alias'] => 'my_alias' )->call(6),
         $ffi->function( closure_call_closure_immediate => ['(int)->int', 'int'] => 'int' )->call($closure, 3),
-        $ffi->cast('opaque' => 'uint8*', 0) // 'undef';
+        defined $ffi->cast('opaque' => 'uint8*', 0) ? 'defined' : 'undef';
     },
     '5,6,6,undef',
     'cached types still usable in the child',
