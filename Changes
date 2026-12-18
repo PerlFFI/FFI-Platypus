@@ -13,6 +13,11 @@ Revision history for {{$dist->name}}
   - Return integer and floating point values through the XSUB's
     target SV instead of a new mortal SV on every call, speeding
     up calls that return numbers
+  - Free the temporary heap allocations of a call (argument arrays,
+    and when alloca is not used the argument buffer and other
+    temporaries) when an exception unwinds out of the call, for
+    example from a custom type handler or from converting an
+    argument.  Previously these were leaked (gh#425)
 
 2.14_01   2026-10-21 10:37:10 -0600
   - Added FAQ entry about crashes when loading more than one

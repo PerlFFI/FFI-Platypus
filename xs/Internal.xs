@@ -55,3 +55,13 @@ _init()
     newCONSTSUB(stash, "FFI_PL_TYPE_CLOSURE",          newSViv(FFI_PL_TYPE_CLOSURE));
     newCONSTSUB(stash, "FFI_PL_TYPE_RECORD",           newSViv(FFI_PL_TYPE_RECORD));
     newCONSTSUB(stash, "FFI_PL_TYPE_RECORD_VALUE",     newSViv(FFI_PL_TYPE_RECORD_VALUE));
+
+void
+_heap_live()
+  INIT:
+    dMY_CXT;
+  PPCODE:
+    /* (allocations, lists) of temporary call allocations not yet freed */
+    EXTEND(SP, 2);
+    mPUSHi(MY_CXT.heap_live);
+    mPUSHi(MY_CXT.heap_lists_live);

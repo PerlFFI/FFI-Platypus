@@ -32,7 +32,7 @@
 #define FFI_PL_XSRETURN_TARG_UV(v) STMT_START { dXSTARG; sv_setuv(TARG, (UV)(v)); SvSETMAGIC(TARG); ST(0) = TARG; XSRETURN(1); } STMT_END
 #endif
 
-    ffi_pl_heap *heap = NULL;
+    ffi_pl_heap_list *heap = NULL;
 
 #if FFI_PL_CALL_NO_RECORD_VALUE
 #define RESULT &result
@@ -406,77 +406,77 @@
                     switch(type_code & (FFI_PL_BASE_MASK|FFI_PL_SIZE_MASK))
                     {
                       case FFI_PL_TYPE_UINT8:
-                        Newx(ptr, count, uint8_t);
+                        ffi_pl_heap_add(ptr, count, uint8_t);
                         for(n=0; n<count; n++)
                         {
                           ((uint8_t*)ptr)[n] = SvUV(*av_fetch(av, n, 1));
                         }
                         break;
                       case FFI_PL_TYPE_SINT8:
-                        Newx(ptr, count, int8_t);
+                        ffi_pl_heap_add(ptr, count, int8_t);
                         for(n=0; n<count; n++)
                         {
                           ((int8_t*)ptr)[n] = SvIV(*av_fetch(av, n, 1));
                         }
                         break;
                       case FFI_PL_TYPE_UINT16:
-                        Newx(ptr, count, uint16_t);
+                        ffi_pl_heap_add(ptr, count, uint16_t);
                         for(n=0; n<count; n++)
                         {
                           ((uint16_t*)ptr)[n] = SvUV(*av_fetch(av, n, 1));
                         }
                         break;
                       case FFI_PL_TYPE_SINT16:
-                        Newx(ptr, count, int16_t);
+                        ffi_pl_heap_add(ptr, count, int16_t);
                         for(n=0; n<count; n++)
                         {
                           ((int16_t*)ptr)[n] = SvIV(*av_fetch(av, n, 1));
                         }
                         break;
                       case FFI_PL_TYPE_UINT32:
-                        Newx(ptr, count, uint32_t);
+                        ffi_pl_heap_add(ptr, count, uint32_t);
                         for(n=0; n<count; n++)
                         {
                           ((uint32_t*)ptr)[n] = SvUV(*av_fetch(av, n, 1));
                         }
                         break;
                       case FFI_PL_TYPE_SINT32:
-                        Newx(ptr, count, int32_t);
+                        ffi_pl_heap_add(ptr, count, int32_t);
                         for(n=0; n<count; n++)
                         {
                           ((int32_t*)ptr)[n] = SvIV(*av_fetch(av, n, 1));
                         }
                         break;
                       case FFI_PL_TYPE_UINT64:
-                        Newx(ptr, count, uint64_t);
+                        ffi_pl_heap_add(ptr, count, uint64_t);
                         for(n=0; n<count; n++)
                         {
                           ((uint64_t*)ptr)[n] = SvU64(*av_fetch(av, n, 1));
                         }
                         break;
                       case FFI_PL_TYPE_SINT64:
-                        Newx(ptr, count, int64_t);
+                        ffi_pl_heap_add(ptr, count, int64_t);
                         for(n=0; n<count; n++)
                         {
                           ((int64_t*)ptr)[n] = SvI64(*av_fetch(av, n, 1));
                         }
                         break;
                       case FFI_PL_TYPE_FLOAT:
-                        Newx(ptr, count, float);
+                        ffi_pl_heap_add(ptr, count, float);
                         for(n=0; n<count; n++)
                         {
                           ((float*)ptr)[n] = SvNV(*av_fetch(av, n, 1));
                         }
                         break;
                       case FFI_PL_TYPE_DOUBLE:
-                        Newx(ptr, count, double);
+                        ffi_pl_heap_add(ptr, count, double);
                         for(n=0; n<count; n++)
                         {
                           ((double*)ptr)[n] = SvNV(*av_fetch(av, n, 1));
                         }
                         break;
                       case FFI_PL_TYPE_OPAQUE:
-                        Newx(ptr, count, void*);
+                        ffi_pl_heap_add(ptr, count, void*);
                         for(n=0; n<count; n++)
                         {
                           SV *sv = *av_fetch(av, n, 1);
@@ -488,11 +488,11 @@
                         /* gh#236: lets hope the compiler is smart enough to opitmize this */
                         if(sizeof(long double) >= 16)
                         {
-                          Newx(ptr, count, long double);
+                          ffi_pl_heap_add(ptr, count, long double);
                         }
                         else
                         {
-                          Newx(ptr, count*16, char);
+                          ffi_pl_heap_add(ptr, count*16, char);
                         }
                         for(n=0; n<count; n++)
                         {
@@ -503,7 +503,7 @@
 #endif
 #ifdef FFI_PL_PROBE_COMPLEX
                       case FFI_PL_TYPE_COMPLEX_FLOAT:
-                        Newx(ptr, count, float complex);
+                        ffi_pl_heap_add(ptr, count, float complex);
                         for(n=0; n<count; n++)
                         {
                           SV *sv = *av_fetch(av, n, 1);
@@ -511,7 +511,7 @@
                         }
                         break;
                       case FFI_PL_TYPE_COMPLEX_DOUBLE:
-                        Newx(ptr, count, double complex);
+                        ffi_pl_heap_add(ptr, count, double complex);
                         for(n=0; n<count; n++)
                         {
                           SV *sv = *av_fetch(av, n, 1);
@@ -520,7 +520,7 @@
                         break;
 #endif
                       case FFI_PL_TYPE_STRING:
-                        Newx(ptr, count, char *);
+                        ffi_pl_heap_add(ptr, count, char *);
                         for(n=0; n<count; n++)
                         {
                           SV *sv = *av_fetch(av, n, 1);
@@ -543,10 +543,10 @@
                         break;
                       default:
                         Newxz(ptr, count*(1 << ((type_code & FFI_PL_SIZE_MASK)-1)), char);
+                        ffi_pl_heap_add_ptr(ptr);
                         warn("argument type not supported (%d)", i);
                         break;
                     }
-                    ffi_pl_heap_add_ptr(ptr);
                   }
                   else
                   {
