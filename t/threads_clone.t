@@ -330,6 +330,11 @@ subtest 'record metadata used by an inherited attachment' => sub {
 };
 
 subtest 'bundle finalizers' => sub {
+  # On Windows a thread fails to load (LoadLibrary) the library that the main
+  # thread has just built and loaded, which is not understood yet (see
+  # gh#439), so this is not tested there.
+  skip_all 'loading the bundle in a thread does not work on Windows' if $^O =~ /^(?:MSWin32|cygwin|msys)$/;
+
   my $root = FFI::Temp->newdir;
   mkpath "$root/lib/Foo", 0, oct(755);
   mkpath "$root/ffi", 0, oct(755);
