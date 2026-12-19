@@ -245,7 +245,7 @@ create_type_closure(self, abi, return_type, ...)
         break;
     }
 
-    Newx(ffi_argument_types, items-3, ffi_type*);
+    FFI_PL_Newx(ffi_argument_types, items-3, ffi_type*);
     type = ffi_pl_type_new(sizeof(ffi_pl_type_extra_closure) + sizeof(ffi_pl_type)*(items-3));
     type->type_code = FFI_PL_TYPE_CLOSURE;
 
@@ -299,13 +299,13 @@ create_type_closure(self, abi, return_type, ...)
         case FFI_PL_TYPE_RECORD_VALUE:
           if(type->extra[0].closure.argument_types[i]->extra[0].record.meta == NULL)
           {
-            Safefree(ffi_argument_types);
+            FFI_PL_Safefree(ffi_argument_types);
             croak("Only native types and strings are supported as closure argument types (%d)", type->extra[0].closure.argument_types[i]->type_code);
           }
           ffi_argument_types[i] = &type->extra[0].closure.argument_types[i]->extra[0].record.meta->ffi_type;
           break;
         default:
-          Safefree(ffi_argument_types);
+          FFI_PL_Safefree(ffi_argument_types);
           croak("Only native types and strings are supported as closure argument types (%d)", type->extra[0].closure.argument_types[i]->type_code);
           break;
       }
@@ -321,8 +321,8 @@ create_type_closure(self, abi, return_type, ...)
 
     if(ffi_status != FFI_OK)
     {
-      Safefree(type);
-      Safefree(ffi_argument_types);
+      FFI_PL_Safefree(type);
+      FFI_PL_Safefree(ffi_argument_types);
       if(ffi_status == FFI_BAD_TYPEDEF)
         croak("bad typedef");
       else if(ffi_status == FFI_BAD_ABI)

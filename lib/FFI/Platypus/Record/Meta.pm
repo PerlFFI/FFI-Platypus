@@ -14,6 +14,9 @@ the public interface to Platypus records.
 
 =cut
 
+# thread ownership of the metadata, by address; only used with ithreads
+my %owner;
+
 {
   require FFI::Platypus;
   my $ffi = FFI::Platypus->new(
@@ -64,6 +67,7 @@ the public interface to Platypus records.
     push @element_type_pointers, undef;
 
     my $ptr = $xsub->(\@element_type_pointers, $closure_safe);
+    $owner{$ptr} = FFI::Platypus::_interpreter() if FFI::Platypus::_ITHREADS;
     bless \$ptr, $class;
   });
 
@@ -72,7 +76,28 @@ the public interface to Platypus records.
   $ffi->attach( alignment        => ['meta_t'] => 'ushort'     );
   $ffi->attach( element_pointers => ['meta_t'] => 'ffi_type[]' );
 
-  $ffi->attach( DESTROY          => ['meta_t'] => 'void'       );
+  if(FFI::Platypus::_ITHREADS)
+  {
+    # A thread is given a copy of the object, but the metadata belongs to the
+    # interpreter that made it: only that one frees it, and not while a thread
+    # descended from it may still use a function that has the record by value.
+    # (Not a wrapper around the attached function: when an interpreter is
+    # destroyed perl takes the references to objects apart, which can leave
+    # a wrapper without the function that it wraps.)
+    $ffi->attach( [ DESTROY => '_free' ] => ['meta_t'] => 'void' );
+    no strict 'refs';
+    *{__PACKAGE__ . '::DESTROY'} = sub {
+      my($self) = @_;
+      return unless ($owner{$$self}||0) == FFI::Platypus::_interpreter();
+      return if FFI::Platypus::_dying_with_others();
+      delete $owner{$$self};
+      $self->_free;
+    };
+  }
+  else
+  {
+    $ffi->attach( DESTROY          => ['meta_t'] => 'void'       );
+  }
 }
 
 sub ptr { ${ shift() } }

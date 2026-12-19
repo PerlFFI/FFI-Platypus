@@ -4,6 +4,7 @@ use strict;
 use warnings;
 use 5.008004;
 use Carp qw( croak );
+use Config ();
 use FFI::Platypus::Function;
 use FFI::Platypus::Type;
 
@@ -240,6 +241,31 @@ Set the L<lang|/lang> attribute.
 =back
 
 =cut
+
+# True if this perl was built with ithreads.  It is a constant, so all of
+# the thread specific code below that is guarded by it is removed by the
+# perl compiler on an unthreaded perl.
+use constant _ITHREADS => $Config::Config{useithreads} ? 1 : 0;
+
+# Under ithreads, libraries and finalizers are tagged with the interpreter
+# (thread) that acquired them (see _interpreter), which does not depend on
+# the order in which CLONE hooks run.  A child thread takes its own
+# reference to a library it inherited, and only releases what it acquired.
+
+# Record that a library handle was acquired by this thread.
+sub _handle_acquired
+{
+  my($self, $key) = @_;
+  $self->{handle_owner}->{$key} = _interpreter();
+}
+
+# Add a finalizer, run when the object is destroyed by this thread.
+sub _push_fini
+{
+  my($self, $fini) = @_;
+  push @{ $self->{fini} }, $fini;
+  push @{ $self->{fini_owner} }, _interpreter() if _ITHREADS;
+}
 
 sub new
 {
@@ -1185,6 +1211,17 @@ sub find_symbol
 
   foreach my $path (@{ $self->{lib} })
   {
+    if(_ITHREADS)
+    {
+      # a handle inherited from a parent thread is borrowed, so take our own
+      # reference to the library, so it is not unloaded under us.
+      my $key = $path||0;
+      if($self->{handles}->{$key} && ($self->{handle_owner}->{$key}||0) != _interpreter())
+      {
+        $self->{handles}->{$key} = FFI::Platypus::DL::dlopen($path, FFI::Platypus::DL::RTLD_PLATYPUS_DEFAULT());
+        $self->_handle_acquired($key);
+      }
+    }
     my $handle = do { no warnings; $self->{handles}->{$path||0} } || FFI::Platypus::DL::dlopen($path, FFI::Platypus::DL::RTLD_PLATYPUS_DEFAULT());
     unless($handle)
     {
@@ -1196,6 +1233,7 @@ sub find_symbol
     if($address)
     {
       $self->{handles}->{$path||0} = $handle;
+      $self->_handle_acquired($path||0) if _ITHREADS;
       return $address;
     }
     else
@@ -1305,9 +1343,46 @@ sub abi
   $self;
 }
 
+# See _interpreter in Platypus.xs.  Objects of this class are never
+# copied into a new thread.
+package FFI::Platypus::_Interp;
+
+sub CLONE_SKIP { 1 }
+
+package FFI::Platypus;
+
 sub DESTROY
 {
   my($self) = @_;
+
+  if(_ITHREADS)
+  {
+    # only release what this thread acquired, not what it inherited
+    my $me = _interpreter();
+    my $fini_owner = $self->{fini_owner} || [];
+    # likewise, a bundle finalizer may tear down state that the attached
+    # functions of a surviving descendant use
+    my $skip_fini = _dying_with_others();
+    my $i = 0;
+    foreach my $fini (@{ $self->{fini} })
+    {
+      $fini->($self) if ($fini_owner->[$i++]||0) == $me && !$skip_fini;
+    }
+    my $handle_owner = $self->{handle_owner} || {};
+    foreach my $key (keys %{ $self->{handles} })
+    {
+      my $handle = $self->{handles}->{$key};
+      next unless $handle;
+      next unless ($handle_owner->{$key}||0) == $me;
+      # while this interpreter is being destroyed a thread descended from it
+      # may still call functions attached from this library, so leave it loaded
+      next if _dying_with_others();
+      FFI::Platypus::DL::dlclose($handle);
+    }
+    delete $self->{handles};
+    return;
+  }
+
   foreach my $fini (@{ $self->{fini} })
   {
     $fini->($self);

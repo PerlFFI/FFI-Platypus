@@ -241,8 +241,69 @@ typedef struct _ffi_pl_function {
   int has_argument_out;
   ffi_cif ffi_cif;
   ffi_pl_type *return_type;
+#ifdef USE_ITHREADS
+  UV owner;       /* id of the interpreter that created this function, see ffi_pl_interpreter_id */
+  int uses_perl;  /* has a custom type, whose handlers are SVs owned by owner */
+#endif
   ffi_pl_type *argument_types[0];
 } ffi_pl_function;
+
+/*
+ * Under ithreads an attached function can be called from a child thread,
+ * but if it has custom types it would use SVs owned by the interpreter
+ * that created it, so refuse.  The owner is a process-wide unique id
+ * (never reused, unlike the address of the interpreter), so it is still
+ * correct if the creator has exited.  An attached function and what it
+ * depends on are never freed by the creating interpreter's destruction
+ * (see DESTROY in xs/Type.xs and FFI::Platypus), so reading its fields
+ * from a child is safe.  (Function and type objects
+ * themselves are not cloned into a child, see CLONE_SKIP in
+ * FFI::Platypus::Function and FFI::Platypus::Type.)  Without ithreads
+ * this compiles to nothing.
+ */
+/*
+ * Class names are used by attached functions that a child thread may still
+ * call after the interpreter that made them has exited, so under ithreads
+ * they are not freed when an interpreter is being destroyed while another
+ * interpreter exists (see ffi_pl_dying_with_others in Platypus.xs).  Without
+ * ithreads this is plain free.
+ */
+#ifdef USE_ITHREADS
+#define FFI_PL_FREE_CLASS(p) STMT_START { if(!ffi_pl_dying_with_others(aTHX)) free(p); } STMT_END
+#else
+#define FFI_PL_FREE_CLASS(p) free(p)
+#endif
+
+#ifdef USE_ITHREADS
+#define FFI_PL_CHECK_FUNCTION_OWNER(f) \
+  STMT_START { \
+    if((f)->uses_perl && (f)->owner != ffi_pl_interpreter_id(aTHX)) \
+      croak("function with custom types was created in another thread and cannot be called from this one"); \
+  } STMT_END
+#else
+#define FFI_PL_CHECK_FUNCTION_OWNER(f)
+#endif
+
+/*
+ * Memory for what a function that has been attached depends on (the function,
+ * its types and their libffi data).  Under ithreads a thread descended from
+ * the one that made them can still use them after that has exited, and some
+ * platforms (Windows) give each interpreter its own heap for Newx that goes
+ * away with it, so there they use the C library's.  Without ithreads this is
+ * Newx and Safefree.
+ */
+#ifdef USE_ITHREADS
+#define FFI_PL_Newx(ptr, count, type) \
+  STMT_START { \
+    (ptr) = (type*) malloc(sizeof(type) * (count)); \
+    if((ptr) == NULL) \
+      croak("out of memory"); \
+  } STMT_END
+#define FFI_PL_Safefree(ptr) free(ptr)
+#else
+#define FFI_PL_Newx(ptr, count, type) Newx(ptr, count, type)
+#define FFI_PL_Safefree(ptr) Safefree(ptr)
+#endif
 
 typedef struct _ffi_pl_closure {
   ffi_closure *ffi_closure;

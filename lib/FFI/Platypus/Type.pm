@@ -9,6 +9,13 @@ require FFI::Platypus;
 # ABSTRACT: Defining types for FFI::Platypus
 # VERSION
 
+# The C structure behind a type object belongs to the thread that created
+# it, and the thread may free it while a child still has a clone of the
+# object, so a child thread gets no copy of it at all (the TypeParser
+# discards the stale entries that this leaves in its caches).  This only has
+# any effect under ithreads; an unthreaded perl never calls it.
+sub CLONE_SKIP { 1 }
+
 # The TypeParser and Type classes are used internally ONLY and
 # are not to be exposed to the user.  External users should
 # not under any circumstances rely on the implementation of

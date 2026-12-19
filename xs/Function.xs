@@ -51,9 +51,9 @@ new(class, platypus, address, abi, var_fixed_args, return_type, ...)
         extra_arguments += arg_type->extra[0].custom_perl.argument_count;
     }
 
-    Newx(buffer, (sizeof(ffi_pl_function) + sizeof(ffi_pl_type*)*(items-6+extra_arguments)), char);
+    FFI_PL_Newx(buffer, (sizeof(ffi_pl_function) + sizeof(ffi_pl_type*)*(items-6+extra_arguments)), char);
     self = (ffi_pl_function*)buffer;
-    Newx(ffi_argument_types, items-6+extra_arguments, ffi_type*);
+    FFI_PL_Newx(ffi_argument_types, items-6+extra_arguments, ffi_type*);
 
     {
       HV *hv;
@@ -65,6 +65,16 @@ new(class, platypus, address, abi, var_fixed_args, return_type, ...)
 
     self->address = address;
     self->return_type = return_type;
+#ifdef USE_ITHREADS
+    self->owner = ffi_pl_interpreter_id(aTHX);
+    self->uses_perl = (return_type->type_code & FFI_PL_SHAPE_MASK) == FFI_PL_SHAPE_CUSTOM_PERL;
+    for(i=0; i<(items-6); i++)
+    {
+      ffi_pl_type *t = INT2PTR(ffi_pl_type*, SvIV((SV*) SvRV(ST(i+6))));
+      if((t->type_code & FFI_PL_SHAPE_MASK) == FFI_PL_SHAPE_CUSTOM_PERL)
+        self->uses_perl = 1;
+    }
+#endif
     ffi_return_type = ffi_pl_type_to_libffi_type(return_type);
 
     for(i=0,n=0; i<(items-6); i++,n++)
@@ -183,8 +193,8 @@ new(class, platypus, address, abi, var_fixed_args, return_type, ...)
 
     if(ffi_status != FFI_OK)
     {
-      Safefree(self);
-      Safefree(ffi_argument_types);
+      FFI_PL_Safefree(self);
+      FFI_PL_Safefree(ffi_argument_types);
       if(ffi_status == FFI_BAD_TYPEDEF)
         croak("bad typedef");
       else if(ffi_status == FFI_BAD_ABI)
@@ -294,8 +304,8 @@ DESTROY(self)
     SvREFCNT_dec(self->platypus_sv);
     if(!PL_dirty)
     {
-      Safefree(self->ffi_cif.arg_types);
-      Safefree(self);
+      FFI_PL_Safefree(self->ffi_cif.arg_types);
+      FFI_PL_Safefree(self);
     }
 
 MODULE = FFI::Platypus PACKAGE = FFI::Platypus::Function::Wrapper

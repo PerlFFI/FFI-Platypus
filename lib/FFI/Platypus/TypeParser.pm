@@ -5,6 +5,7 @@ use warnings;
 use 5.008004;
 use List::Util 1.45 qw( uniqstr );
 use Carp qw( croak );
+use Scalar::Util ();
 
 # ABSTRACT: FFI Type Parser
 # VERSION
@@ -73,7 +74,37 @@ sub type_map
 # usually includes aliases.
 sub types
 {
-  shift->{types};
+  my($self) = @_;
+
+  if(FFI::Platypus::_ITHREADS)
+  {
+    # Under ithreads the type objects are not cloned into a child thread
+    # (see CLONE_SKIP in FFI::Platypus::Type), leaving stale placeholders in
+    # the cache.  Throw them away the first time this thread uses the
+    # cache.  Types are parsed again on demand, but an alias cannot be.
+    my $me = FFI::Platypus::_interpreter();
+    if(($self->{types_owner}||0) != $me)
+    {
+      my $types = $self->{types};
+      foreach my $name (keys %$types)
+      {
+        next if Scalar::Util::blessed($types->{$name});
+        delete $types->{$name};
+        $self->{lost_aliases}->{$name} = 1 if $self->{aliases}->{$name};
+      }
+      $self->{types_owner} = $me;
+    }
+  }
+
+  $self->{types};
+}
+
+# Called when the type parser is asked for a name that it does not know.
+sub _check_lost_alias
+{
+  my($self, $name) = @_;
+  Carp::croak("type \"$name\" was defined in another thread and is not available in this one")
+    if $self->{lost_aliases}->{$name};
 }
 
 # The type parser needs to know the ABI when creating closures
@@ -95,8 +126,28 @@ sub abi
     $store{rev}->{$type_code} = $name;
   }
 
+  my $store_owner = 0;
+
   sub global_types
   {
+    if(FFI::Platypus::_ITHREADS)
+    {
+      # the types in a new thread are placeholders (see CLONE_SKIP in
+      # FFI::Platypus::Type), so make this thread its own.
+      my $me = FFI::Platypus::_interpreter();
+      if($store_owner != $me)
+      {
+        %store = ();
+        foreach my $name (keys %basic_type)
+        {
+          my $type_code = $basic_type{$name};
+          $store{basic}->{$name} = __PACKAGE__->create_type_basic($type_code);
+          $store{ptr}->{$name}   = __PACKAGE__->create_type_pointer($type_code);
+          $store{rev}->{$type_code} = $name;
+        }
+        $store_owner = $me;
+      }
+    }
     \%store;
   }
 }
