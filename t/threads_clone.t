@@ -245,49 +245,81 @@ subtest 'attachments inherited by a thread that outlives its creator' => sub {
     join ' ', sort keys %seen;
   };
 
+  # (a thread that fails reports that instead of its result, rather than
+  # leave the main thread waiting for it)
+  my $create = sub {
+    my $thr = threads->create(@_);
+    die "unable to create a thread\n" unless $thr;
+    $thr;
+  };
+
   my $a = threads->create(sub {
-    # a library that only this thread has loaded
-    my $ffi = FFI::Platypus->new( api => 2, lib => $lib );
-    $ffi->type( 'object(ThrObj,uint8)' => 'thr_obj_t' );
-    $ffi->custom_type( thr_plus1 => { native_type => 'uint8', perl_to_native => sub { $_[0] + 1 } } );
-    $ffi->attach( [ f0 => 'nest_plain'  ] => ['uint8']       => 'uint8' );
-    $ffi->attach( [ f0 => 'nest_obj'    ] => ['thr_obj_t']   => 'uint8' );
-    $ffi->attach( [ f0 => 'nest_custom' ] => ['thr_plus1']   => 'uint8' );
-    my $junk = [ map { 'x' x 1000 } 1..2000 ];
+    my $ok = eval {
+      # a library that only this thread has loaded
+      my $ffi = FFI::Platypus->new( api => 2, lib => $lib );
+      $ffi->type( 'object(ThrObj,uint8)' => 'thr_obj_t' );
+      $ffi->custom_type( thr_plus1 => { native_type => 'uint8', perl_to_native => sub { $_[0] + 1 } } );
+      $ffi->attach( [ f0 => 'nest_plain'  ] => ['uint8']       => 'uint8' );
+      $ffi->attach( [ f0 => 'nest_obj'    ] => ['thr_obj_t']   => 'uint8' );
+      $ffi->attach( [ f0 => 'nest_custom' ] => ['thr_plus1']   => 'uint8' );
+      my $junk = [ map { 'x' x 1000 } 1..2000 ];
 
-    my $b = threads->create(sub {
-      # more threads, made from this one before the creator exits, that
-      # call the attachment after it has gone
-      my $go_c = Thread::Queue->new;
-      my @grandchildren = map {
-        threads->create(sub {
-          $go_c->dequeue;
-          $use->();
-        });
-      } 1..5;
-      $from_b->enqueue(threads->tid);
-      $to_b->dequeue;  # the thread that created the attachments has gone
-      $go_c->enqueue(1) for 1..5;
+      $create->(sub {
+        my $go_c = Thread::Queue->new;
+        my @grandchildren;
+        my $released = 0;
+        my $ok = eval {
+          # more threads, made from this one before the creator exits, that
+          # call the attachment after it has gone
+          push @grandchildren, $create->(sub {
+            $go_c->dequeue;
+            $use->();
+          }) for 1..5;
+          $from_b->enqueue(threads->tid);
+          $to_b->dequeue;  # the thread that created the attachments has gone
+          $go_c->enqueue(1) for 1..5;
+          $released = 1;
 
-      my $result = $use->();
+          my $result = $use->();
 
-      # and more made after it has gone (on Windows, where each interpreter
-      # has its own heap, this crashed while the creator's was used, gh#439)
-      foreach (1..5)
-      {
-        push @grandchildren, map { threads->create($use) } 1..4;
-      }
+          # and more made after it has gone (on Windows, where each interpreter
+          # has its own heap, this crashed while the creator's was used, gh#439)
+          foreach (1..5)
+          {
+            push @grandchildren, $create->($use) for 1..4;
+          }
 
-      my %count;
-      $count{$_ // 'died'}++ for map { $_->join } @grandchildren;
+          my %count;
+          while(my $thr = shift @grandchildren)
+          {
+            my $r = $thr->join;
+            $count{defined($r) ? $r : 'died'}++;
+          }
 
-      $from_b->enqueue(join ';', $result, map { "$_=$count{$_}" } sort keys %count);
-    });
+          $from_b->enqueue(join ';', $result, map { "$_=$count{$_}" } sort keys %count);
+          1;
+        };
+        unless($ok)
+        {
+          my $error = $@;
+          $go_c->enqueue(1) for 1..5;  # (more than are waiting is harmless)
+          eval { $_->join } for @grandchildren;
+          $from_b->enqueue("failed: $error");
+        }
+      });
+      1;
+    };
+    $from_b->enqueue("setup failed: $@") unless $ok;
     1;
   });
 
   my $tid = $from_b->dequeue;
-  ok $tid, 'nested thread started';
+  unless(ok $tid =~ /^[0-9]+$/, 'nested thread started')
+  {
+    diag $tid;
+    $_->join for threads->list;
+    return;
+  }
   $a->join;  # the creator of the attachments exits, and is destroyed
   my $b = threads->object($tid);
   $to_b->enqueue('go');
