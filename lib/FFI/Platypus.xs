@@ -120,8 +120,11 @@ ffi_pl_interpreter_enter(pTHX)
   dMY_CXT;
   MY_CXT.id = ffi_pl_interpreter_id(aTHX);
   MY_CXT.id_interpreter = (void*)aTHX;
-  /* not Newx: this outlives the interpreter, and others use it */
-  rec = calloc(1, sizeof(ffi_pl_exit_record));
+  /*
+   * not Newx, or calloc (which is the interpreter's own heap on Windows, see
+   * FFI_PL_Newx): this outlives the interpreter, and others use it
+   */
+  rec = PerlMemShared_calloc(1, sizeof(ffi_pl_exit_record));
   if(rec == NULL)
     croak("out of memory");
   rec->interpreter = (void*)aTHX;
