@@ -265,13 +265,13 @@ typedef struct _ffi_pl_function {
  * Class names are used by attached functions that a child thread may still
  * call after the interpreter that made them has exited, so under ithreads
  * they are not freed when an interpreter is being destroyed while another
- * interpreter exists (see ffi_pl_dying_with_others in Platypus.xs).  Without
- * ithreads this is plain free.
+ * interpreter exists (see ffi_pl_dying_with_others in Platypus.xs).  They are
+ * allocated with FFI_PL_Newx.  Without ithreads this is FFI_PL_Safefree.
  */
 #ifdef USE_ITHREADS
-#define FFI_PL_FREE_CLASS(p) STMT_START { if(!ffi_pl_dying_with_others(aTHX)) free(p); } STMT_END
+#define FFI_PL_FREE_CLASS(p) STMT_START { if(!ffi_pl_dying_with_others(aTHX)) FFI_PL_Safefree(p); } STMT_END
 #else
-#define FFI_PL_FREE_CLASS(p) free(p)
+#define FFI_PL_FREE_CLASS(p) FFI_PL_Safefree(p)
 #endif
 
 #ifdef USE_ITHREADS
@@ -288,18 +288,21 @@ typedef struct _ffi_pl_function {
  * Memory for what a function that has been attached depends on (the function,
  * its types and their libffi data).  Under ithreads a thread descended from
  * the one that made them can still use them after that has exited, and some
- * platforms (Windows) give each interpreter its own heap for Newx that goes
- * away with it, so there they use the C library's.  Without ithreads this is
- * Newx and Safefree.
+ * platforms (Windows) give each interpreter its own heap that goes away with
+ * it, so there they use perl's shared heap, which every interpreter can use
+ * and which lasts as long as the process.  (Plain malloc is not enough: with
+ * PERL_IMPLICIT_SYS, as on Windows, XSUB.h makes malloc and free use the
+ * interpreter's own heap too, see gh#439.)  Elsewhere PerlMemShared_malloc is
+ * malloc.  Without ithreads this is Newx and Safefree.
  */
 #ifdef USE_ITHREADS
 #define FFI_PL_Newx(ptr, count, type) \
   STMT_START { \
-    (ptr) = (type*) malloc(sizeof(type) * (count)); \
+    (ptr) = (type*) PerlMemShared_malloc(sizeof(type) * (count)); \
     if((ptr) == NULL) \
       croak("out of memory"); \
   } STMT_END
-#define FFI_PL_Safefree(ptr) free(ptr)
+#define FFI_PL_Safefree(ptr) PerlMemShared_free(ptr)
 #else
 #define FFI_PL_Newx(ptr, count, type) Newx(ptr, count, type)
 #define FFI_PL_Safefree(ptr) Safefree(ptr)

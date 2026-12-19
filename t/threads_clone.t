@@ -222,51 +222,108 @@ subtest 'attachments inherited by a thread that outlives its creator' => sub {
     sub new { my($class, $v) = @_; bless \$v, $class }
   }
 
+  {
+    package ThrOther;
+    sub new { my($class, $v) = @_; bless \$v, $class }
+  }
+
   my $to_b   = Thread::Queue->new;
   my $from_b = Thread::Queue->new;
 
+  # what a thread other than the creator gets from the attachments
+  my $use = sub {
+    # (use the heap, so that memory the creator had is reused if it was freed)
+    my $junk = [ map { 'y' x 1000 } 1..2000 ];
+    my @r;
+    push @r, join ',',
+      nest_plain(1),
+      nest_obj(ThrObj->new(2)),
+      (eval { nest_obj(ThrOther->new(3)); 'ok' } ? 'not checked' : "$@" =~ /ThrObj/ ? 'class' : "unexpected: $@"),
+      (eval { nest_custom(3); 'ok' } ? 'ok' : "$@" =~ /another thread/ ? 'refused' : "unexpected: $@")
+      for 1..10;
+    my %seen = map { $_ => 1 } @r;
+    join ' ', sort keys %seen;
+  };
+
+  # (a thread that fails reports that instead of its result, rather than
+  # leave the main thread waiting for it)
+  my $create = sub {
+    my $thr = threads->create(@_);
+    die "unable to create a thread\n" unless $thr;
+    $thr;
+  };
+
   my $a = threads->create(sub {
-    # a library that only this thread has loaded
-    my $ffi = FFI::Platypus->new( api => 2, lib => $lib );
-    $ffi->type( 'object(ThrObj,uint8)' => 'thr_obj_t' );
-    $ffi->custom_type( thr_plus1 => { native_type => 'uint8', perl_to_native => sub { $_[0] + 1 } } );
-    $ffi->attach( [ f0 => 'nest_plain'  ] => ['uint8']       => 'uint8' );
-    $ffi->attach( [ f0 => 'nest_obj'    ] => ['thr_obj_t']   => 'uint8' );
-    $ffi->attach( [ f0 => 'nest_custom' ] => ['thr_plus1']   => 'uint8' );
+    my $ok = eval {
+      # a library that only this thread has loaded
+      my $ffi = FFI::Platypus->new( api => 2, lib => $lib );
+      $ffi->type( 'object(ThrObj,uint8)' => 'thr_obj_t' );
+      $ffi->custom_type( thr_plus1 => { native_type => 'uint8', perl_to_native => sub { $_[0] + 1 } } );
+      $ffi->attach( [ f0 => 'nest_plain'  ] => ['uint8']       => 'uint8' );
+      $ffi->attach( [ f0 => 'nest_obj'    ] => ['thr_obj_t']   => 'uint8' );
+      $ffi->attach( [ f0 => 'nest_custom' ] => ['thr_plus1']   => 'uint8' );
+      my $junk = [ map { 'x' x 1000 } 1..2000 ];
 
-    my $b = threads->create(sub {
-      # more threads, made from this one before the creator exits, that
-      # call the attachment after it has gone
-      my $go_c = Thread::Queue->new;
-      my @grandchildren = map {
-        threads->create(sub {
-          $go_c->dequeue;
-          eval { nest_custom(1); 'ok' } ? 'ok' : "$@" =~ /another thread/ ? 'refused' : "unexpected: $@";
-        });
-      } 1..5;
-      $from_b->enqueue(threads->tid);
-      $to_b->dequeue;  # the thread that created the attachments has gone
-      $go_c->enqueue(1) for 1..5;
+      $create->(sub {
+        my $go_c = Thread::Queue->new;
+        my @grandchildren;
+        my $released = 0;
+        my $ok = eval {
+          # more threads, made from this one before the creator exits, that
+          # call the attachment after it has gone
+          push @grandchildren, $create->(sub {
+            $go_c->dequeue;
+            $use->();
+          }) for 1..5;
+          $from_b->enqueue(threads->tid);
+          $to_b->dequeue;  # the thread that created the attachments has gone
+          $go_c->enqueue(1) for 1..5;
+          $released = 1;
 
-      my $result = join ',',
-        nest_plain(1),
-        nest_obj(ThrObj->new(2)),
-        (eval { nest_custom(3); 'ok' } ? 'ok' : "$@" =~ /another thread/ ? 'refused' : "unexpected: $@");
+          my $result = $use->();
 
-      my %count;
-      $count{$_}++ for map { $_->join } @grandchildren;
+          # and more made after it has gone (on Windows, where each interpreter
+          # has its own heap, this crashed while the creator's was used, gh#439)
+          foreach (1..5)
+          {
+            push @grandchildren, $create->($use) for 1..4;
+          }
 
-      $from_b->enqueue(join ';', $result, map { "$_=$count{$_}" } sort keys %count);
-    });
+          my %count;
+          while(my $thr = shift @grandchildren)
+          {
+            my $r = $thr->join;
+            $count{defined($r) ? $r : 'died'}++;
+          }
+
+          $from_b->enqueue(join ';', $result, map { "$_=$count{$_}" } sort keys %count);
+          1;
+        };
+        unless($ok)
+        {
+          my $error = $@;
+          $go_c->enqueue(1) for 1..5;  # (more than are waiting is harmless)
+          eval { $_->join } for @grandchildren;
+          $from_b->enqueue("failed: $error");
+        }
+      });
+      1;
+    };
+    $from_b->enqueue("setup failed: $@") unless $ok;
     1;
   });
 
   my $tid = $from_b->dequeue;
-  ok $tid, 'nested thread started';
+  unless(ok $tid =~ /^[0-9]+$/, 'nested thread started')
+  {
+    diag $tid;
+    $_->join for threads->list;
+    return;
+  }
   $a->join;  # the creator of the attachments exits, and is destroyed
   my $b = threads->object($tid);
   $to_b->enqueue('go');
-  is $from_b->dequeue, '1,2,refused;refused=5', 'attachments still work, custom types are refused, in every thread';
+  is $from_b->dequeue, '1,2,class,refused;1,2,class,refused=25', 'attachments still work, custom types are refused, in every thread';
   $b->join;
 };
 
@@ -330,10 +387,12 @@ subtest 'record metadata used by an inherited attachment' => sub {
 };
 
 subtest 'bundle finalizers' => sub {
-  # On Windows a thread fails to load (LoadLibrary) the library that the main
-  # thread has just built and loaded, which is not understood yet (see
-  # gh#439), so this is not tested there.
-  skip_all 'loading the bundle in a thread does not work on Windows' if $^O =~ /^(?:MSWin32|cygwin|msys)$/;
+  # On Windows a thread does not see its own working directory in
+  # File::Glob (or File::Spec->rel2abs without a base), only that of the
+  # process, so building a bundle from a source tree after changing
+  # directory, as FFI::Platypus::Bundle does, does not work in a thread
+  # there, and this is not tested there.
+  skip_all 'building the bundle in a thread does not work on Windows' if $^O =~ /^(?:MSWin32|cygwin|msys)$/;
 
   my $root = FFI::Temp->newdir;
   mkpath "$root/lib/Foo", 0, oct(755);

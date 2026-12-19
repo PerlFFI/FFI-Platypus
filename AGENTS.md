@@ -1,5 +1,35 @@
 # FFI::Platypus contributor and agent instructions
 
+## Minimum Perl version
+
+FFI::Platypus supports Perl 5.8.4 (`MIN_PERL_VERSION` in `Makefile.PL`).
+Do not raise the minimum version required by the distribution without the
+maintainer's explicit approval. This applies to all Perl code that is
+shipped or run by the test suite: `lib/`, `t/`, `inc/`, `examples/`,
+`Makefile.PL`, `.fbx` files and code embedded in tests.
+
+The minimum version is detected automatically when the distribution is
+built, so a single newer construct anywhere, including a test, raises it
+and breaks the old-Perl CI jobs (with `Perl 5.010 or better required`).
+In particular, do not use without approval:
+
+- `//` and `//=` (5.10): use `defined($x) ? $x : $default`
+- `say`, `state`, `given`/`when` or `use feature` (5.10)
+- `use v5.10` or higher, or `use 5.010` or higher
+- the `/r` regex modifier, `package NAME { ... }` blocks,
+  `package NAME VERSION` (5.12/5.14)
+- `...` (yada yada), `each`/`keys`/`values` on array references, and
+  other 5.12+ features
+- core modules or module features that are newer than the minimum Perl
+  (for example `Thread::Queue`'s `dequeue_timed`), unless they are
+  declared as a prerequisite
+
+XS and C code must likewise only use perl API that is available in 5.8.4
+or provided by `include/ppport.h`.
+
+If a change genuinely needs a newer Perl, stop and ask rather than raising
+the requirement.
+
 ## Required pre-PR Perl::Critic check
 
 Before opening a pull request or pushing a revision to an existing pull
