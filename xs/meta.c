@@ -274,7 +274,7 @@ ffi_pl_type *ffi_pl_type_new(size_t size)
   char *buffer;
   ffi_pl_type *self;
 
-  Newx(buffer, sizeof(ffi_pl_type) + size, char);
+  FFI_PL_Newx(buffer, sizeof(ffi_pl_type) + size, char);
   self = (ffi_pl_type*) buffer;
   self->type_code = 0;
   self->sub_type = 0;

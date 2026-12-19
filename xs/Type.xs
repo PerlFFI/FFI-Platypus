@@ -290,7 +290,7 @@ DESTROY(self)
     if(self->type_code == FFI_PL_TYPE_CLOSURE)
     {
       if(!PL_dirty)
-        Safefree(self->extra[0].closure.ffi_cif.arg_types);
+        FFI_PL_Safefree(self->extra[0].closure.ffi_cif.arg_types);
     }
     else if(self->type_code == FFI_PL_TYPE_RECORD
     ||      self->type_code == FFI_PL_TYPE_RECORD_VALUE)
@@ -329,5 +329,5 @@ DESTROY(self)
       }
     }
     if(!PL_dirty)
-      Safefree(self);
+      FFI_PL_Safefree(self);
 

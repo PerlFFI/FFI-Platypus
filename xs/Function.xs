@@ -51,9 +51,9 @@ new(class, platypus, address, abi, var_fixed_args, return_type, ...)
         extra_arguments += arg_type->extra[0].custom_perl.argument_count;
     }
 
-    Newx(buffer, (sizeof(ffi_pl_function) + sizeof(ffi_pl_type*)*(items-6+extra_arguments)), char);
+    FFI_PL_Newx(buffer, (sizeof(ffi_pl_function) + sizeof(ffi_pl_type*)*(items-6+extra_arguments)), char);
     self = (ffi_pl_function*)buffer;
-    Newx(ffi_argument_types, items-6+extra_arguments, ffi_type*);
+    FFI_PL_Newx(ffi_argument_types, items-6+extra_arguments, ffi_type*);
 
     {
       HV *hv;
@@ -193,8 +193,8 @@ new(class, platypus, address, abi, var_fixed_args, return_type, ...)
 
     if(ffi_status != FFI_OK)
     {
-      Safefree(self);
-      Safefree(ffi_argument_types);
+      FFI_PL_Safefree(self);
+      FFI_PL_Safefree(ffi_argument_types);
       if(ffi_status == FFI_BAD_TYPEDEF)
         croak("bad typedef");
       else if(ffi_status == FFI_BAD_ABI)
@@ -304,8 +304,8 @@ DESTROY(self)
     SvREFCNT_dec(self->platypus_sv);
     if(!PL_dirty)
     {
-      Safefree(self->ffi_cif.arg_types);
-      Safefree(self);
+      FFI_PL_Safefree(self->ffi_cif.arg_types);
+      FFI_PL_Safefree(self);
     }
 
 MODULE = FFI::Platypus PACKAGE = FFI::Platypus::Function::Wrapper

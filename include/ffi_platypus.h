@@ -284,6 +284,27 @@ typedef struct _ffi_pl_function {
 #define FFI_PL_CHECK_FUNCTION_OWNER(f)
 #endif
 
+/*
+ * Memory for what a function that has been attached depends on (the function,
+ * its types and their libffi data).  Under ithreads a thread descended from
+ * the one that made them can still use them after that has exited, and some
+ * platforms (Windows) give each interpreter its own heap for Newx that goes
+ * away with it, so there they use the C library's.  Without ithreads this is
+ * Newx and Safefree.
+ */
+#ifdef USE_ITHREADS
+#define FFI_PL_Newx(ptr, count, type) \
+  STMT_START { \
+    (ptr) = (type*) malloc(sizeof(type) * (count)); \
+    if((ptr) == NULL) \
+      croak("out of memory"); \
+  } STMT_END
+#define FFI_PL_Safefree(ptr) free(ptr)
+#else
+#define FFI_PL_Newx(ptr, count, type) Newx(ptr, count, type)
+#define FFI_PL_Safefree(ptr) Safefree(ptr)
+#endif
+
 typedef struct _ffi_pl_closure {
   ffi_closure *ffi_closure;
   void *function_pointer; /* C function pointer */
