@@ -57,7 +57,7 @@ create_type_record(self, is_by_value, size, record_class=NULL, meta=NULL)
     if(record_class != NULL)
     {
       size = strlen(record_class)+1;
-      type->extra[0].record.class = malloc(size);
+      FFI_PL_Newx(type->extra[0].record.class, size, char);
       memcpy(type->extra[0].record.class, record_class, size);
     }
     else
@@ -81,7 +81,7 @@ create_type_object(self, type_code, class)
     (void)self;
     type = ffi_pl_type_new(sizeof(ffi_pl_type_extra_object));
     size = strlen(class)+1;
-    type->extra[0].object.class = malloc(size);
+    FFI_PL_Newx(type->extra[0].object.class, size, char);
     memcpy(type->extra[0].object.class, class, size);
     type->type_code |= type_code;
     type->type_code |= FFI_PL_SHAPE_OBJECT;
@@ -165,7 +165,7 @@ _create_type_custom(self, basis, perl_to_native, native_to_perl, perl_to_native_
       if(basis->extra[0].record.class)
       {
         size = strlen(basis->extra[0].record.class) + 1;
-        type->extra[0].record.class = malloc(size);
+        FFI_PL_Newx(type->extra[0].record.class, size, char);
         memcpy(type->extra[0].record.class, basis->extra[0].record.class, size);
       }
     }

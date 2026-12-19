@@ -12,7 +12,9 @@ Revision history for {{$dist->name}}
     thread that attached it has exited.  While another thread exists a
     thread that is being destroyed leaves the libraries, class names,
     record metadata and bundle finalizers that its attached functions use
-    alone, as a thread descended from it may still call them.  Ownership
+    alone, as a thread descended from it may still call them.  What they
+    use is allocated from perl's shared heap, as on Windows each thread
+    has its own heap which goes away with it (gh#439).  Ownership
     is tracked with an id that is never reused.  None of this is built or
     run on a perl without threads
 
