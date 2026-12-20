@@ -887,6 +887,25 @@ indicate the termination of the array.
 Because of the way records are implemented, an array of records
 does not make sense and is not currently supported.
 
+=head2 Perl arrays passed as array arguments
+
+What follows applies to fixed and variable length array arguments, and
+to array references passed as pointer arguments (with api 2 or higher).
+
+The array should be an ordinary Perl array.  Its elements can be
+anything that converts to the native type, including undefined values,
+missing elements and overloaded objects.  Tied arrays, and arrays with
+other magic, are not supported: passing one may work, but there is no
+guarantee that it will, and changes made by the C function are not
+copied back to a tied array or to tied elements.
+
+Perl code can run while the arguments are converted (for an overloaded
+element, for example) or during the call (in a closure called by the C
+function), and that code can change the array or the reference to it.
+The array is kept until the call is done, even if that code drops the
+last reference to it, and no more elements are copied back to the
+array than were passed to the C function.
+
 =head2 Closures
 
 A closure (sometimes called a "callback", we use the C<libffi>
