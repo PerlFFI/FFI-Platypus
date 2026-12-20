@@ -202,7 +202,16 @@ new(class, platypus, address, abi, var_fixed_args, return_type, ...)
       else
         croak("unknown error with ffi_prep_cif");
     }
-
+#ifdef FFI_PL_PROBE_CALLPLAN
+    /*
+     * the plan refers to self->ffi_cif, so it is freed before self is.
+     * If it cannot be allocated, or plans are turned off (for comparing
+     * the two), the function is called with ffi_call.
+     */
+    self->call_plan = NULL;
+    if(ffi_pl_use_call_plan(aTHX))
+      self->call_plan = ffi_call_plan_alloc(&self->ffi_cif);
+#endif
     self->platypus_sv = SvREFCNT_inc_simple_NN(platypus);
 
     RETVAL = self;
@@ -223,6 +232,22 @@ call(self, ...)
     {
 #include "ffi_platypus_call.h"
     }
+
+IV
+_call_plan_size(self)
+    ffi_pl_function *self
+  CODE:
+    /*
+     * for tests: the number of bytes in the function's libffi call plan,
+     * 0 if it does not have one, or -1 if this build does not use them
+     */
+#ifdef FFI_PL_PROBE_CALLPLAN
+    RETVAL = self->call_plan != NULL ? (IV) ffi_call_plan_size(self->call_plan) : 0;
+#else
+    RETVAL = -1;
+#endif
+  OUTPUT:
+    RETVAL
 
 void
 _attach(self, perl_name, path_name, proto)
@@ -304,6 +329,10 @@ DESTROY(self)
     SvREFCNT_dec(self->platypus_sv);
     if(!PL_dirty)
     {
+#ifdef FFI_PL_PROBE_CALLPLAN
+      if(self->call_plan != NULL)
+        ffi_call_plan_free(self->call_plan);
+#endif
       FFI_PL_Safefree(self->ffi_cif.arg_types);
       FFI_PL_Safefree(self);
     }

@@ -761,12 +761,12 @@
       ENTER;
       SAVEVPTR(MY_CXT.current_argv);
       MY_CXT.current_argv = NULL;
-      ffi_call(&self->ffi_cif, self->address, RESULT, ffi_pl_arguments_pointers(arguments));
+      FFI_PL_CALL(self, RESULT, ffi_pl_arguments_pointers(arguments));
       LEAVE;
     }
     else
     {
-      ffi_call(&self->ffi_cif, self->address, RESULT, ffi_pl_arguments_pointers(arguments));
+      FFI_PL_CALL(self, RESULT, ffi_pl_arguments_pointers(arguments));
     }
 
 /*

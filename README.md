@@ -2744,6 +2744,15 @@ making significant changes to the Platypus Core.  For that I use
 
 - [https://github.com/Perl5-FFI/FFI-Performance](https://github.com/Perl5-FFI/FFI-Performance)
 
+Where the `libffi` that Platypus is built with has reusable call plans
+(`ffi_call_plan_alloc` and friends, added in `libffi` 3.7), and `libffi`
+uses them to speed up calls (currently only on x86-64, other than
+Windows), each function gets a plan when it is created, and is called
+through it.  To compare calls with and without plans on the same build,
+set the experimental `FFI_PLATYPUS_DEBUG_NO_CALL_PLAN` environment
+variable to a true value: functions created while it is set do not get
+a plan.  It is meant for testing and may change or go away.
+
 ## System integrators
 
 This distribution uses [Alien::FFI](https://metacpan.org/pod/Alien::FFI) in fallback mode, meaning if
@@ -2752,6 +2761,9 @@ to download `libffi` and build it from source.  If you are including
 Platypus in a larger system (for example a Linux distribution) you
 only need to make sure to declare `pkg-config` or `pkgconf` and
 the development package for `libffi` as prereqs for this module.
+On x86-64 (other than Windows), function calls are faster with a
+`libffi` that has reusable call plans (3.7 or later), which Platypus
+uses if it finds them when it is built.
 
 # SEE ALSO
 

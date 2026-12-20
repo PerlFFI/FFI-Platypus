@@ -207,6 +207,23 @@ ffi_pl_heap_list_push(pTHX_ ffi_pl_heap_list *list, void *ptr)
   return list;
 }
 
+#ifdef FFI_PL_PROBE_CALLPLAN
+/*
+ * Whether a function being created should get a libffi call plan.  The
+ * experimental, undocumented FFI_PLATYPUS_DEBUG_NO_CALL_PLAN turns them
+ * off, so that calls with and without plans can be compared on the same
+ * build and libffi.  It is read when a function is created, not on each
+ * call.
+ */
+static int
+ffi_pl_use_call_plan(pTHX)
+{
+  const char *value = PerlEnv_getenv("FFI_PLATYPUS_DEBUG_NO_CALL_PLAN");
+  PERL_UNUSED_CONTEXT;
+  return value == NULL || *value == '\0' || strEQ(value, "0");
+}
+#endif
+
 XS(ffi_pl_sub_call)
 {
   ffi_pl_function *self;
