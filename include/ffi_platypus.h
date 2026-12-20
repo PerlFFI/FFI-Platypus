@@ -475,11 +475,68 @@ typedef struct _ffi_pl_heap_list {
   croak
 
 #if defined(_MSC_VER)
-#define Newx_or_alloca(ptr, count, type) ptr = _alloca(sizeof(type)*count)
+#define FFI_PL_HAVE_ALLOCA 1
+#define ffi_pl_alloca(size) _alloca(size)
 #elif defined(FFI_PL_PROBE_ALLOCA)
-#define Newx_or_alloca(ptr, count, type) ptr = alloca(sizeof(type)*count)
+#define FFI_PL_HAVE_ALLOCA 1
+#define ffi_pl_alloca(size) alloca(size)
+#endif
+
+/*
+ * Newx_or_alloca is only for allocations whose size is bounded by the
+ * function's signature (the argument buffer, scalar pointer targets and
+ * so on).  Anything whose size depends on the data passed in, such as
+ * arrays and copies of strings, must use ffi_pl_temp_alloc instead.
+ */
+#ifdef FFI_PL_HAVE_ALLOCA
+#define Newx_or_alloca(ptr, count, type) ptr = ffi_pl_alloca(sizeof(type)*count)
 #else
 #define Newx_or_alloca(ptr, count, type) ffi_pl_heap_add(ptr, count, type)
+#endif
+
+/*
+ * Temporary buffers whose size depends on the arguments (native arrays,
+ * copies of strings) are put on the stack while the call's cumulative
+ * stack budget lasts, and on the heap list above otherwise: large
+ * buffers, buffers once the budget is spent, and every buffer when
+ * alloca is not available.  The budget bounds how much stack a call
+ * can use, including calls nested through closures or custom types,
+ * each of which has its own budget.  Memory from alloca stays valid
+ * until the XSUB returns, so it outlives the return conversion and
+ * write back, and is released by the C stack unwinding if a Perl
+ * exception is thrown.  Empty buffers always go to the heap so that a
+ * zero length array is still passed as a valid, unique pointer as it
+ * was before.
+ *
+ * The test is written as a division so that it cannot overflow however
+ * large count is.  Build with -DFFI_PL_TEMP_STACK_BUDGET=0 to put all
+ * of these buffers on the heap.
+ *
+ * When FFI_PL_TEMP_STACK is defined the dispatch code in
+ * ffi_platypus_call.h declares
+ *
+ *   size_t stack_budget = FFI_PL_TEMP_STACK_BUDGET;
+ */
+#ifndef FFI_PL_TEMP_STACK_BUDGET
+#define FFI_PL_TEMP_STACK_BUDGET 1024
+#endif
+
+#if defined(FFI_PL_HAVE_ALLOCA) && FFI_PL_TEMP_STACK_BUDGET > 0
+#define FFI_PL_TEMP_STACK 1
+#define ffi_pl_temp_alloc(ptr, count, type) STMT_START {                     \
+  size_t ffi_pl_temp_count_ = (size_t)(count);                               \
+  if(ffi_pl_temp_count_ > 0 && ffi_pl_temp_count_ <= stack_budget / sizeof(type)) \
+  {                                                                          \
+    stack_budget -= ffi_pl_temp_count_ * sizeof(type);                       \
+    ptr = ffi_pl_alloca(ffi_pl_temp_count_ * sizeof(type));                  \
+  }                                                                          \
+  else                                                                       \
+  {                                                                          \
+    ffi_pl_heap_add(ptr, count, type);                                       \
+  }                                                                          \
+} STMT_END
+#else
+#define ffi_pl_temp_alloc(ptr, count, type) ffi_pl_heap_add(ptr, count, type)
 #endif
 
 ffi_type *ffi_pl_type_to_libffi_type(ffi_pl_type *type);

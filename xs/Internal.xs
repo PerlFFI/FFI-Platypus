@@ -65,3 +65,19 @@ _heap_live()
     EXTEND(SP, 2);
     mPUSHi(MY_CXT.heap_live);
     mPUSHi(MY_CXT.heap_lists_live);
+
+IV
+_temp_stack_budget()
+  CODE:
+    /*
+     * bytes of argument dependent temporaries (arrays, string copies)
+     * that one call may put on the stack, or 0 if they always go on
+     * the heap
+     */
+#ifdef FFI_PL_TEMP_STACK
+    RETVAL = FFI_PL_TEMP_STACK_BUDGET;
+#else
+    RETVAL = 0;
+#endif
+  OUTPUT:
+    RETVAL

@@ -17,6 +17,15 @@ Revision history for {{$dist->name}}
     has its own heap which goes away with it (gh#439).  Ownership
     is tracked with an id that is never reused.  None of this is built or
     run on a perl without threads
+  - Put small native array arguments and copies of string arguments
+    on the stack (when alloca is available), up to 1024 bytes for
+    each call, instead of on the heap (gh#431).  Larger ones are
+    allocated on the heap.  Copies of string arguments were
+    previously put on the stack however large they were, which
+    crashed with a very large string.
+  - Free temporary argument buffers only after the return value has
+    been converted, when the return value is read through a pointer
+    that may point into one of them (gh#431)
 
 2.15_01   2026-12-18 04:12:30 -0700
   - Skip the walk over the arguments after the native call for

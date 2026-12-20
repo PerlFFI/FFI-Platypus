@@ -33,6 +33,9 @@
 #endif
 
     ffi_pl_heap_list *heap = NULL;
+#ifdef FFI_PL_TEMP_STACK
+    size_t stack_budget = FFI_PL_TEMP_STACK_BUDGET;
+#endif
 
 #if FFI_PL_CALL_NO_RECORD_VALUE
 #define RESULT &result
@@ -384,8 +387,7 @@
                           STRLEN len;
                           char *str;
                           pv = SvPV(arg2, len);
-                          /* TODO: this should probably be a malloc since it could be arbitrarily large */
-                          Newx_or_alloca(str, len+1, char);
+                          ffi_pl_temp_alloc(str, len+1, char);
                           memcpy(str, pv, len+1);
                           *((char**)ptr) = str;
                         }
@@ -415,77 +417,77 @@
                     switch(type_code & (FFI_PL_BASE_MASK|FFI_PL_SIZE_MASK))
                     {
                       case FFI_PL_TYPE_UINT8:
-                        ffi_pl_heap_add(ptr, count, uint8_t);
+                        ffi_pl_temp_alloc(ptr, count, uint8_t);
                         for(n=0; n<count; n++)
                         {
                           ((uint8_t*)ptr)[n] = SvUV(*av_fetch(av, n, 1));
                         }
                         break;
                       case FFI_PL_TYPE_SINT8:
-                        ffi_pl_heap_add(ptr, count, int8_t);
+                        ffi_pl_temp_alloc(ptr, count, int8_t);
                         for(n=0; n<count; n++)
                         {
                           ((int8_t*)ptr)[n] = SvIV(*av_fetch(av, n, 1));
                         }
                         break;
                       case FFI_PL_TYPE_UINT16:
-                        ffi_pl_heap_add(ptr, count, uint16_t);
+                        ffi_pl_temp_alloc(ptr, count, uint16_t);
                         for(n=0; n<count; n++)
                         {
                           ((uint16_t*)ptr)[n] = SvUV(*av_fetch(av, n, 1));
                         }
                         break;
                       case FFI_PL_TYPE_SINT16:
-                        ffi_pl_heap_add(ptr, count, int16_t);
+                        ffi_pl_temp_alloc(ptr, count, int16_t);
                         for(n=0; n<count; n++)
                         {
                           ((int16_t*)ptr)[n] = SvIV(*av_fetch(av, n, 1));
                         }
                         break;
                       case FFI_PL_TYPE_UINT32:
-                        ffi_pl_heap_add(ptr, count, uint32_t);
+                        ffi_pl_temp_alloc(ptr, count, uint32_t);
                         for(n=0; n<count; n++)
                         {
                           ((uint32_t*)ptr)[n] = SvUV(*av_fetch(av, n, 1));
                         }
                         break;
                       case FFI_PL_TYPE_SINT32:
-                        ffi_pl_heap_add(ptr, count, int32_t);
+                        ffi_pl_temp_alloc(ptr, count, int32_t);
                         for(n=0; n<count; n++)
                         {
                           ((int32_t*)ptr)[n] = SvIV(*av_fetch(av, n, 1));
                         }
                         break;
                       case FFI_PL_TYPE_UINT64:
-                        ffi_pl_heap_add(ptr, count, uint64_t);
+                        ffi_pl_temp_alloc(ptr, count, uint64_t);
                         for(n=0; n<count; n++)
                         {
                           ((uint64_t*)ptr)[n] = SvU64(*av_fetch(av, n, 1));
                         }
                         break;
                       case FFI_PL_TYPE_SINT64:
-                        ffi_pl_heap_add(ptr, count, int64_t);
+                        ffi_pl_temp_alloc(ptr, count, int64_t);
                         for(n=0; n<count; n++)
                         {
                           ((int64_t*)ptr)[n] = SvI64(*av_fetch(av, n, 1));
                         }
                         break;
                       case FFI_PL_TYPE_FLOAT:
-                        ffi_pl_heap_add(ptr, count, float);
+                        ffi_pl_temp_alloc(ptr, count, float);
                         for(n=0; n<count; n++)
                         {
                           ((float*)ptr)[n] = SvNV(*av_fetch(av, n, 1));
                         }
                         break;
                       case FFI_PL_TYPE_DOUBLE:
-                        ffi_pl_heap_add(ptr, count, double);
+                        ffi_pl_temp_alloc(ptr, count, double);
                         for(n=0; n<count; n++)
                         {
                           ((double*)ptr)[n] = SvNV(*av_fetch(av, n, 1));
                         }
                         break;
                       case FFI_PL_TYPE_OPAQUE:
-                        ffi_pl_heap_add(ptr, count, void*);
+                        ffi_pl_temp_alloc(ptr, count, void*);
                         for(n=0; n<count; n++)
                         {
                           SV *sv = *av_fetch(av, n, 1);
@@ -497,11 +499,11 @@
                         /* gh#236: lets hope the compiler is smart enough to opitmize this */
                         if(sizeof(long double) >= 16)
                         {
-                          ffi_pl_heap_add(ptr, count, long double);
+                          ffi_pl_temp_alloc(ptr, count, long double);
                         }
                         else
                         {
-                          ffi_pl_heap_add(ptr, count*16, char);
+                          ffi_pl_temp_alloc(ptr, count*16, char);
                         }
                         for(n=0; n<count; n++)
                         {
@@ -512,7 +514,7 @@
 #endif
 #ifdef FFI_PL_PROBE_COMPLEX
                       case FFI_PL_TYPE_COMPLEX_FLOAT:
-                        ffi_pl_heap_add(ptr, count, float complex);
+                        ffi_pl_temp_alloc(ptr, count, float complex);
                         for(n=0; n<count; n++)
                         {
                           SV *sv = *av_fetch(av, n, 1);
@@ -520,7 +522,7 @@
                         }
                         break;
                       case FFI_PL_TYPE_COMPLEX_DOUBLE:
-                        ffi_pl_heap_add(ptr, count, double complex);
+                        ffi_pl_temp_alloc(ptr, count, double complex);
                         for(n=0; n<count; n++)
                         {
                           SV *sv = *av_fetch(av, n, 1);
@@ -529,7 +531,7 @@
                         break;
 #endif
                       case FFI_PL_TYPE_STRING:
-                        ffi_pl_heap_add(ptr, count, char *);
+                        ffi_pl_temp_alloc(ptr, count, char *);
                         for(n=0; n<count; n++)
                         {
                           SV *sv = *av_fetch(av, n, 1);
@@ -539,8 +541,7 @@
                             char *pv;
                             STRLEN len;
                             pv = SvPV(sv, len);
-                            /* TODO: this should probably be a malloc since it could be arbitrarily large */
-                            Newx_or_alloca(str, len+1, char);
+                            ffi_pl_temp_alloc(str, len+1, char);
                             memcpy(str, pv, len+1);
                             ((char**)ptr)[n] = str;
                           }
@@ -1012,10 +1013,19 @@
       int type_code = self->return_type->type_code;
 
       /*
-       * TODO: This should always happen later if possible
+       * Free the temporary heap buffers now unless the return value is
+       * read through a pointer, which could point into one of them (as
+       * when a function returns the string, or a part of the array, it
+       * was passed), or is given to Perl code that may look at the
+       * arguments.  Then they are freed only once the return value has
+       * been converted.
        */
       if((type_code & FFI_PL_SHAPE_MASK) != FFI_PL_SHAPE_CUSTOM_PERL
-      &&  type_code != FFI_PL_TYPE_RECORD_VALUE)
+      && (type_code & FFI_PL_SHAPE_MASK) != FFI_PL_SHAPE_POINTER
+      && (type_code & FFI_PL_SHAPE_MASK) != FFI_PL_SHAPE_ARRAY
+      &&  type_code != FFI_PL_TYPE_RECORD_VALUE
+      &&  type_code != FFI_PL_TYPE_RECORD
+      &&  type_code != FFI_PL_TYPE_STRING)
         ffi_pl_heap_free();
 
 /*
@@ -1140,6 +1150,7 @@
         case FFI_PL_TYPE_STRING:
           if(result.pointer == NULL)
           {
+            ffi_pl_heap_free();
             if(self->platypus_api >= 2)
             {
               XSRETURN_UNDEF;
@@ -1166,7 +1177,9 @@
                 XSRETURN_IV(PTR2IV(result.pointer));
                 break;
               case FFI_PL_TYPE_STRING:
-                XSRETURN_PV(result.pointer);
+                ST(0) = sv_2mortal(newSVpv(result.pointer, 0));
+                ffi_pl_heap_free();
+                XSRETURN(1);
                 break;
             }
           }
@@ -1237,6 +1250,7 @@
               ffi_pl_heap_free();
               XSRETURN(1);
             }
+            ffi_pl_heap_free();
             if(self->platypus_api >= 2)
             {
               XSRETURN_UNDEF;
@@ -1270,13 +1284,13 @@
                 &MY_CXT.current_argv, arguments
               );
 
-              ffi_pl_heap_free();
             }
             else
             {
               ST(0) = ref;
             }
 
+            ffi_pl_heap_free();
             XSRETURN(1);
           }
           break;
@@ -1314,6 +1328,7 @@
             case FFI_PL_SHAPE_POINTER:
               if(result.pointer == NULL)
               {
+                ffi_pl_heap_free();
                 if(self->platypus_api >= 2)
                 {
                   XSRETURN_UNDEF;
@@ -1413,10 +1428,12 @@
                       sv_setpv(value, (char*) result.pointer);
                     break;
                   default:
+                    ffi_pl_heap_free();
                     warn("return type not supported");
                     XSRETURN_EMPTY;
                 }
                 ST(0) = sv_2mortal(newRV_noinc(value));
+                ffi_pl_heap_free();
                 XSRETURN(1);
               }
               break;
@@ -1428,6 +1445,7 @@
             case FFI_PL_SHAPE_ARRAY:
               if(result.pointer == NULL)
               {
+                ffi_pl_heap_free();
                 if(self->platypus_api >= 2)
                 {
                   XSRETURN_UNDEF;
@@ -1571,10 +1589,12 @@
                     break;
 #endif
                   default:
+                    ffi_pl_heap_free();
                     warn("return type not supported");
                     XSRETURN_EMPTY;
                 }
                 ST(0) = rv;
+                ffi_pl_heap_free();
                 XSRETURN(1);
               }
               break;
