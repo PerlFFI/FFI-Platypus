@@ -103,20 +103,21 @@ subtest 'buffer handling' => sub {
       };
 
       subtest 'undef and empty buffers' => sub {
-        # pointer_size_buffer_fill1 returns -1 for NULL, otherwise the size
+        # pointer_size_buffer_fill1 returns -1 for NULL with a size of zero,
+        # -2 for NULL with any other size, and otherwise the size
         my $fill1 = $make->( pointer_size_buffer_fill1 => [ 'buffer_t', 'int' ] => 'int' );
 
         my $r;
         is warnings { $r = $fill1->(undef, ord 'x') }, [], 'no warnings';
-        is $r, -1, 'literal undef is NULL';
+        is $r, -1, 'literal undef is NULL with a size of zero';
 
         my $undef;
         is warnings { $r = $fill1->($undef, ord 'x') }, [], 'no warnings';
-        is $r, -1, 'undefined scalar is NULL';
+        is $r, -1, 'undefined scalar is NULL with a size of zero';
         is $undef, undef, 'still undefined';
 
         is warnings { $r = $fill1->() }, [], 'no warnings';
-        is $r, -1, 'missing argument is NULL';
+        is $r, -1, 'missing argument is NULL with a size of zero';
 
         my $empty = '';
         is warnings { $r = $fill1->($empty, ord 'x') }, [], 'no warnings';

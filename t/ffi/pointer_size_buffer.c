@@ -15,14 +15,15 @@ pointer_size_buffer_fill2(unsigned char *a, size_t na, unsigned char *b, size_t 
 }
 
 /*
- * Fills the buffer with the byte c.  Returns -1 for a NULL buffer, and
- * otherwise its size.
+ * Fills the buffer with the byte c.  Returns -1 for a NULL buffer with a
+ * size of zero, -2 for a NULL buffer with any other size (which should
+ * not happen), and otherwise the size.
  */
 EXTERN int
 pointer_size_buffer_fill1(unsigned char *a, size_t na, int c)
 {
   if(a == NULL)
-    return -1;
+    return na == 0 ? -1 : -2;
   memset(a, c, na);
   return (int) na;
 }
