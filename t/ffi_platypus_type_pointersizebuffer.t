@@ -102,6 +102,32 @@ subtest 'buffer handling' => sub {
         is [ $x, $y ], [ 'xxxx', 'yyyyyy' ], 'later call has its own buffers';
       };
 
+      subtest 'undef and empty buffers' => sub {
+        # pointer_size_buffer_fill1 returns -1 for NULL, otherwise the size
+        my $fill1 = $make->( pointer_size_buffer_fill1 => [ 'buffer_t', 'int' ] => 'int' );
+
+        my $r;
+        is warnings { $r = $fill1->(undef, ord 'x') }, [], 'no warnings';
+        is $r, -1, 'literal undef is NULL';
+
+        my $undef;
+        is warnings { $r = $fill1->($undef, ord 'x') }, [], 'no warnings';
+        is $r, -1, 'undefined scalar is NULL';
+        is $undef, undef, 'still undefined';
+
+        is warnings { $r = $fill1->() }, [], 'no warnings';
+        is $r, -1, 'missing argument is NULL';
+
+        my $empty = '';
+        is warnings { $r = $fill1->($empty, ord 'x') }, [], 'no warnings';
+        is $r, 0, 'empty string is not NULL, and has a size of zero';
+        is $empty, '', 'still empty';
+
+        my $str = 'abc';
+        is $fill1->($str, ord 'x'), 3, 'string';
+        is $str, 'xxx', 'written back';
+      };
+
       subtest 'nested calls' => sub {
         my @inner;
         $ffi->custom_type( "nest_${how}_t" => {
@@ -127,6 +153,32 @@ subtest 'buffer handling' => sub {
       };
     };
   }
+};
+
+subtest 'pointer comparison' => sub {
+  # FFI::Platypus::API gives pointers as signed integers and
+  # scalar_to_buffer as unsigned ones, so the same address with its high
+  # bit set may be negative in one and positive in the other where IVs
+  # are 32 bits.  Check that they compare as the same pointer, using
+  # values with the high bit set (nothing is dereferenced).
+  require FFI::Platypus::Type::PointerSizeBuffer;
+  require FFI::Platypus::Buffer;
+  my $same = \&FFI::Platypus::Type::PointerSizeBuffer::_same_pointer;
+  my $bits = 8 * length pack(FFI::Platypus::Buffer::_incantation(), 0);
+  note "pointer bits: $bits";
+
+  my($all_ones, $high_signed, $high_unsigned)
+    = $bits == 64
+    ? ('18446744073709551615', '-9223372036854775808', '9223372036854775808')
+    : ('4294967295', '-2147483648', '2147483648');
+
+  ok $same->(-1, $all_ones), '-1 and all ones';
+  ok $same->($all_ones, -1), 'all ones and -1';
+  ok $same->($high_signed, $high_unsigned), 'high bit, signed and unsigned';
+  ok $same->(4096, 4096), 'equal';
+  ok !$same->(4096, 4097), 'not equal';
+  ok !$same->(-1, 1), '-1 and 1';
+  ok !$same->($high_signed, 0), 'high bit and zero';
 };
 
 done_testing;

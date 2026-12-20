@@ -65,7 +65,20 @@ sub perl_to_native
 {
   my($pointer, $size) = scalar_to_buffer($_[0]);
   arguments_set_pointer $_[1], $pointer;
-  arguments_set_size_t($_[1]+1, $size);
+  # undef is passed as NULL, with a size of zero
+  arguments_set_size_t($_[1]+1, defined $size ? $size : 0);
+}
+
+# Pointers come back from FFI::Platypus::API as signed integers, and
+# from scalar_to_buffer as unsigned ones, so where IVs are 32 bits the
+# same address can be negative in one and positive in the other.
+# Compare them as the native, unsigned, pointer sized bytes instead.
+
+sub _same_pointer
+{
+  my($p1, $p2) = @_;
+  my $incantation = FFI::Platypus::Buffer::_incantation();
+  return pack($incantation, $p1) eq pack($incantation, $p2);
 }
 
 # The pointer and size are read back from the call's own arguments,
@@ -77,18 +90,24 @@ sub perl_to_native
 # no longer has that buffer (because it was passed for more than one
 # argument and the handler for another one has already assigned to it,
 # for example), the pointer may have been freed, and the scalar already
-# has its new value, so it is left alone.  Only the scalar's current
-# buffer is ever read.
+# has its new value, so it is left alone.  For a plain scalar this means
+# that only its current buffer is read.  Getting the scalar's buffer and
+# size can run magic, though (a tied FETCH, for example), which could
+# change the buffer again, so this cannot be guaranteed for magical
+# scalars; see CAVEATS.
+#
+# A NULL pointer (from undef, or a missing argument) has nothing to copy
+# back, and the scalar may be read-only.
 
 sub perl_to_native_post
 {
   my $pointer = arguments_get_pointer $_[1];
-  my $size    = arguments_get_size_t($_[1]+1);
-  return unless defined $pointer;
+  return unless $pointer;
+  my $size = arguments_get_size_t($_[1]+1);
   my($current_pointer, $current_size) = scalar_to_buffer($_[0]);
-  return unless defined $current_pointer
-             && $current_pointer == $pointer
-             && $current_size    == $size;
+  return unless $current_pointer
+             && _same_pointer($current_pointer, $pointer)
+             && $current_size == $size;
   $_[0] = buffer_to_scalar($pointer, $size);
 }
 
@@ -103,6 +122,16 @@ sub ffi_custom_type_api_1
 }
 
 1;
+
+=head1 CAVEATS
+
+The scalar should be a plain string scalar.  Its buffer and size are
+looked up both before and after the call, and for a magical scalar
+(a tied one, for example) that may run its magic, which can give it a
+different buffer, so magical scalars are not supported.
+
+An undefined scalar is passed as a C<NULL> pointer with a size of zero,
+and is left unchanged by the call.
 
 =head1 SEE ALSO
 

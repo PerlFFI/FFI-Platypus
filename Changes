@@ -29,7 +29,9 @@ Revision history for {{$dist->name}}
   - FFI::Platypus::Type::PointerSizeBuffer no longer reads freed memory
     when the same scalar is passed for more than one buffer argument,
     and no longer copies another call's buffer into the scalar after a
-    call that died part way through (gh#444)
+    call that died part way through (gh#444).  An undefined or missing
+    argument is passed as NULL with a size of zero, without warnings,
+    and no longer dies with "Modification of a read-only value".
 
 2.15_01   2026-12-18 04:12:30 -0700
   - Skip the walk over the arguments after the native call for
