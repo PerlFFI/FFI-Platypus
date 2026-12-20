@@ -417,7 +417,7 @@
                     }
                     elements = 1;
                   }
-                  else if(SvTYPE(arg2) == SVt_PVAV && (!is_pointer) || (is_pointer && self->platypus_api >= 2))
+                  else if(SvTYPE(arg2) == SVt_PVAV && (!is_pointer || self->platypus_api >= 2))
                   {
                     AV *av = (AV*) arg2;
                     if(!is_pointer)
