@@ -16,3 +16,17 @@ array_writeback_fill(int32_t *a, size_t n, array_writeback_cb_t cb)
   for(i=0; i < n; i++)
     a[i] = (int32_t)(i + 1);
 }
+
+/*
+ * Calls cb (if it is not NULL), and then sets the first n pointers to
+ * NULL.
+ */
+EXTERN void
+array_writeback_null(void **a, size_t n, array_writeback_cb_t cb)
+{
+  size_t i;
+  if(cb != NULL)
+    cb();
+  for(i=0; i < n; i++)
+    a[i] = NULL;
+}

@@ -609,6 +609,20 @@ typedef struct _ffi_pl_long_double_slot {
     : *av_fetch(av, n, 1) )
 
 /*
+ * Holds a reference to sv until the caller frees its temps (which it
+ * also does if the call dies), as sv_2mortal(SvREFCNT_inc(sv)) would,
+ * but without the function call.  Unlike sv_2mortal it does not set
+ * SvTEMP, which says that a scalar's buffer may be taken by whatever it
+ * is copied to; FREETMPS does not need it.  sv is evaluated more than
+ * once.
+ */
+#define ffi_pl_hold_sv(sv)                                            \
+  STMT_START {                                                        \
+    EXTEND_MORTAL(1);                                                 \
+    PL_tmps_stack[++PL_tmps_ix] = SvREFCNT_inc_simple_NN(sv);         \
+  } STMT_END
+
+/*
  * SvUV without a function call for a plain integer.  Since perl 5.10,
  * SvUV calls sv_2uv for any value without the IsUV flag, which is to
  * say any ordinary non-negative integer, and for one that has the IOK

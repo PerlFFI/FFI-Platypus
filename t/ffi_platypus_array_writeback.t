@@ -2,6 +2,7 @@ use Test2::V0 -no_srand => 1;
 use Cwd qw( abs_path );
 use FFI::Platypus;
 use FFI::CheckLib;
+use Scalar::Util qw( weaken );
 
 # Pointer and array arguments are copied back to Perl after the call.
 # Perl code can run between the native buffer being filled and it being
@@ -27,6 +28,7 @@ foreach my $how ('call', 'attach')
     my $sum_p  = $make->( sint32_sum2          => [ 'sint32*', 'size_t' ]  => 'sint32' );
     my $fill   = $make->( array_writeback_fill => [ 'sint32[]', 'size_t', 'array_writeback_cb_t' ] => 'void' );
     my $fill_p = $make->( array_writeback_fill => [ 'sint32*', 'size_t', 'array_writeback_cb_t' ]  => 'void' );
+    my $null   = $make->( array_writeback_null => [ 'opaque[]', 'size_t', 'array_writeback_cb_t' ] => 'void' );
 
     subtest 'array grows as it is converted' => sub {
       my @list;
@@ -86,6 +88,58 @@ foreach my $how ('call', 'attach')
       $fill_p->($empty, 0, $cb2);
       is $scalar, 9, 'empty array changed to a scalar is not written to';
     };
+
+    # the array is kept alive until the call is done, even if Perl code
+    # drops the only reference to it part way through, and freed after
+    subtest 'only reference to the array is dropped as it is converted' => sub {
+      foreach my $f ([ 'sint32[]', $sum ], [ 'sint32*', $sum_p ])
+      {
+        my($name, $code) = @$f;
+        my $ref;
+        my @keep;
+        $ref = [ Mutate->new(1, sub { $ref = undef; @keep = map { [ (9) x 300 ] } 1..50 }), (2) x 300 ];
+        my $weak = $ref;
+        weaken $weak;
+        is $code->($ref, 301), 601, "$name: whole array converted";
+        is $ref, undef, "$name: reference dropped";
+        is [ grep { grep { $_ != 9 } @$_ } @keep ], [], "$name: other arrays unchanged";
+        is $weak, undef, "$name: array freed after the call";
+      }
+
+      my $ref;
+      $ref = [ Mutate->new(1, sub { $ref = undef }), Dies->new ];
+      my $weak = $ref;
+      weaken $weak;
+      like dies { $sum->($ref, 2) }, qr/^die in numify/, 'call dies';
+      is $weak, undef, 'array freed after the call dies';
+    };
+
+    subtest 'only reference to the array is dropped as it is written back' => sub {
+      my $ref;
+      my @keep;
+      $ref = [ Destroy->new(sub { $ref = undef; @keep = map { [ (9) x 300 ] } 1..50 }), (1) x 300 ];
+      my $weak = $ref;
+      weaken $weak;
+      $null->($ref, 301, undef);
+      is $ref, undef, 'reference dropped';
+      is [ grep { grep { !defined $_ || $_ != 9 } @$_ } @keep ], [], 'other arrays unchanged';
+      is $weak, undef, 'array freed after the call';
+
+      # the same, for an array that the reference was changed to during
+      # the call, so is not the one that was converted
+      my $ref2 = [ (1) x 301 ];
+      my @keep2;
+      my $weak2;
+      my $cb = $ffi->closure(sub {
+        $ref2 = [ Destroy->new(sub { $ref2 = undef; @keep2 = map { [ (9) x 300 ] } 1..50 }), (1) x 300 ];
+        $weak2 = $ref2;
+        weaken $weak2;
+      });
+      $null->($ref2, 301, $cb);
+      is $ref2, undef, 'reference changed during the call, then dropped';
+      is [ grep { grep { !defined $_ || $_ != 9 } @$_ } @keep2 ], [], 'other arrays unchanged';
+      is $weak2, undef, 'array freed after the call';
+    };
   };
 }
 
@@ -100,3 +154,18 @@ use overload
   fallback => 1;
 
 sub new { my($class, $value, $code) = @_; bless { value => $value, code => $code }, $class }
+
+package Dies;
+
+use overload
+  '0+'     => sub { die "die in numify\n" },
+  'bool'   => sub { 1 },
+  fallback => 1;
+
+sub new { my($class) = @_; bless {}, $class }
+
+package Destroy;
+
+# runs $code when it is freed
+sub new { my($class, $code) = @_; bless { code => $code }, $class }
+sub DESTROY { my($self) = @_; $self->{code}->() if $self->{code} }

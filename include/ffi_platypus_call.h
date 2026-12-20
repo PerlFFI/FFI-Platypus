@@ -34,6 +34,7 @@
 
     ffi_pl_heap_list *heap = NULL;
     SSize_t *argument_elements;
+    SV **argument_arrays;
 #ifdef FFI_PL_TEMP_STACK
     char *temp_stack = NULL;
     size_t temp_stack_used = 0;
@@ -67,6 +68,7 @@
       size_t buffer_size = sizeof(ffi_pl_argument) * self->ffi_cif.nargs +
                     sizeof(void*) * self->ffi_cif.nargs +
                     sizeof(SSize_t) * self->ffi_cif.nargs +
+                    sizeof(SV*) * self->ffi_cif.nargs +
                     sizeof(ffi_pl_arguments);
       Newx_or_alloca(buffer, buffer_size, char);
       arguments = (ffi_pl_arguments*) buffer;
@@ -83,6 +85,11 @@
      * a closure during the call.
      */
     argument_elements = (SSize_t*) &argument_pointers[arguments->count];
+    /*
+     * the array, if any, that each pointer or array argument was converted
+     * from, which is held until the caller frees its temps (see below)
+     */
+    argument_arrays = (SV**) &argument_elements[arguments->count];
 
 /*
  * ARGUMENT IN
@@ -320,6 +327,7 @@
                 void *ptr = NULL;
                 SSize_t count = 0;
                 SSize_t elements = 0;
+                argument_arrays[i] = NULL;
                 int is_pointer = (type_code & FFI_PL_SHAPE_MASK) == FFI_PL_SHAPE_POINTER;
                 int is_bad = 0;
                 if(SvROK(arg))
@@ -420,6 +428,14 @@
                   else if(SvTYPE(arg2) == SVt_PVAV && (!is_pointer || self->platypus_api >= 2))
                   {
                     AV *av = (AV*) arg2;
+                    /*
+                     * converting an element can run Perl code (overloading,
+                     * a tied element) that drops the last reference to the
+                     * array, so hold one until the caller frees its temps,
+                     * which also happens if the call dies.
+                     */
+                    ffi_pl_hold_sv(arg2);
+                    argument_arrays[i] = arg2;
                     if(!is_pointer)
                     {
                       count = self->argument_types[i]->extra[0].array.element_count;
@@ -805,6 +821,14 @@
                     {
                       SSize_t count = 0;
                       AV *av = (AV*)arg2;
+                      /*
+                       * as above: replacing an element can run a destructor
+                       * that drops the last reference to the array.  The
+                       * array that was converted is already held, but the
+                       * reference may now be to a different one.
+                       */
+                      if(arg2 != argument_arrays[i])
+                        ffi_pl_hold_sv(arg2);
                       if((type_code & FFI_PL_SHAPE_MASK) == FFI_PL_SHAPE_ARRAY)
                       {
                         count = self->argument_types[i]->extra[0].array.element_count;
