@@ -34,7 +34,8 @@
 
     ffi_pl_heap_list *heap = NULL;
 #ifdef FFI_PL_TEMP_STACK
-    size_t stack_budget = FFI_PL_TEMP_STACK_BUDGET;
+    char *temp_stack = NULL;
+    size_t temp_stack_used = 0;
 #endif
 
 #if FFI_PL_CALL_NO_RECORD_VALUE
@@ -503,7 +504,7 @@
                         }
                         else
                         {
-                          ffi_pl_temp_alloc(ptr, count*16, char);
+                          ffi_pl_temp_alloc(ptr, count, ffi_pl_long_double_slot);
                         }
                         for(n=0; n<count; n++)
                         {

@@ -459,8 +459,14 @@ typedef struct _ffi_pl_heap_list {
   heap = ffi_pl_heap_list_push(aTHX_ heap, (void*)(ptr));     \
 } STMT_END
 
-/* register the allocation before anything that might die can run */
+/*
+ * register the allocation before anything that might die can run.  The
+ * size is checked explicitly, as not every supported perl's Newx checks
+ * that count * sizeof(type) does not wrap.
+ */
 #define ffi_pl_heap_add(ptr, count, type) STMT_START {        \
+  if((size_t)(count) > ((size_t)-1) / sizeof(type))           \
+    croak("FFI::Platypus: temporary buffer is too large");    \
   Newx(ptr, count, type);                                     \
   ffi_pl_heap_add_ptr(ptr);                                   \
 } STMT_END
@@ -496,44 +502,82 @@ typedef struct _ffi_pl_heap_list {
 
 /*
  * Temporary buffers whose size depends on the arguments (native arrays,
- * copies of strings) are put on the stack while the call's cumulative
- * stack budget lasts, and on the heap list above otherwise: large
- * buffers, buffers once the budget is spent, and every buffer when
- * alloca is not available.  The budget bounds how much stack a call
- * can use, including calls nested through closures or custom types,
- * each of which has its own budget.  Memory from alloca stays valid
- * until the XSUB returns, so it outlives the return conversion and
- * write back, and is released by the C stack unwinding if a Perl
- * exception is thrown.  Empty buffers always go to the heap so that a
- * zero length array is still passed as a valid, unique pointer as it
- * was before.
+ * copies of strings) are put in a per call stack scratch area while it
+ * has room, and on the heap list above otherwise: large buffers,
+ * buffers once the scratch area is full, empty buffers (so that a zero
+ * length array is still passed as a valid, unique pointer, as before),
+ * and every buffer when alloca is not available.
  *
- * The test is written as a division so that it cannot overflow however
- * large count is.  Build with -DFFI_PL_TEMP_STACK_BUDGET=0 to put all
- * of these buffers on the heap.
+ * The scratch area is FFI_PL_TEMP_STACK_BUDGET bytes, allocated with a
+ * single alloca the first time a call needs it and aligned to
+ * FFI_PL_TEMP_ALIGN_MAX bytes.  Buffers are carved out of it in order,
+ * each aligned for its type, so the stack used for these buffers by
+ * one call is bounded by the budget (plus the alignment slack of that
+ * one alloca) however many of them there are, and the space lost to
+ * alignment is counted against the budget.  Calls nested through
+ * closures or custom types each have their own area.  Memory from
+ * alloca stays valid until the XSUB returns, so it outlives the return
+ * conversion and write back, and is released by the C stack unwinding
+ * if a Perl exception is thrown.
+ *
+ * The tests are written so that they cannot overflow however large
+ * count is.  Build with -DFFI_PL_TEMP_STACK_BUDGET=0 to put all of these
+ * buffers on the heap.
  *
  * When FFI_PL_TEMP_STACK is defined the dispatch code in
  * ffi_platypus_call.h declares
  *
- *   size_t stack_budget = FFI_PL_TEMP_STACK_BUDGET;
+ *   char *temp_stack = NULL;
+ *   size_t temp_stack_used = 0;
  */
 #ifndef FFI_PL_TEMP_STACK_BUDGET
 #define FFI_PL_TEMP_STACK_BUDGET 1024
 #endif
 
+#define FFI_PL_TEMP_ALIGN_MAX 16
+
+/*
+ * The alignment used for a buffer of the given type: its size rounded
+ * down to a power of two, at most FFI_PL_TEMP_ALIGN_MAX.  A type's
+ * alignment is a power of two that divides its size, so this is always
+ * a multiple of it.  t/ffi_platypus_temp_stack.t knows this rule.
+ */
+#define FFI_PL_TEMP_ALIGN(type)                                       \
+  ( sizeof(type) >= 16 ? 16                                           \
+  : sizeof(type) >= 8  ? 8                                            \
+  : sizeof(type) >= 4  ? 4                                            \
+  : sizeof(type) >= 2  ? 2                                            \
+  : 1 )
+
+/*
+ * Array elements of long double are given 16 bytes each even where
+ * long double is smaller (gh#236).
+ */
+typedef struct _ffi_pl_long_double_slot {
+  char slot[16];
+} ffi_pl_long_double_slot;
+
 #if defined(FFI_PL_HAVE_ALLOCA) && FFI_PL_TEMP_STACK_BUDGET > 0
 #define FFI_PL_TEMP_STACK 1
-#define ffi_pl_temp_alloc(ptr, count, type) STMT_START {                     \
-  size_t ffi_pl_temp_count_ = (size_t)(count);                               \
-  if(ffi_pl_temp_count_ > 0 && ffi_pl_temp_count_ <= stack_budget / sizeof(type)) \
-  {                                                                          \
-    stack_budget -= ffi_pl_temp_count_ * sizeof(type);                       \
-    ptr = ffi_pl_alloca(ffi_pl_temp_count_ * sizeof(type));                  \
-  }                                                                          \
-  else                                                                       \
-  {                                                                          \
-    ffi_pl_heap_add(ptr, count, type);                                       \
-  }                                                                          \
+#define ffi_pl_temp_alloc(ptr, count, type) STMT_START {                  \
+  size_t ffi_pl_temp_count_ = (size_t)(count);                            \
+  size_t ffi_pl_temp_off_ = (temp_stack_used + FFI_PL_TEMP_ALIGN(type) - 1) \
+                          & ~((size_t)FFI_PL_TEMP_ALIGN(type) - 1);       \
+  if(ffi_pl_temp_count_ > 0                                               \
+  && ffi_pl_temp_off_ < FFI_PL_TEMP_STACK_BUDGET                          \
+  && ffi_pl_temp_count_ <= (FFI_PL_TEMP_STACK_BUDGET - ffi_pl_temp_off_) / sizeof(type)) \
+  {                                                                       \
+    if(temp_stack == NULL)                                                \
+      temp_stack = INT2PTR(char *,                                        \
+        (PTR2nat(ffi_pl_alloca(FFI_PL_TEMP_STACK_BUDGET + FFI_PL_TEMP_ALIGN_MAX - 1)) \
+          + FFI_PL_TEMP_ALIGN_MAX - 1) & ~((PTRV)FFI_PL_TEMP_ALIGN_MAX - 1)); \
+    ptr = (void *)(temp_stack + ffi_pl_temp_off_);                        \
+    temp_stack_used = ffi_pl_temp_off_ + ffi_pl_temp_count_ * sizeof(type); \
+  }                                                                       \
+  else                                                                    \
+  {                                                                       \
+    ffi_pl_heap_add(ptr, count, type);                                    \
+  }                                                                       \
 } STMT_END
 #else
 #define ffi_pl_temp_alloc(ptr, count, type) ffi_pl_heap_add(ptr, count, type)

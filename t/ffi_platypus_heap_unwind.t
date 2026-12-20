@@ -1,4 +1,6 @@
 use Test2::V0 -no_srand => 1;
+use lib 't/lib';
+use Test::TempStack;
 use Cwd qw( abs_path );
 use FFI::Platypus;
 use FFI::Platypus::API;
@@ -67,11 +69,13 @@ my %attached = map { $_ => $f{$_}->sub_ref } keys %f;
 
 # Arrays that fit in the call's stack budget are put on the stack, and
 # so are not on the heap list at all.  Each test is run with "small"
-# arrays, and with "large" ones, padded so that they do not fit and
-# have to be on the heap.  The padding does not change the result.
-my $budget  = FFI::Platypus::Internal::_temp_stack_budget();
-my $pad_int = int($budget / $ffi->sizeof('sint32')) + 1;
-my $pad_ptr = int($budget / $ffi->sizeof('opaque')) + 1;
+# arrays, which may or may not fit depending on the budget, and with
+# "large" ones, padded so that they do not fit and have to be on the
+# heap.  The padding does not change the result.
+my $budget   = temp_stack_budget();
+my $int_size = $ffi->sizeof('sint32');
+my $pad_int  = int($budget / $int_size) + 1;
+my $pad_ptr  = int($budget / $ffi->sizeof('opaque')) + 1;
 
 foreach my $how ('call', 'attach')
 {
@@ -93,17 +97,20 @@ foreach my $how ('call', 'attach')
       my $ints_last = sub { my $last = pop; [ @{ $ints->(@_) }, $last ] };
       my $strs_last = sub { my $last = pop; [ @{ $strs->(@_) }, $last ] };
 
-      # when the arrays are expected to be on the heap
-      my $on_heap = $size eq 'large' || !$budget;
+      # check the heap allocations in use while a call with the given
+      # sint32 array (and no other temporary buffers before the point
+      # of the check) is being made.  Without a budget there may be
+      # other heap allocations too, if alloca is not used.
       my $check_in_use = sub {
-        my($live, $base, $name) = @_;
-        if($on_heap)
+        my($live, $base, $list, $name) = @_;
+        my $expected = temp_heap_count([ scalar @$list, $int_size ]);
+        if($budget)
         {
-          cmp_ok $live, '>', $base, "$name: allocations were in use";
+          is $live - $base, $expected, "$name: $expected array(s) on the heap";
         }
         else
         {
-          is $live, $base, "$name: no heap allocations";
+          cmp_ok $live - $base, '>=', $expected, "$name: allocations were in use";
         }
       };
 
@@ -144,7 +151,7 @@ foreach my $how ('call', 'attach')
         {
           undef $seen_live;
           like dies { $c{sum_c}->($list, 'die') }, qr/^die in perl_to_native/, 'dies';
-          $check_in_use->($seen_live, $base->[0], 'perl_to_native');
+          $check_in_use->($seen_live, $base->[0], $list, 'perl_to_native');
         }
         is live(), $base, 'nothing leaked';
         is scoped { $c{sum_c}->([1..5], 5) }, 15, 'later call works';
@@ -168,7 +175,7 @@ foreach my $how ('call', 'attach')
         {
           undef $seen_live;
           like dies { $c{sum_ret}->($list, scalar @$list) }, qr/^die in native_to_perl/, 'dies';
-          $check_in_use->($seen_live, $base->[0], 'native_to_perl');
+          $check_in_use->($seen_live, $base->[0], $list, 'native_to_perl');
         }
         is live(), $base, 'nothing leaked';
         is scoped { $c{sum_ret}->([1..5], 5) }, '15:1 2 3 4 5', 'later call works';
@@ -214,7 +221,7 @@ foreach my $how ('call', 'attach')
           @inside = ();
           is scoped { $outer->call($list, scalar @$list) }, 10, 'outer call has its arguments';
           is $inner_ok, 30, 'inner call works';
-          $check_in_use->($inside[0], $base->[0], 'outer');
+          $check_in_use->($inside[0], $base->[0], $list, 'outer');
           is \@inside, [ ($inside[0]) x 3 ], 'inner calls released only their own allocations';
         }
         is live(), $base, 'nothing leaked';
