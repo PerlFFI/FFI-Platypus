@@ -26,6 +26,10 @@ Revision history for {{$dist->name}}
   - Free temporary argument buffers only after the return value has
     been converted, when the return value is read through a pointer
     that may point into one of them (gh#431)
+  - FFI::Platypus::Type::PointerSizeBuffer no longer reads freed memory
+    when the same scalar is passed for more than one buffer argument,
+    and no longer copies another call's buffer into the scalar after a
+    call that died part way through (gh#444)
 
 2.15_01   2026-12-18 04:12:30 -0700
   - Skip the walk over the arguments after the native call for
