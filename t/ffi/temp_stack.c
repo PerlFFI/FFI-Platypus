@@ -19,8 +19,8 @@ temp_stack_checksum(const int32_t *list, const char **strings, int32_t n)
 }
 
 /*
- * Calls back into Perl while the arrays it was given are still in use,
- * and checks that they are unchanged when the callback returns.  The
+ * Calls back into Perl while the arrays passed to it are still in use,
+ * and checks that they are unchanged after the callback returns.  The
  * callback is expected to call this function again, with arrays of its
  * own, for depth - 1.  Returns the sum of the integers, plus the total
  * length of the strings, plus what the callback returned, or -1 if
