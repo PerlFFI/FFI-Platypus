@@ -61,12 +61,15 @@ my $size_t_size = FFI::Platypus->new( api => 2 )->sizeof('size_t');
   ? \&arguments_get_uint32
   : \&arguments_get_uint64;
 
+# undef is passed as NULL, with a size of zero.  It is not given to
+# scalar_to_buffer, as on older perls (before 5.12) taking the length of
+# undef warns.
+
 sub perl_to_native
 {
-  my($pointer, $size) = scalar_to_buffer($_[0]);
+  my($pointer, $size) = defined $_[0] ? scalar_to_buffer($_[0]) : (0, 0);
   arguments_set_pointer $_[1], $pointer;
-  # undef is passed as NULL, with a size of zero
-  arguments_set_size_t($_[1]+1, defined $size ? $size : 0);
+  arguments_set_size_t($_[1]+1, $size);
 }
 
 # Pointers come back from FFI::Platypus::API as signed integers, and
@@ -103,6 +106,7 @@ sub perl_to_native_post
 {
   my $pointer = arguments_get_pointer $_[1];
   return unless $pointer;
+  return unless defined $_[0];
   my $size = arguments_get_size_t($_[1]+1);
   my($current_pointer, $current_size) = scalar_to_buffer($_[0]);
   return unless $current_pointer
