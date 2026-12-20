@@ -33,6 +33,7 @@
 #endif
 
     ffi_pl_heap_list *heap = NULL;
+    SSize_t *argument_elements;
 #ifdef FFI_PL_TEMP_STACK
     char *temp_stack = NULL;
     size_t temp_stack_used = 0;
@@ -65,6 +66,7 @@
       char *buffer;
       size_t buffer_size = sizeof(ffi_pl_argument) * self->ffi_cif.nargs +
                     sizeof(void*) * self->ffi_cif.nargs +
+                    sizeof(SSize_t) * self->ffi_cif.nargs +
                     sizeof(ffi_pl_arguments);
       Newx_or_alloca(buffer, buffer_size, char);
       arguments = (ffi_pl_arguments*) buffer;
@@ -72,6 +74,15 @@
 
     arguments->count = self->ffi_cif.nargs;
     argument_pointers = (void**) &arguments->slot[arguments->count];
+    /*
+     * the number of elements in the native buffer of each pointer or
+     * array argument, so that no more than that are written back.  The
+     * array (or the reference to it) may be changed by Perl code that
+     * runs between the buffer being filled and written back: magic,
+     * overloading or a tied element as the arguments are converted, or
+     * a closure during the call.
+     */
+    argument_elements = (SSize_t*) &argument_pointers[arguments->count];
 
 /*
  * ARGUMENT IN
@@ -308,6 +319,7 @@
               {
                 void *ptr = NULL;
                 SSize_t count = 0;
+                SSize_t elements = 0;
                 int is_pointer = (type_code & FFI_PL_SHAPE_MASK) == FFI_PL_SHAPE_POINTER;
                 int is_bad = 0;
                 if(SvROK(arg))
@@ -403,6 +415,7 @@
                         *((void**)ptr) = NULL;
                         break;
                     }
+                    elements = 1;
                   }
                   else if(SvTYPE(arg2) == SVt_PVAV && (!is_pointer) || (is_pointer && self->platypus_api >= 2))
                   {
@@ -558,6 +571,7 @@
                         warn("argument type not supported (%d)", i);
                         break;
                     }
+                    elements = count;
                   }
                   else
                   {
@@ -594,9 +608,11 @@
                     count = self->argument_types[i]->extra[0].array.element_count;
                     Newxz(ptr, count*(1 << ((type_code & FFI_PL_SIZE_MASK)-1)), char);
                     ffi_pl_heap_add_ptr(ptr);
+                    elements = count;
                   }
                 }
                 ffi_pl_arguments_set_pointer(arguments, i, ptr);
+                argument_elements[i] = elements;
               }
               break;
 
@@ -793,6 +809,10 @@
                       {
                         count = av_len(av)+1;
                       }
+                      if(count > argument_elements[i])
+                      {
+                        count = argument_elements[i];
+                      }
                       switch(type_code & (FFI_PL_BASE_MASK|FFI_PL_SIZE_MASK))
                       {
                         case FFI_PL_TYPE_UINT8:
@@ -906,7 +926,7 @@
 #endif
                       }
                     }
-                    else if(SvTYPE(arg2) < SVt_PVAV && !SvREADONLY(arg2))
+                    else if(SvTYPE(arg2) < SVt_PVAV && !SvREADONLY(arg2) && argument_elements[i] >= 1)
                     {
                       switch(type_code & (FFI_PL_BASE_MASK|FFI_PL_SIZE_MASK))
                       {

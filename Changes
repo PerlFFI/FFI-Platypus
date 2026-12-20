@@ -32,6 +32,14 @@ Revision history for {{$dist->name}}
     call that died part way through (gh#444).  An undefined or missing
     argument is passed as NULL with a size of zero, without warnings,
     and no longer dies with "Modification of a read-only value".
+  - Pointer and array arguments that are copied back to Perl after the
+    call are no longer copied back past the end of their native buffer
+    (writing stack or heap memory into the Perl array) if Perl code that
+    runs during the call grew the array or pointed its reference at a
+    larger array.  This can be overloading, magic or a tied element as
+    the arguments are converted, or a closure called by the native
+    function.  At most as many elements as the native buffer holds are
+    copied back (gh#432)
 
 2.15_01   2026-12-18 04:12:30 -0700
   - Skip the walk over the arguments after the native call for
