@@ -583,6 +583,50 @@ typedef struct _ffi_pl_long_double_slot {
 #define ffi_pl_temp_alloc(ptr, count, type) ffi_pl_heap_add(ptr, count, type)
 #endif
 
+/*
+ * Element n of an array passed as an argument, for reading or writing,
+ * as *av_fetch(av, n, 1) gives it (creating it if it does not exist).
+ *
+ * For an ordinary array (not tied or otherwise magical, and not one
+ * like @_ that may hold freed elements) whose element n exists, it is
+ * taken straight from the array's storage, saving a function call per
+ * element.  Everything else goes through av_fetch, so it behaves just
+ * as before: magical arrays, holes and elements past the end (which
+ * av_fetch creates), and &PL_sv_undef, which older perls treat as a
+ * hole.
+ *
+ * The array is looked at afresh for each element, never cached, as
+ * converting the previous element may have run Perl code (magic,
+ * overloading, a tied element) that changed or reallocated it.
+ */
+#define ffi_pl_av_elem(av, n)                                         \
+  ( ( !SvRMAGICAL(av)                                                 \
+   && !AvREIFY(av)                                                    \
+   && (SSize_t)(n) <= AvFILLp(av)                                     \
+   && AvARRAY(av)[n] != NULL                                          \
+   && AvARRAY(av)[n] != &PL_sv_undef )                                \
+    ? AvARRAY(av)[n]                                                  \
+    : *av_fetch(av, n, 1) )
+
+/*
+ * SvUV without a function call for a plain integer.  Since perl 5.10,
+ * SvUV calls sv_2uv for any value without the IsUV flag, which is to
+ * say any ordinary non-negative integer, and for one that has the IOK
+ * flag and no get magic sv_2uv just gives (UV) SvIVX, so this is the
+ * same.  (SvIV has no such problem: it gives SvIVX itself.)  sv is
+ * evaluated more than once.
+ */
+#define ffi_pl_sv_uv(sv)                                              \
+  ( (SvIOK(sv) && !SvGMAGICAL(sv))                                    \
+    ? (SvIsUV(sv) ? SvUVX(sv) : (UV) SvIVX(sv))                       \
+    : SvUV(sv) )
+
+#ifdef HAVE_IV_IS_64
+#define ffi_pl_sv_u64(sv) ffi_pl_sv_uv(sv)
+#else
+#define ffi_pl_sv_u64(sv) SvU64(sv)
+#endif
+
 ffi_type *ffi_pl_type_to_libffi_type(ffi_pl_type *type);
 ffi_pl_type *ffi_pl_type_new(size_t size);
 

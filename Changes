@@ -43,6 +43,11 @@ Revision history for {{$dist->name}}
   - With api 2, a reference to a hash, code or other non-scalar is now
     passed to a pointer argument as NULL with a warning, as with older
     api levels.  It was treated as an array, which crashed (gh#432)
+  - Read and write the elements of an ordinary array argument directly,
+    instead of with a call to av_fetch for each element, and convert
+    unsigned integer elements without a function call.  Tied and other
+    magical arrays, holes and elements past the end still go through
+    av_fetch, so behave as before (gh#432)
 
 2.15_01   2026-12-18 04:12:30 -0700
   - Skip the walk over the arguments after the native call for
