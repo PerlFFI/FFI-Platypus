@@ -31,16 +31,15 @@ my %owner;
 
   $ffi->type('opaque' => 'ffi_type');
 
-  $ffi->custom_type('meta_t' => {
-    native_type    => 'opaque',
-    perl_to_native => sub {
-      ${ $_[0] };
-    },
-  });
+  # Not a custom type: an attached function with a custom type cannot be
+  # called from a thread other than the one that attached it, and these
+  # are attached once, by whichever interpreter loads this module first,
+  # and used by every thread that defines or frees a record (gh#441).
+  $ffi->type('object(FFI::Platypus::Record::Meta)' => 'meta_t');
 
   $ffi->attach( _find_symbol => ['string'] => 'ffi_type');
 
-  $ffi->attach( new => ['ffi_type[]','int'] => 'meta_t', sub {
+  $ffi->attach( new => ['ffi_type[]','int'] => 'opaque', sub {
     my($xsub, $class, $elements, $closure_safe) = @_;
 
     if(ref($elements) ne 'ARRAY')

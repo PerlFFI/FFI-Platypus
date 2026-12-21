@@ -285,17 +285,17 @@ typedef struct _ffi_pl_function {
  * this compiles to nothing.
  */
 /*
- * Class names are used by attached functions that a child thread may still
- * call after the interpreter that made them has exited, so under ithreads
- * they are not freed when an interpreter is being destroyed while another
- * interpreter exists (see ffi_pl_dying_with_others in Platypus.xs).  They are
- * allocated with FFI_PL_Newx.  Without ithreads this is FFI_PL_Safefree.
+ * Class names are used by attached functions, which are never freed, so
+ * they are not freed while an interpreter is being destroyed, just as the
+ * types that hold them are not.  In global destruction perl destroys the
+ * remaining objects in no particular order, so the type that holds a
+ * class name may be destroyed before an object whose DESTROY calls such a
+ * function (an attached DESTROY that takes an object(Class) argument, or
+ * FFI::Platypus::Record::Meta, gh#441).  Under ithreads a child thread may
+ * also still call them after the interpreter that made them has exited.
+ * They are allocated with FFI_PL_Newx.
  */
-#ifdef USE_ITHREADS
-#define FFI_PL_FREE_CLASS(p) STMT_START { if(!ffi_pl_dying_with_others(aTHX)) FFI_PL_Safefree(p); } STMT_END
-#else
-#define FFI_PL_FREE_CLASS(p) FFI_PL_Safefree(p)
-#endif
+#define FFI_PL_FREE_CLASS(p) STMT_START { if(!PL_dirty) FFI_PL_Safefree(p); } STMT_END
 
 #ifdef USE_ITHREADS
 #define FFI_PL_CHECK_FUNCTION_OWNER(f) \

@@ -386,6 +386,75 @@ subtest 'record metadata used by an inherited attachment' => sub {
   is $result, '42,hello', 'record passed by value after the thread that made its metadata has exited';
 };
 
+subtest 'record defined in a child after the parent loaded the record module' => sub {
+  # gh#441: FFI::Platypus::Record::Meta attaches its functions when it is
+  # first loaded, here by the parent, and a child must be able to use them
+  # to make, use and free metadata of its own.
+  eval q{
+    package MainRec;
+    use FFI::Platypus::Record;
+    record_layout_1(qw( string(16) name sint32 value ));
+    1;
+  } or die $@;
+  my $ffi = FFI::Platypus->new( api => 2, lib => $lib );
+  $ffi->type( 'record(MainRec)' => 'main_rec_t' );
+  my $get_value = $ffi->function( foo_value_get_value => ['main_rec_t'] => 'sint32' );
+  is $get_value->call( MainRec->new( name => 'parent', value => 1 ) ), 1, 'parent record before the children';
+
+  my $parent_meta = MainRec->_ffi_meta;
+  my $parent_ptr  = $parent_meta->ptr;
+  my $parent_size = $parent_meta->size;
+
+  # metadata that is freed, by address, in this interpreter
+  my @freed;
+  my $orig_free = \&FFI::Platypus::Record::Meta::_free;
+  local *FFI::Platypus::Record::Meta::_free = sub { push @freed, ${$_[0]}; $orig_free->(@_) };
+
+  foreach my $n (1..3)
+  {
+    my $result = in_thread {
+      my @r = eval {
+        eval qq{
+          package WorkerRec$n;
+          use FFI::Platypus::Record;
+          record_layout_1(qw( string(16) name sint32 value ));
+          1;
+        } or die $@;
+        my $ffi = FFI::Platypus->new( api => 2, lib => $lib );
+        $ffi->type( "record(WorkerRec$n)" => 'worker_rec_t' );
+        $ffi->type( 'record(MainRec)'     => 'main_rec_t' );
+        my @r;
+        push @r, $ffi->function( foo_value_get_value => ['worker_rec_t'] => 'sint32' )->call( "WorkerRec$n"->new( name => 'child', value => 40 + $n ) );
+        push @r, $ffi->function( foo_value_get_name  => ['worker_rec_t'] => 'string' )->call( "WorkerRec$n"->new( name => 'child', value => 1 ) );
+        push @r, $ffi->function( foo_value_get_value => ['main_rec_t'] => 'sint32' )->call( MainRec->new( name => 'x', value => 7 ) );
+
+        # metadata made, used and freed by the child
+        my $meta = FFI::Platypus::Record::Meta->new([ 'sint32', 'double' ]);
+        my $ptr = $meta->ptr;
+        push @r, $meta->ffi_type ? 'ffi_type' : 'no ffi_type';
+        push @r, scalar @{ $meta->element_pointers };
+        @freed = ();
+        undef $meta;
+        push @r, "@freed" eq $ptr ? 'own freed' : "own freed: [@freed]";
+
+        # the inherited copy of the parent's metadata is not freed by the child
+        @freed = ();
+        FFI::Platypus::Record::Meta::DESTROY(MainRec->_ffi_meta);
+        push @r, @freed ? "parent freed: [@freed]" : 'parent kept';
+        push @r, MainRec->_ffi_meta->size == $parent_size ? 'parent size' : 'parent size changed';
+        @r;
+      };
+      @r ? join(',', @r) : "error: $@";
+    };
+    is $result, join(',', 40 + $n, 'child', 7, 'ffi_type', 2, 'own freed', 'parent kept', 'parent size'), "worker $n";
+  }
+
+  is \@freed, [], 'parent freed nothing';
+  is MainRec->_ffi_meta->ptr, $parent_ptr, 'parent metadata unchanged';
+  is MainRec->_ffi_meta->size, $parent_size, 'parent metadata still usable';
+  is $get_value->call( MainRec->new( name => 'parent', value => 2 ) ), 2, 'parent record after the children';
+};
+
 subtest 'bundle finalizers' => sub {
   # On Windows a thread does not see its own working directory in
   # File::Glob (or File::Spec->rel2abs without a base), only that of the

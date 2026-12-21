@@ -1,6 +1,15 @@
 Revision history for {{$dist->name}}
 
 {{$NEXT}}
+  - A thread can now define records when the record module was loaded,
+    and a record defined, by an interpreter that it was created from.
+    The functions that FFI::Platypus::Record::Meta attaches no longer
+    use a custom type, which only the thread that attached them may
+    call (gh#441).
+  - Class names of record and object types are no longer freed in
+    global destruction, as an attached function that uses one may still
+    be called by the DESTROY of an object that is destroyed later, such
+    as the metadata of a record (gh#441).
   - The values returned by custom type perl_to_native handlers are now
     held by the call that converted them rather than in a list shared by
     the interpreter (@FFI::Platypus::keep, which is gone).  They were
