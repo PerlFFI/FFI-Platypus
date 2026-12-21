@@ -41,6 +41,8 @@ sure that if the compiled code is going to call a closure that the closure objec
 is still in scope somewhere, or has been made sticky, otherwise you may get a
 segment violation or other mysterious crash.
 
+[version 2.17]
+
 The native function pointer for a closure must be called from the same thread
 where that function pointer was created.  This happens the first time the
 closure is passed to a C function, not when the closure object is constructed

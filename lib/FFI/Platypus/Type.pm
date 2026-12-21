@@ -899,6 +899,8 @@ other magic, are not supported: passing one may work, but there is no
 guarantee that it will, and changes made by the C function are not
 copied back to a tied array or to tied elements.
 
+[version 2.17]
+
 Perl code can run while the arguments are converted (for an overloaded
 element, for example) or during the call (in a closure called by the C
 function), and that code can change the array or the reference to it.
@@ -1116,6 +1118,8 @@ wrapper for new.
 A good example of a C library that uses this pattern, including
 inheritance is C<libarchive>. Platypus comes with a more extensive
 example in C<examples/archive.pl> that demonstrates this.
+
+[version 2.17]
 
 Objects that are still alive when the program (or a thread) exits are
 destroyed in global destruction, in no particular order.  Platypus keeps

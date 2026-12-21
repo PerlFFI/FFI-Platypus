@@ -134,6 +134,8 @@ looked up both before and after the call, and for a magical scalar
 (a tied one, for example) that may run its magic, which can give it a
 different buffer, so magical scalars are not supported.
 
+[version 2.17]
+
 An undefined scalar is passed as a C<NULL> pointer with a size of zero,
 and is left unchanged by the call.
 
