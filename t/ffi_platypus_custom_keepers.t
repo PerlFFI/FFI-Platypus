@@ -2,6 +2,7 @@ use Test2::V0 -no_srand => 1;
 use Cwd qw( abs_path );
 use FFI::Platypus;
 use FFI::Platypus::API;
+use FFI::Platypus::Internal;
 use FFI::CheckLib;
 
 # The values returned by custom type perl_to_native handlers are held by
@@ -50,6 +51,13 @@ use FFI::CheckLib;
     'bool'   => sub { 1 },
     fallback => 1;
 }
+
+# (allocations, lists) of temporary heap allocations of calls not yet freed
+sub live { [ FFI::Platypus::Internal::_heap_live() ] }
+
+# run $code in its own scope, so that the cleanup of any call made in it
+# has happened by the time we look
+sub scoped { my($code) = @_; scalar $code->() }
 
 sub all_released
 {
@@ -111,6 +119,9 @@ my %f = (
   fill_int    => $ffi->function( sint32_add => [ 'fill_t', 'sint32' ] => 'sint32' ),
   pair        => $ffi->function( sint32_add => [ 'pair_t' ] => 'sint32' ),
   closure     => $ffi->function( closure_call_closure_immediate => [ 'closure_t', 'keep_t' ] => 'sint32' ),
+  around_keep_first => $ffi->function( custom_keepers_sum => [ 'keep_t', 'sint32[]', 'size_t', 'sint32' ] => 'sint32' ),
+  around_keep_last  => $ffi->function( custom_keepers_sum => [ 'sint32', 'sint32[]', 'size_t', 'keep_t' ] => 'sint32' ),
+  around_keep_both  => $ffi->function( custom_keepers_sum => [ 'keep_t', 'sint32[]', 'size_t', 'keep_t' ] => 'sint32' ),
 );
 
 my %attached = map { $_ => $f{$_}->sub_ref } keys %f;
@@ -196,6 +207,32 @@ foreach my $how ('call', 'attach')
       is \@seen, [1, 0, 0, 0], 'outer keeper live, inner keepers released';
       is \@post, [ [200, 1], [100, 1], ['die_post', 1], [7, 1] ], 'post handlers';
       all_released 'after call';
+    };
+
+    subtest 'custom arguments around a heap backed array' => sub {
+      # big enough not to fit in the call's stack budget for temporary
+      # buffers, so that the array is put on the call's heap list after
+      # (or before) a custom argument was converted
+      my @list = (1) x 600;
+      my $sum = 600;
+      foreach my $name (qw( around_keep_first around_keep_last around_keep_both ))
+      {
+        @post = ();
+        is scoped(sub { $c{$name}->(1, \@list, scalar @list, 2) }), $sum + 3, "$name: value";
+        is [ sort { $a <=> $b } map { $_->[0] } @post ], [ grep { $name =~ /both/ || ($name =~ /first/ ? $_ == 1 : $_ == 2) } 1, 2 ], "$name: post handlers";
+        is [ map { $_->[1] } @post ], [ map { 1 } @post ], "$name: keepers live in post handlers";
+        all_released "$name: after call";
+        is live(), [0, 0], "$name: heap allocations freed";
+      }
+      like dies { scoped(sub { $c{around_keep_both}->(1, \@list, scalar @list, 'die') }) }, qr/^die in perl_to_native/, 'later conversion dies';
+      all_released 'after die';
+      is live(), [0, 0], 'heap allocations freed after die';
+      like dies { scoped(sub { $c{around_keep_both}->(1, \@list, scalar @list, 'die_post') }) }, qr/^die in perl_to_native_post/, 'post handler dies';
+      all_released 'after post die';
+      is live(), [0, 0], 'heap allocations freed after post die';
+      is scoped(sub { $c{around_keep_both}->(1, \@list, scalar @list, 2) }), $sum + 3, 'later call works';
+      all_released 'after later call';
+      is live(), [0, 0], 'heap allocations freed after later call';
     };
 
     subtest 'nested calls from a handler' => sub {
