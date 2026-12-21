@@ -954,7 +954,7 @@
                              */
                             else if((type_code & (FFI_PL_BASE_MASK|FFI_PL_SIZE_MASK)) == FFI_PL_TYPE_OPAQUE)
                             {
-                              ffi_pl_sv_set_mg(sv_setnv, ffi_pl_av_elem(av, n), PTR2IV( ((void**)ptr)[n]) );
+                              ffi_pl_sv_set_mg(sv_setiv, ffi_pl_av_elem(av, n), PTR2IV( ((void**)ptr)[n]) );
                             }
                             else
                             {

@@ -9,6 +9,8 @@ Revision history for {{$dist->name}}
     instead of becoming read-only (gh#448).
   - Values that a C function writes to an opaque* or string* argument
     passed an array reference are now copied back (gh#448).
+  - Pointers copied back to an opaque array are now integers, so those
+    that need more than 53 bits are no longer rounded (gh#448).
   - Attached functions with a custom type, such as a native destructor
     attached as DESTROY, now work in global destruction.  Code reference
     handlers are now called directly, so an overloaded &{} on a blessed

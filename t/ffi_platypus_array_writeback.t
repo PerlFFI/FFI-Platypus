@@ -3,6 +3,7 @@ use Cwd qw( abs_path );
 use FFI::Platypus;
 use FFI::CheckLib;
 use Scalar::Util qw( weaken );
+use Config;
 
 # Pointer and array arguments are copied back to Perl after the call.
 # Perl code can run between the native buffer being filled and it being
@@ -112,6 +113,21 @@ foreach my $how ('call', 'attach')
       weaken $weak;
       like dies { $sum->($ref, 2) }, qr/^die in numify/, 'call dies';
       is $weak, undef, 'array freed after the call dies';
+    };
+
+    # opaque values are copied back as integers, so that a pointer that
+    # needs more than 53 bits (the precision of a double) is not rounded
+    subtest 'opaque values over 53 bits' => sub {
+      skip_all 'needs 64 bit pointers and integers'
+        unless $ffi->sizeof('opaque') == 8 && $Config{ivsize} == 8;
+      my $value = 9223372036854775553;  # 2**63 - 255
+      foreach my $name ('opaque[]', 'opaque*')
+      {
+        my $count = $make->( array_writeback_count => [ $name, 'size_t' ] => 'int' );
+        my @array = ($value);
+        is $count->(\@array, 1), 1, "$name: passed";
+        is "$array[0]", "$value", "$name: copied back unchanged";
+      }
     };
 
     subtest 'only reference to the array is dropped as it is written back' => sub {
