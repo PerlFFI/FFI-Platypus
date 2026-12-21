@@ -69,6 +69,9 @@ subtest 'global destruction' => sub {
 PERL
   close $fh;
 
+  # perl's own warnings about the locale of the environment (as on some
+  # CI hosts) are not what this is looking for
+  local $ENV{PERL_BADLANG} = 0;
   my($out, $err, $exit) = capture {
     system $^X, (map { "-I$_" } grep { !ref } @INC), $script;
   };

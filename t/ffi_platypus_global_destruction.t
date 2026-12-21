@@ -23,6 +23,9 @@ sub run_script
   open my $fh, '>', $script or die "unable to write $script: $!";
   print $fh $code;
   close $fh;
+  # perl's own warnings about the locale of the environment (as on some
+  # CI hosts) are not what this is looking for
+  local $ENV{PERL_BADLANG} = 0;
   my($out, $err, $exit) = capture {
     system $^X, (map { "-I$_" } grep { !ref } @INC), $script, @args;
   };
@@ -68,7 +71,7 @@ PERL
   is $err, '', 'no errors or warnings in global destruction';
   is [ sort grep { /^freed/ } split /\n/, $out ], [ map { "freed $_" } 0..6 ], 'each native destructor ran once';
   like $out, qr/^id 0\nfreed 0\n/, 'destroyed before the exit';
-  like $out, qr/^ok$/m, 'program ran to the end';
+  is [ grep { $_ eq 'ok' } split /\n/, $out ], [ 'ok' ], 'program ran to the end';
 };
 
 done_testing;
