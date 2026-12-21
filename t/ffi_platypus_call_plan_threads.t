@@ -25,6 +25,14 @@ note "call plans turned off: $off";
 # the test framework must be fully loaded before a thread is created
 ok 1, 'loaded';
 
+sub in_thread (&)
+{
+  my($code) = @_;
+  my $thr = threads->create($code);
+  die "unable to create a thread\n" unless $thr;
+  $thr->join;
+}
+
 # creates a Platypus instance and a function, and calls it (with call only,
 # so nothing else keeps them); returns the result and whether each was
 # freed when it went out of scope
@@ -77,14 +85,6 @@ subtest 'functions used by a child, then freed by the parent' => sub {
   is $weak_f, undef, 'function freed';
   is $weak_ffi, undef, 'platypus freed';
 };
-
-sub in_thread (&)
-{
-  my($code) = @_;
-  my $thr = threads->create($code);
-  die "unable to create a thread\n" unless $thr;
-  $thr->join;
-}
 
 # these keep their functions, as they are attached or have a sub_ref
 subtest 'functions attached or with a sub_ref, created in a child' => sub {
