@@ -4,7 +4,7 @@ BEGIN { skip_all 'Test requires a threading Perl' unless eval q{ use threads; 1 
 use FFI::CheckLib;
 use FFI::Platypus;
 use FFI::Platypus::ShareConfig;
-use Scalar::Util qw( weaken );
+use Scalar::Util qw( weaken blessed );
 
 # A function's libffi call plan belongs to the function, which is created,
 # called and freed by one interpreter, but an attached function can also
@@ -70,18 +70,20 @@ subtest 'functions created, called and freed in a child' => sub {
   );
 };
 
-subtest 'functions used by a child, then freed by the parent' => sub {
+subtest 'functions that exist while a child runs, freed by the parent' => sub {
   my($weak_ffi, $weak_f, $r);
   {
     my $ffi = FFI::Platypus->new( api => 2, lib => $lib );
     my $f = $ffi->function( sint32_add => [ 'sint32', 'sint32' ] => 'sint32' );
-    # the child gets its own copies of $ffi and $f
-    $r = in_thread { $f->call(20, 22) };
-    is $f->call(1, 1), 2, 'parent after the child exits';
+    is $f->call(1, 1), 2, 'parent before the child';
+    # function objects are not cloned into a child (see
+    # FFI::Platypus::Function), so the child makes and frees its own
+    $r = in_thread { join ' ', (blessed($f) ? 'copy' : 'no copy'), call_and_free(41) };
+    is $f->call(1, 2), 3, 'parent after the child exits';
     weaken($weak_ffi = $ffi);
     weaken($weak_f = $f);
   }
-  is $r, 42, 'child';
+  is $r, join(' ', 'no copy', freed(41)), 'child';
   is $weak_f, undef, 'function freed';
   is $weak_ffi, undef, 'platypus freed';
 };
