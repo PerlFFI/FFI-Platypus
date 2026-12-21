@@ -100,9 +100,9 @@ comments asking for changes to the same lines; say so in the replies.
 
 ## Changes file
 
-Entries in `Changes` do not need to be exhaustive. Keep each one short
-and focused on what a user of Platypus needs to know: what changed in
-behavior, what was fixed, and anything they may need to do about it.
-Leave the details (how it was fixed, internals, tests) to the
-documentation, and to the pull request and issue, referring to them in
-`(gh#xxx)` notation, for example `(gh#453)`.
+Entries in `Changes` do not need to be exhaustive. Keep each one short,
+1 to 5 lines at most, and focused on what a user of Platypus needs to
+know: what changed in behavior, what was fixed, and anything they may
+need to do about it. Leave the details (how it was fixed, internals,
+tests) to the documentation, and to the pull request and issue,
+referring to them in `(gh#xxx)` notation, for example `(gh#453)`.
