@@ -317,6 +317,14 @@ $ffi->custom_type($alias => {
 
 Define a custom type.  See [FFI::Platypus::Type#Custom-Types](https://metacpan.org/pod/FFI::Platypus::Type#Custom-Types) for details.
 
+\[version 2.17\]
+
+When a handler is a code reference, Platypus keeps and calls the
+subroutine that it refers to directly, even if the reference is blessed
+into a class that overloads `&{}`: that overload is not used.  Other
+handlers, such as an object (that is not a code reference) that
+overloads `&{}`, are called as they are.
+
 ## load\_custom\_type
 
 ```perl
@@ -2428,6 +2436,8 @@ their own threads and invoke callbacks from them.  Perl doesn't know
 anything about these threads, so there is no Perl interpreter available
 to run the closure.
 
+\[version 2.17\]
+
 Platypus remembers which native thread created a closure's function pointer,
 and if it is called from any other thread, it will abort with a diagnostic
 message.  This works whether or not your Perl was built with threads, on
@@ -2447,6 +2457,72 @@ then calls your Perl code.  [FFI::Platypus::Bundle](https://metacpan.org/pod/FFI
 easy to ship that bit of C with your module.  See
 [issue #399](https://github.com/PerlFFI/FFI-Platypus/issues/399) for some
 discussion and an example.
+
+## Can I use Platypus with Perl threads (ithreads)?
+
+Yes, with some limits.  Everything described here is specific to a Perl
+built with threads; none of it applies to, or costs anything on, a Perl
+without them.
+
+- What a new thread can use
+
+    A new thread gets a copy of the [FFI::Platypus](https://metacpan.org/pod/FFI::Platypus) instances of its parent,
+    and can call the functions that its parent attached with
+    ["attach"](#attach).  The exceptions are functions with a custom type (see
+    ["custom\_type"](#custom_type)), which use Perl code that belongs to the thread that
+    attached them: calling one from another thread dies with a message saying
+    so.  Function objects (from ["function"](#function)) are not copied into a new
+    thread, and neither are the native callbacks of closures: create these in
+    the thread that uses them.  Types are parsed again as needed in the new
+    thread, but an alias made in the parent (with ["type"](#type)) is not available
+    until the new thread defines it again.  A thread can load libraries and
+    bundles, attach functions and define records (see
+    [FFI::Platypus::Record](https://metacpan.org/pod/FFI::Platypus::Record)) of its own.
+
+- What is kept when a thread exits
+
+    A function that a thread attached can still be called by the threads
+    that were created from it, even after the thread that attached it has
+    exited.  So, for as long as another thread that uses Platypus is alive,
+    some resources of a thread that exits are kept rather than freed, whether
+    or not any thread ever calls one of its functions:
+
+    - Libraries that the thread loaded are not unloaded.  This includes the
+    reference that a thread takes to a library it inherited from its parent
+    when it looks up a function in it.  (A library is unloaded when the
+    Platypus instance that loaded it is destroyed while its thread is still
+    running, which never happens to an instance with attached functions, as
+    they keep it alive.)
+    - The metadata of records defined in the thread, and the class names used
+    by `record` and `object` types, are not freed.
+    - The finalizers (`ffi_pl_bundle_fini`) of bundles that the thread loaded
+    are not run, and they are not run later either, not even when the program
+    exits.  If a finalizer releases resources outside of the process's memory
+    (for example removes temporary files, flushes or closes files or network
+    connections, or stops threads that the library started), they are not
+    released by that thread exiting.  Give such a library a function that you
+    can call yourself before the thread exits.
+    - The C structures of the functions and types of the thread that still
+    exist when it exits are not freed.  (The same is true when the program
+    exits, with or without threads.)
+
+    Also, with threads, a small record is kept for the lifetime of the process
+    for every interpreter that loads Platypus, which includes every thread
+    created after Platypus was loaded, even one that does not use it.  And
+    loading a bundle that has a finalizer keeps a function, and the Platypus
+    instance it was made with, for the lifetime of the process.
+
+    None of this is a problem for a program with a few long lived threads,
+    but it adds up in a program that keeps creating and destroying threads.
+
+- Recommendations
+
+    Load libraries and bundles, attach functions and define records once,
+    either in the main thread before any worker threads are created (the
+    workers can then call the attached functions, as long as they do not use
+    custom types), or once at the start of each worker.  Prefer a fixed pool
+    of long lived worker threads, given their work through a queue such as
+    [Thread::Queue](https://metacpan.org/pod/Thread::Queue), to creating a new thread for each piece of work.
 
 ## I get crashes or weird C++ exceptions when using more than one C++ library.
 
@@ -2744,6 +2820,8 @@ making significant changes to the Platypus Core.  For that I use
 
 - [https://github.com/Perl5-FFI/FFI-Performance](https://github.com/Perl5-FFI/FFI-Performance)
 
+\[version 2.17\]
+
 Where the `libffi` that Platypus is built with has reusable call plans
 (`ffi_call_plan_alloc` and friends, added in `libffi` 3.7), and `libffi`
 uses them to speed up calls (currently only on x86-64, other than
@@ -2761,6 +2839,9 @@ to download `libffi` and build it from source.  If you are including
 Platypus in a larger system (for example a Linux distribution) you
 only need to make sure to declare `pkg-config` or `pkgconf` and
 the development package for `libffi` as prereqs for this module.
+
+\[version 2.17\]
+
 On x86-64 (other than Windows), function calls are faster with a
 `libffi` that has reusable call plans (3.7 or later), which Platypus
 uses if it finds them when it is built.
