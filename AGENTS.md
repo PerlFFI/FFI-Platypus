@@ -84,3 +84,16 @@ use overload
 
 Choose boolean semantics appropriate to the object rather than relying on
 an implicit numeric or string conversion.
+
+## Commits
+
+Prefer small, focused commits that each do one thing over commits that
+do several things at once. For example, keep a fix, an unrelated
+cleanup and a documentation change in separate commits, so that each
+can be reviewed (and if needed reverted) on its own.
+
+When addressing review comments on a pull request, apply the fixes in at
+least one commit per review point, and say in the reply to each point
+which commit addresses it. Points may share a commit only when they are
+so tightly coupled that separating them would be awkward, such as two
+comments asking for changes to the same lines; say so in the replies.
