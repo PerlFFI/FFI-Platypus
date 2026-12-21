@@ -4,6 +4,10 @@ Revision history for {{$dist->name}}
   - FFI::Build on macOS now links C++ code with the C++ compiler when
     Perl's linker is configured as a full path, as with MacPorts' perl
     (gh#400).
+  - Probes for functions that the system does not have (such as strnlen
+    on older macOS) no longer crash, which brought up the macOS crash
+    reporter while building.  FFI::Probe::Runner now loads libraries
+    with RTLD_NOW by default (gh#400).
   - Tied arrays, tied elements and tied scalars passed as pointer or
     array arguments are now read with FETCH and written back with STORE.
     Values were lost, and opaque and string values could be passed stale

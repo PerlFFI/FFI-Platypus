@@ -118,4 +118,41 @@ subtest 'run pass' => sub {
 
 };
 
+# a library that uses a function that does not exist fails to load,
+# rather than the runner being killed by the dynamic linker when it is
+# called (gh#400)
+subtest 'run missing function' => sub {
+
+  my $dir = FFI::Temp->newdir( TEMPLATE => 'test-probe-XXXXXX' );
+
+  my $build = FFI::Build->new(
+    'frooble3',
+    verbose => 1,
+    dir => $dir,
+    buildname => "test-probe-$$-@{[ time ]}",
+    source => 'corpus/ffi_probe_runner/missing.c',
+    export => ['dlmain'],
+  );
+  my($out, $ok) = capture_merged {
+    eval { $build->build; 1 };
+  };
+  note $out;
+  cleanup("corpus/ffi_probe_runner/@{[ $build->buildname ]}");
+
+  # some platforms (Windows, for example) do not link a library with
+  # an undefined symbol at all
+  skip_all 'unable to build a library with an undefined symbol' unless $ok;
+
+  my $lib = $build->file->path;
+  note "lib=$lib";
+
+  my $res = $runner->run($lib);
+
+  is($res->signal, 0, 'not killed by a signal');
+  is($res->rv, 1, 'failed to load');
+  like($res->stderr, qr/error loading/);
+  ok(!$res->pass);
+
+};
+
 done_testing;
