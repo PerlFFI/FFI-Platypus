@@ -632,6 +632,34 @@ typedef struct _ffi_pl_long_double_slot {
     : *av_fetch(av, n, 1) )
 
 /*
+ * Sets sv with setter(sv, value), and then runs its set magic, as an
+ * assignment would: for a tied scalar, or a tied array element, this
+ * calls STORE (gh#448).  This is what sv_setiv_mg and friends do, but
+ * those are an extra function call, which costs more than the check of
+ * the flags, here, for a scalar without set magic.
+ */
+#define ffi_pl_sv_set_mg(setter, sv, value)                           \
+  STMT_START {                                                        \
+    SV *ffi_pl_set_sv_ = (sv);                                        \
+    setter(ffi_pl_set_sv_, value);                                    \
+    SvSETMAGIC(ffi_pl_set_sv_);                                       \
+  } STMT_END
+
+/*
+ * The same for a 64 bit integer.  Where IVs are not 64 bits sv_seti64
+ * and sv_setu64 (from perl_math_int64.h) already run set magic, and it
+ * must not be run twice, as for a tied variable that would call STORE
+ * twice.
+ */
+#ifdef HAVE_IV_IS_64
+#define ffi_pl_sv_seti64_mg(sv, i64) ffi_pl_sv_set_mg(sv_setiv, sv, i64)
+#define ffi_pl_sv_setu64_mg(sv, u64) ffi_pl_sv_set_mg(sv_setuv, sv, u64)
+#else
+#define ffi_pl_sv_seti64_mg(sv, i64) sv_seti64(sv, i64)
+#define ffi_pl_sv_setu64_mg(sv, u64) sv_setu64(sv, u64)
+#endif
+
+/*
  * Holds a reference to sv until the caller frees its temps (which it
  * also does if the call dies), as sv_2mortal(SvREFCNT_inc(sv)) would,
  * but without the function call.  Unlike sv_2mortal it does not set
