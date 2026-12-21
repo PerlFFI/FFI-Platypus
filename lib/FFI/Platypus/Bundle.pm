@@ -257,6 +257,9 @@ package that called C<bundle> from Perl space when the library was
 loaded.  B<CAVEAT>: if you attach any functions then this will
 never be called, because attaching functions locks the Platypus
 instance into memory along with the libraries which it is using.
+On a Perl with threads, it is not called for a bundle that is loaded
+by a thread that exits while another thread is still alive (see
+L<FFI::Platypus/"Can I use Platypus with Perl threads (ithreads)?">).
 
 =back
 

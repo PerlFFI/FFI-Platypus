@@ -176,6 +176,9 @@ pod_spelling_system:
     - version0
     - version1
     - irc
+    - finalizer
+    - finalizers
+    - ithreads
 
 pod_coverage:
   skip: 0
