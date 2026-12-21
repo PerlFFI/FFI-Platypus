@@ -1117,6 +1117,23 @@ A good example of a C library that uses this pattern, including
 inheritance is C<libarchive>. Platypus comes with a more extensive
 example in C<examples/archive.pl> that demonstrates this.
 
+Objects that are still alive when the program (or a thread) exits are
+destroyed in global destruction, in no particular order.  Platypus keeps
+the custom type and its handlers until then.  A handler that is a code
+reference, blessed or not, is kept as the subroutine that it refers to,
+which Platypus calls directly (an overloaded C<&{}> on a blessed code
+reference is not used), so an attached C<DESTROY> like the one above
+still works for them.
+
+This does not extend to other callable handlers, such as a blessed hash
+reference that overloads C<&{}>: early in global destruction perl sets
+references to objects to C<undef>, so such a handler may no longer be
+callable then.  Nor does it extend to anything else that the handlers
+use: as with any C<DESTROY> called in global destruction, it may already
+have been destroyed.  Use plain code references as the handlers of a
+type that is used from C<DESTROY>, and keep them to their arguments
+where you can.
+
 =head4 Example 3: Pointers with pack / unpack
 
 TODO

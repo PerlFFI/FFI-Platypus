@@ -72,3 +72,25 @@ ffi_pl_custom_perl_cb(SV *subref, SV *in_arg, int i, ffi_pl_arguments **current_
   FREETMPS;
   LEAVE;
 }
+
+/*
+ * The handler of a custom type, as the type keeps it: for a code reference
+ * the code itself, and anything else (a sub name, or an object that
+ * overloads &{}) as is, with a reference count taken; NULL if undef.
+ *
+ * In global destruction perl undefines the remaining references to
+ * objects, in no particular order, before it destroys the objects, which
+ * may still call an attached function that uses the type (from DESTROY,
+ * gh#453).  A reference to a blessed code reference would be one of those,
+ * but the code itself is not touched until the object is destroyed, and is
+ * still callable afterwards.
+ */
+SV *
+ffi_pl_custom_handler(SV *handler)
+{
+  if(!SvOK(handler))
+    return NULL;
+  if(SvROK(handler) && SvTYPE(SvRV(handler)) == SVt_PVCV)
+    handler = SvRV(handler);
+  return SvREFCNT_inc_simple_NN(handler);
+}

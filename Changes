@@ -1,6 +1,18 @@
 Revision history for {{$dist->name}}
 
 {{$NEXT}}
+  - The handlers of a custom type are no longer released in global
+    destruction, and a handler that is a code reference is kept as the
+    code itself, so that it is still there even if it is blessed.  An
+    attached function with a custom type, such as a native destructor
+    attached as DESTROY, called for an object destroyed in global
+    destruction could find its handlers gone, and its native code was
+    not called (with an error only under global warnings).  As a
+    result, a code reference handler is now always called directly,
+    even if it is blessed into a class that overloads &{}, whose
+    overload is no longer used.  Other callable handlers, such as a
+    blessed hash reference that overloads &{}, are kept as they are and
+    may still be gone in global destruction (gh#453).
   - Document using Platypus with Perl threads (ithreads): what a new
     thread can use, the resources that are kept when a thread exits
     while another is alive (including bundle finalizers that are never
