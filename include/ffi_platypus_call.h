@@ -947,16 +947,17 @@
                                */
                               ffi_pl_sv_set_mg(sv_setsv, ffi_pl_av_elem(av, n), &PL_sv_undef);
                             }
+                            /*
+                             * for an array, or (with api 2) an array
+                             * reference passed as a pointer (gh#448)
+                             */
+                            else if((type_code & (FFI_PL_BASE_MASK|FFI_PL_SIZE_MASK)) == FFI_PL_TYPE_OPAQUE)
+                            {
+                              ffi_pl_sv_set_mg(sv_setnv, ffi_pl_av_elem(av, n), PTR2IV( ((void**)ptr)[n]) );
+                            }
                             else
                             {
-                              switch(type_code) {
-                                case FFI_PL_TYPE_OPAQUE | FFI_PL_SHAPE_ARRAY:
-                                  ffi_pl_sv_set_mg(sv_setnv, ffi_pl_av_elem(av, n), PTR2IV( ((void**)ptr)[n]) );
-                                  break;
-                                case FFI_PL_TYPE_STRING | FFI_PL_SHAPE_ARRAY:
-                                  ffi_pl_sv_set_mg(sv_setpv, ffi_pl_av_elem(av, n), ((char**)ptr)[n] );
-                                  break;
-                              }
+                              ffi_pl_sv_set_mg(sv_setpv, ffi_pl_av_elem(av, n), ((char**)ptr)[n] );
                             }
                           }
                           break;

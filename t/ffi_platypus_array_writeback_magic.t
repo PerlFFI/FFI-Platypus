@@ -89,6 +89,32 @@ foreach my $how ('call', 'attach')
       is $$tied2, 'one', 'stored in the tied object';
     };
 
+    # opaque and string values that are not NULL, for arrays and for
+    # array references passed as pointers
+    foreach my $type ('opaque', 'string')
+    {
+      my $expected = $type eq 'opaque' ? [ 1, 2, 3 ] : [ 'zero', 'one', 'two' ];
+      my $c_function = $type eq 'opaque' ? 'array_writeback_pointers' : 'array_writeback_strings';
+
+      foreach my $name ("${type}[]", "${type}*")
+      {
+        my $code = $make->( $c_function => [ $name, 'size_t' ] => 'void' );
+
+        subtest "not NULL ($name)" => sub {
+          my @array = (undef) x 3;
+          $code->(\@array, 3);
+          is \@array, $expected, 'ordinary array';
+
+          tie my @array2, 'LogArray';
+          @array2 = (undef) x 3;
+          @LogArray::log = ();
+          $code->(\@array2, 3);
+          is \@array2, $expected, 'tied array';
+          is \@LogArray::log, [ map { "STORE $_ $expected->[$_]" } 0..2 ], 'STORE called for each element';
+        };
+      }
+    }
+
     foreach my $f ([ 'opaque[]', $null ], [ 'string[]', $null_s ])
     {
       my($name, $code) = @$f;

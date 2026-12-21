@@ -6,6 +6,8 @@ Revision history for {{$dist->name}}
     STORE, instead of being lost (gh#448).
   - Array elements that a C function sets to NULL are now set to undef,
     instead of becoming read-only (gh#448).
+  - Values that a C function writes to an opaque* or string* argument
+    passed an array reference are now copied back (gh#448).
   - Attached functions with a custom type, such as a native destructor
     attached as DESTROY, now work in global destruction.  Code reference
     handlers are now called directly, so an overloaded &{} on a blessed

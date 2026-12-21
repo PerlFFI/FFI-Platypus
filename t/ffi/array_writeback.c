@@ -30,3 +30,27 @@ array_writeback_null(void **a, size_t n, array_writeback_cb_t cb)
   for(i=0; i < n; i++)
     a[i] = NULL;
 }
+
+/*
+ * Sets the first n strings to "zero", "one", "two" and so on (up to
+ * "three", and again from "zero").
+ */
+EXTERN void
+array_writeback_strings(const char **a, size_t n)
+{
+  static const char *names[] = { "zero", "one", "two", "three" };
+  size_t i;
+  for(i=0; i < n; i++)
+    a[i] = names[i % 4];
+}
+
+/*
+ * Sets the first n pointers to 1, 2, 3 and so on.
+ */
+EXTERN void
+array_writeback_pointers(void **a, size_t n)
+{
+  size_t i;
+  for(i=0; i < n; i++)
+    a[i] = (void*)(i + 1);
+}
