@@ -3,6 +3,7 @@ use Cwd qw( abs_path );
 use FFI::Platypus;
 use FFI::Platypus::ShareConfig;
 use FFI::CheckLib;
+use Scalar::Util qw( weaken );
 
 # Where libffi speeds them up, functions are called through a reusable
 # libffi call plan, made when the function is created.  The experimental
@@ -149,14 +150,23 @@ subtest 'closure' => sub {
 };
 
 subtest 'free' => sub {
-  # functions and their plans are freed; this checks that creating and
-  # freeing many does not crash (ASan checks for leaks and double frees)
-  for (1..1000)
+  # functions and their plans are freed (ASan also checks for leaks and
+  # double frees); call only, as attach and sub_ref keep the function
+  my @kept;
+  for my $n (1..1000)
   {
-    my $f = $ffi->function( sint32_add => [ 'sint32', 'sint32' ] => 'sint32' );
-    $f->call(1, 2);
+    my($weak_ffi, $weak_f);
+    {
+      my $ffi = FFI::Platypus->new( api => 2, lib => [$libtest] );
+      my $f = $ffi->function( sint32_add => [ 'sint32', 'sint32' ] => 'sint32' );
+      push @kept, "$n: wrong result" unless $f->call($n, 2) == $n + 2;
+      weaken($weak_ffi = $ffi);
+      weaken($weak_f = $f);
+    }
+    push @kept, "$n: function" if defined $weak_f;
+    push @kept, "$n: platypus" if defined $weak_ffi;
   }
-  ok 1;
+  is \@kept, [], 'all freed';
 };
 
 done_testing;
