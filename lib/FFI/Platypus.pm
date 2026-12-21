@@ -2292,6 +2292,91 @@ easy to ship that bit of C with your module.  See
 L<issue #399|https://github.com/PerlFFI/FFI-Platypus/issues/399> for some
 discussion and an example.
 
+=head2 Can I use Platypus with Perl threads (ithreads)?
+
+Yes, with some limits.  Everything described here is specific to a Perl
+built with threads; none of it applies to, or costs anything on, a Perl
+without them.
+
+=over 4
+
+=item What a new thread can use
+
+A new thread gets a copy of the L<FFI::Platypus> instances of its parent,
+and can call the functions that its parent attached with
+L</attach>.  The exceptions are functions with a custom type (see
+L</custom_type>), which use Perl code that belongs to the thread that
+attached them: calling one from another thread dies with a message saying
+so.  Function objects (from L</function>) are not copied into a new
+thread, and neither are the native callbacks of closures: create these in
+the thread that uses them.  Types are parsed again as needed in the new
+thread, but an alias made in the parent (with L</type>) is not available
+until the new thread defines it again.  A thread can load libraries and
+bundles, attach functions and define records (see
+L<FFI::Platypus::Record>) of its own.
+
+=item What is kept when a thread exits
+
+A function that a thread attached can still be called by the threads
+that were created from it, even after the thread that attached it has
+exited.  So, for as long as another thread that uses Platypus is alive,
+some resources of a thread that exits are kept rather than freed, whether
+or not any thread ever calls one of its functions:
+
+=over 4
+
+=item *
+
+Libraries that the thread loaded are not unloaded.  This includes the
+reference that a thread takes to a library it inherited from its parent
+when it looks up a function in it.  (A library is unloaded when the
+Platypus instance that loaded it is destroyed while its thread is still
+running, which never happens to an instance with attached functions, as
+they keep it alive.)
+
+=item *
+
+The metadata of records defined in the thread, and the class names used
+by C<record> and C<object> types, are not freed.
+
+=item *
+
+The finalizers (C<ffi_pl_bundle_fini>) of bundles that the thread loaded
+are not run, and they are not run later either, not even when the program
+exits.  If a finalizer releases resources outside of the process's memory
+(for example removes temporary files, flushes or closes files or network
+connections, or stops threads that the library started), they are not
+released by that thread exiting.  Give such a library a function that you
+can call yourself before the thread exits.
+
+=item *
+
+The C structures of the functions and types of the thread that still
+exist when it exits are not freed.  (The same is true when the program
+exits, with or without threads.)
+
+=back
+
+Also, with threads, a small record is kept for the lifetime of the process
+for every interpreter that loads Platypus, which includes every thread
+created after Platypus was loaded, even one that does not use it.  And
+loading a bundle that has a finalizer keeps a function, and the Platypus
+instance it was made with, for the lifetime of the process.
+
+None of this is a problem for a program with a few long lived threads,
+but it adds up in a program that keeps creating and destroying threads.
+
+=item Recommendations
+
+Load libraries and bundles, attach functions and define records once,
+either in the main thread before any worker threads are created (the
+workers can then call the attached functions, as long as they do not use
+custom types), or once at the start of each worker.  Prefer a fixed pool
+of long lived worker threads, given their work through a queue such as
+L<Thread::Queue>, to creating a new thread for each piece of work.
+
+=back
+
 =head2 I get crashes or weird C++ exceptions when using more than one C++ library.
 
 Libraries written in C++ that statically link the C++ standard library

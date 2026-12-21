@@ -1,6 +1,10 @@
 Revision history for {{$dist->name}}
 
 {{$NEXT}}
+  - Document using Platypus with Perl threads (ithreads): what a new
+    thread can use, the resources that are kept when a thread exits
+    while another is alive (including bundle finalizers that are never
+    run), and recommended usage (gh#440).
   - A thread can now define records when the record module was loaded,
     and a record defined, by an interpreter that it was created from.
     The functions that FFI::Platypus::Record::Meta attaches no longer
