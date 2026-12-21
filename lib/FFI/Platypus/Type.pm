@@ -892,19 +892,18 @@ does not make sense and is not currently supported.
 What follows applies to fixed and variable length array arguments, and
 to array references passed as pointer arguments (with api 2 or higher).
 
-The array should be an ordinary Perl array, or a tied array.  Its
-elements can be anything that converts to the native type, including
-undefined values, missing elements, overloaded objects and tied
-scalars.  Arrays with other magic are not supported: passing one may
-work, but there is no guarantee that it will.
+The array should be an ordinary Perl array.  Its elements can be
+anything that converts to the native type, including undefined values,
+missing elements and overloaded objects.
 
 [version 2.17]
 
-The elements of a tied array, and tied elements of an ordinary array,
-are read with C<FETCH>, and the values that the C function wrote are
-copied back with C<STORE>, as an assignment to each element would.
-The same goes for a reference to a tied scalar passed as a pointer
-argument.
+Tied arrays, and tied elements of an ordinary array, are also
+supported: they are read with C<FETCH>, and the values that the C
+function wrote are copied back with C<STORE>, as an assignment to each
+element would.  The same goes for a reference to a tied scalar passed
+as a pointer argument.  Arrays with other magic are not supported:
+passing one may work, but there is no guarantee that it will.
 
 [version 2.17]
 
