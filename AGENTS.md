@@ -106,3 +106,21 @@ know: what changed in behavior, what was fixed, and anything they may
 need to do about it. Leave the details (how it was fixed, internals,
 tests) to the documentation, and to the pull request and issue,
 referring to them in `(gh#xxx)` notation, for example `(gh#453)`.
+
+## Version notes in the documentation
+
+Mark documentation of new features with the version that introduces
+them, in the `[version x.xx]` notation already used in the POD:
+
+- A new method, function, option or module gets `[version x.xx]` as a
+  paragraph of its own directly after its heading (or `=item`), before
+  its usage and description. See `ignore_not_found` and `api` in
+  `lib/FFI/Platypus.pm`.
+- A paragraph that describes a new feature or behavior of an existing
+  method gets `[version x.xx]` as a paragraph of its own directly
+  before it. See the code reference wrapper of `function` in
+  `lib/FFI/Platypus.pm`.
+
+Use the version of the first stable (non-development) release that
+will include the change, usually the one after the `version` in
+`dist.ini`. If it is not clear which version that will be, ask.
