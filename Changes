@@ -1,9 +1,10 @@
 Revision history for {{$dist->name}}
 
 {{$NEXT}}
-  - Values that a C function writes to a pointer or array argument are
-    now copied back to a tied array, tied element or tied scalar with
-    STORE, instead of being lost (gh#448).
+  - Tied arrays, tied elements and tied scalars passed as pointer or
+    array arguments are now read with FETCH and written back with STORE.
+    Values were lost, and opaque and string values could be passed stale
+    or as NULL (gh#448).
   - Array elements that a C function sets to NULL are now set to undef,
     instead of becoming read-only (gh#448).
   - Values that a C function writes to an opaque* or string* argument

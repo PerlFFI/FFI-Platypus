@@ -45,6 +45,60 @@ foreach my $how ('call', 'attach')
       is $sum->(\@array2, 3), 6, 'tied element';
     };
 
+    # opaque and string values are checked for definedness before they
+    # are converted, which has to look at the value that FETCH returns
+    # now, not at one that was fetched before
+    subtest 'opaque and string values are read with FETCH' => sub {
+      my $count   = $make->( array_writeback_count  => [ 'opaque[]', 'size_t' ] => 'int' );
+      my $strlen  = $make->( array_writeback_strlen => [ 'string[]', 'size_t' ] => 'int' );
+      my $count_p = $make->( array_writeback_count  => [ 'opaque*', 'size_t' ]  => 'int' );
+      my $count_s = $make->( array_writeback_count  => [ 'string*', 'size_t' ]  => 'int' );
+      my $strlen_p = $make->( array_writeback_strlen => [ 'string*', 'size_t' ]  => 'int' );
+      my $sum_p   = $make->( sint32_sum2            => [ 'sint32*', 'size_t' ]  => 'sint32' );
+
+      tie my @array, 'BackedArray', [ 5, 6 ];
+      is $count->(\@array, 2), 2, 'tied array (opaque[])';
+      tie my @array2, 'BackedArray', [ 'abc', 'de' ];
+      is $strlen->(\@array2, 2), 5, 'tied array (string[])';
+
+      # a value that was fetched before, and has changed since
+      foreach my $f ([ 'opaque[]', $count, 5, 1 ], [ 'string[]', $strlen, 'abc', 3 ])
+      {
+        my($name, $code, $value, $expected) = @$f;
+        my $backing;
+        my @array3 = (undef);
+        tie $array3[0], 'Backed', \$backing;
+        my $stale = $array3[0];
+        $backing = $value;
+        is $code->(\@array3, 1), $expected, "tied element, was undef ($name)";
+
+        $backing = $value;
+        $stale = $array3[0];
+        $backing = undef;
+        is $code->(\@array3, 1), 0, "tied element, now undef ($name)";
+      }
+
+      my $backing;
+      tie my $scalar, 'Backed', \$backing;
+      my $stale = $scalar;
+      $backing = 7;
+      $Backed::fetches = 0;
+      is $sum_p->(\$scalar, 1), 7, 'tied scalar, was undef (sint32*)';
+      is $Backed::fetches, 1, 'FETCH called once';
+
+      $stale = $scalar;
+      $backing = 'abc';
+      is $strlen_p->(\$scalar, 1), 3, 'tied scalar, was a number (string*)';
+
+      $stale = $scalar;
+      $backing = undef;
+      is $count_p->(\$scalar, 1), 0, 'tied scalar, now undef (opaque*)';
+      $backing = 'abc';
+      $stale = $scalar;
+      $backing = undef;
+      is $count_s->(\$scalar, 1), 0, 'tied scalar, now undef (string*)';
+    };
+
     foreach my $f ([ 'sint32[]', $fill ], [ 'sint32*', $fill_p ])
     {
       my($name, $code) = @$f;
@@ -278,3 +332,21 @@ use overload
   '${}'    => sub { $_[0]->{value} },
   'bool'   => sub { 1 },
   fallback => 1;
+
+package Backed;
+
+# a tied scalar whose value is kept in another variable, so that it can
+# change without STORE, and that counts the calls to FETCH
+our $fetches = 0;
+
+sub TIESCALAR { my($class, $ref) = @_; bless { ref => $ref }, $class }
+sub FETCH { $fetches++; ${ $_[0]->{ref} } }
+sub STORE { ${ $_[0]->{ref} } = $_[1] }
+
+package BackedArray;
+
+# a tied array whose values are kept in another array
+sub TIEARRAY { my($class, $ref) = @_; bless { ref => $ref }, $class }
+sub FETCHSIZE { scalar @{ $_[0]->{ref} } }
+sub FETCH { $_[0]->{ref}->[$_[1]] }
+sub STORE { $_[0]->{ref}->[$_[1]] = $_[2] }

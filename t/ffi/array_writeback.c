@@ -54,3 +54,31 @@ array_writeback_pointers(void **a, size_t n)
   for(i=0; i < n; i++)
     a[i] = (void*)(i + 1);
 }
+
+/*
+ * Returns how many of the first n pointers are not NULL.
+ */
+EXTERN int
+array_writeback_count(void **a, size_t n)
+{
+  size_t i;
+  int count = 0;
+  for(i=0; i < n; i++)
+    if(a[i] != NULL)
+      count++;
+  return count;
+}
+
+/*
+ * Returns the total length of the first n strings, skipping NULLs.
+ */
+EXTERN int
+array_writeback_strlen(const char **a, size_t n)
+{
+  size_t i;
+  int total = 0;
+  for(i=0; i < n; i++)
+    if(a[i] != NULL)
+      total += (int)strlen(a[i]);
+  return total;
+}

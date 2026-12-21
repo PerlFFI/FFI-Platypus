@@ -363,6 +363,8 @@
                   SV *arg2 = SvRV(arg);
                   if(SvTYPE(arg2) < SVt_PVAV && is_pointer)
                   {
+                    /* the value of a tied scalar, see ffi_pl_sv_fetched */
+                    arg2 = ffi_pl_sv_fetched(arg2);
                     switch(type_code & (FFI_PL_BASE_MASK|FFI_PL_SIZE_MASK))
                     {
                       case FFI_PL_TYPE_UINT8:
@@ -407,10 +409,7 @@
                         break;
                       case FFI_PL_TYPE_OPAQUE:
                         Newx_or_alloca(ptr, 1, void*);
-                        {
-                          SV *tmp = SvRV(arg);
-                          *((void**)ptr) = SvOK(tmp) ? INT2PTR(void *, SvIV(tmp)) : NULL;
-                        }
+                        *((void**)ptr) = SvOK(arg2) ? INT2PTR(void *, SvIV(arg2)) : NULL;
                         break;
 #ifdef FFI_PL_PROBE_LONGDOUBLE
                       case FFI_PL_TYPE_LONG_DOUBLE:
@@ -553,6 +552,7 @@
                         for(n=0; n<count; n++)
                         {
                           SV *sv = ffi_pl_av_elem(av, n);
+                          sv = ffi_pl_sv_fetched(sv);
                           ((void**)ptr)[n] = SvOK(sv) ? INT2PTR(void*, SvIV(sv)) : NULL;
                         }
                         break;
@@ -597,6 +597,7 @@
                         for(n=0; n<count; n++)
                         {
                           SV *sv = ffi_pl_av_elem(av, n);
+                          sv = ffi_pl_sv_fetched(sv);
                           if(SvOK(sv))
                           {
                             char *str;

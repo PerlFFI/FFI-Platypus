@@ -632,6 +632,18 @@ typedef struct _ffi_pl_long_double_slot {
     : *av_fetch(av, n, 1) )
 
 /*
+ * The value of sv, for code that checks whether it is defined (SvOK)
+ * before converting it.  SvOK does not run get magic, so for a scalar
+ * with get magic (a tied scalar, or an element of a tied array, which
+ * has no value until FETCH is called) it would look at a stale value.
+ * Such a scalar is copied, which runs FETCH once, and the copy is
+ * checked and converted; others are used as they are, for the cost of
+ * a flag test.  The copy is freed with the call's temps (gh#448).  sv
+ * is evaluated more than once.
+ */
+#define ffi_pl_sv_fetched(sv) (SvGMAGICAL(sv) ? sv_mortalcopy(sv) : (sv))
+
+/*
  * Sets sv with setter(sv, value), and then runs its set magic, as an
  * assignment would: for a tied scalar, or a tied array element, this
  * calls STORE (gh#448).  This is what sv_setiv_mg and friends do, but
