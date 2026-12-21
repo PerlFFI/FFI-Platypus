@@ -1117,6 +1117,15 @@ A good example of a C library that uses this pattern, including
 inheritance is C<libarchive>. Platypus comes with a more extensive
 example in C<examples/archive.pl> that demonstrates this.
 
+Objects that are still alive when the program (or a thread) exits are
+destroyed in global destruction, in no particular order.  Platypus keeps
+the custom type and its handlers until then, so an attached C<DESTROY>
+like the one above still works for them.  As with any C<DESTROY> called
+in global destruction, anything else that the handlers use may already
+have been destroyed: for example, references to objects are undefined by
+then.  Keep the handlers that such a function uses to their arguments
+where you can.
+
 =head4 Example 3: Pointers with pack / unpack
 
 TODO

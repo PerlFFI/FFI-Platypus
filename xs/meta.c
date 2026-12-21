@@ -52,6 +52,19 @@ ffi_pl_sizeof(ffi_pl_type *self)
   }
 }
 
+/*
+ * A custom type keeps a code reference handler as the code itself (see
+ * ffi_pl_custom_handler); return it here as a reference to a code
+ * reference, as before, the same shape as for other handlers.
+ */
+static SV *
+ffi_pl_meta_custom_handler(SV *handler)
+{
+  if(SvTYPE(handler) == SVt_PVCV)
+    return newRV_noinc(newRV_inc(handler));
+  return newRV_inc(handler);
+}
+
 HV *
 ffi_pl_get_type_meta(ffi_pl_type *self)
 {
@@ -150,13 +163,13 @@ ffi_pl_get_type_meta(ffi_pl_type *self)
       hv_store(meta, "type",          4, newSVpv("custom_perl",0),0);
 
       if(self->extra[0].custom_perl.perl_to_native != NULL)
-        hv_store(meta, "custom_perl_to_native", 18, newRV_inc((SV*)self->extra[0].custom_perl.perl_to_native), 0);
+        hv_store(meta, "custom_perl_to_native", 18, ffi_pl_meta_custom_handler(self->extra[0].custom_perl.perl_to_native), 0);
 
       if(self->extra[0].custom_perl.perl_to_native_post != NULL)
-        hv_store(meta, "custom_perl_to_native_post", 23, newRV_inc((SV*)self->extra[0].custom_perl.perl_to_native_post), 0);
+        hv_store(meta, "custom_perl_to_native_post", 23, ffi_pl_meta_custom_handler(self->extra[0].custom_perl.perl_to_native_post), 0);
 
       if(self->extra[0].custom_perl.native_to_perl != NULL)
-        hv_store(meta, "custom_native_to_perl", 18, newRV_inc((SV*)self->extra[0].custom_perl.native_to_perl), 0);
+        hv_store(meta, "custom_native_to_perl", 18, ffi_pl_meta_custom_handler(self->extra[0].custom_perl.native_to_perl), 0);
 
       if(self->type_code == (FFI_PL_TYPE_RECORD | FFI_PL_SHAPE_CUSTOM_PERL))
       {

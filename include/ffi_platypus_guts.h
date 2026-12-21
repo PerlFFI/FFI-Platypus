@@ -10,6 +10,7 @@ void ffi_pl_closure_add_data(SV *closure, ffi_pl_closure *closure_data);
 ffi_pl_closure *ffi_pl_closure_get_data(SV *closure, ffi_pl_type *type);
 SV*  ffi_pl_custom_perl(SV*,SV*,int,ffi_pl_arguments**,ffi_pl_arguments*);
 void ffi_pl_custom_perl_cb(SV *, SV*, int,ffi_pl_arguments**,ffi_pl_arguments*);
+SV  *ffi_pl_custom_handler(SV *);
 HV *ffi_pl_get_type_meta(ffi_pl_type *);
 size_t ffi_pl_sizeof(ffi_pl_type *);
 void ffi_pl_perl_to_complex_float(SV *sv, float *ptr);

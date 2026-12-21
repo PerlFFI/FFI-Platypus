@@ -171,9 +171,9 @@ _create_type_custom(self, basis, perl_to_native, native_to_perl, perl_to_native_
     }
 
     custom = &type->extra[0].custom_perl;
-    custom->perl_to_native = SvOK(perl_to_native) ? SvREFCNT_inc_simple_NN(perl_to_native) : NULL;
-    custom->perl_to_native_post = SvOK(perl_to_native_post) ? SvREFCNT_inc_simple_NN(perl_to_native_post) : NULL;
-    custom->native_to_perl = SvOK(native_to_perl) ? SvREFCNT_inc_simple_NN(native_to_perl) : NULL;
+    custom->perl_to_native = ffi_pl_custom_handler(perl_to_native);
+    custom->perl_to_native_post = ffi_pl_custom_handler(perl_to_native_post);
+    custom->native_to_perl = ffi_pl_custom_handler(native_to_perl);
     custom->argument_count = argument_count-1;
 
     RETVAL = type;

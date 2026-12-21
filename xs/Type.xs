@@ -308,12 +308,23 @@ DESTROY(self)
 
             custom = &self->extra[0].custom_perl;
 
-            if(custom->perl_to_native != NULL)
-              SvREFCNT_dec(custom->perl_to_native);
-            if(custom->perl_to_native_post != NULL)
-              SvREFCNT_dec(custom->perl_to_native_post);
-            if(custom->native_to_perl != NULL)
-              SvREFCNT_dec(custom->native_to_perl);
+            /*
+             * Not while the interpreter is being destroyed: perl destroys
+             * the remaining objects in no particular order then, so an
+             * object destroyed later may still call an attached function
+             * that uses this type (from its DESTROY, gh#453), which calls
+             * these handlers.  As with the type itself, which is not freed
+             * then either, they are left for perl to clean up.
+             */
+            if(!PL_dirty)
+            {
+              if(custom->perl_to_native != NULL)
+                SvREFCNT_dec(custom->perl_to_native);
+              if(custom->perl_to_native_post != NULL)
+                SvREFCNT_dec(custom->perl_to_native_post);
+              if(custom->native_to_perl != NULL)
+                SvREFCNT_dec(custom->native_to_perl);
+            }
             if(self->extra[0].record.class != NULL)
               FFI_PL_FREE_CLASS(self->extra[0].record.class);
           }
