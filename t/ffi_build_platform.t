@@ -47,6 +47,10 @@ subtest 'cxxld' => sub {
   is $cxxld->(darwin => 'env MACOSX_DEPLOYMENT_TARGET=10.3 /usr/bin/cc'), [ 'env', 'MACOSX_DEPLOYMENT_TARGET=10.3', 'c++' ], 'darwin: env /usr/bin/cc';
   is $cxxld->(darwin => '/usr/bin/clang'), [ 'c++' ], 'darwin: /usr/bin/clang';
 
+  # environment assignments and options are not the compiler
+  is $cxxld->(darwin => 'env CCACHE_CC=/usr/bin/cc /usr/bin/cc'), [ 'env', 'CCACHE_CC=/usr/bin/cc', 'c++' ], 'darwin: env assignment is kept';
+  is $cxxld->(darwin => '/usr/bin/cc -B/opt/local/bin/gcc'), [ 'c++', '-B/opt/local/bin/gcc' ], 'darwin: option is kept';
+
   is $cxxld->(darwin => '/usr/bin/ld'), [ '/usr/bin/ld' ], 'darwin: something else is kept';
   is $cxxld->(linux => '/usr/bin/cc'), [ 'c++' ], 'linux: the C++ compiler';
 };
