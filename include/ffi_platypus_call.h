@@ -35,6 +35,11 @@
     ffi_pl_heap_list *heap = NULL;
     SSize_t *argument_elements;
     SV **argument_arrays;
+    /*
+     * the values returned by custom type perl_to_native handlers for
+     * this call (see below), created with the first one
+     */
+    AV *custom_keepers = NULL;
 #ifdef FFI_PL_TEMP_STACK
     char *temp_stack = NULL;
     size_t temp_stack_used = 0;
@@ -120,7 +125,30 @@
           }
           continue;
         }
-        av_push(MY_CXT.custom_keepers, newRV_inc(arg));
+        /*
+         * The converted value (and so any string or pointer taken from
+         * it) has to live through the native call and the
+         * perl_to_native_post handlers.  The reference that
+         * ffi_pl_custom_perl returned is given to an array owned by
+         * this call, created with the first such value.  The array is
+         * emptied once the arguments have been handled after the native
+         * call.  The array itself is freed, with anything still in it,
+         * when the scope the call was made in is left, also if an
+         * exception unwinds past this call.  Either way each value is
+         * freed once, and a nested call (from a handler or a closure)
+         * only ever frees its own.
+         *
+         * This call does not open a scope of its own for this, as the
+         * call's heap list (see ffi_platypus.h) may be created after
+         * this and must not be freed when such a scope is left.  Calls
+         * without custom argument types never create the array.
+         */
+        if(custom_keepers == NULL)
+        {
+          custom_keepers = newAV();
+          SAVEFREESV(custom_keepers);
+        }
+        av_push(custom_keepers, arg);
         type_code ^= FFI_PL_SHAPE_CUSTOM_PERL;
       }
 
@@ -698,7 +726,6 @@
       if(custom_flag)
       {
         int max = self->argument_types[i]->extra[0].custom_perl.argument_count;
-        SvREFCNT_dec(arg);
         for(n=0; n < max; n++)
         {
           i++;
@@ -1046,11 +1073,6 @@
                       ffi_pl_custom_perl_cb(coderef, arg, i, &MY_CXT.current_argv, arguments);
                     }
                   }
-                  {
-                    SV *sv = av_pop(MY_CXT.custom_keepers);
-                    if(SvOK(sv))
-                      SvREFCNT_dec(sv);
-                  }
                 }
                 break;
 
@@ -1060,6 +1082,10 @@
         }
       }
     }
+
+    /* free the values held for custom argument types (see above) */
+    if(custom_keepers != NULL)
+      av_clear(custom_keepers);
 
     {
 
