@@ -234,17 +234,35 @@ call(self, ...)
     }
 
 IV
+_has_call_plan(self)
+    ffi_pl_function *self
+  CODE:
+    /*
+     * for tests: 1 if the function has a libffi call plan, 0 if it does
+     * not, or -1 if this build does not use them
+     */
+#ifdef FFI_PL_PROBE_CALLPLAN
+    RETVAL = self->call_plan != NULL ? 1 : 0;
+#else
+    RETVAL = -1;
+#endif
+  OUTPUT:
+    RETVAL
+
+SV *
 _call_plan_size(self)
     ffi_pl_function *self
   CODE:
     /*
-     * for tests: the number of bytes in the function's libffi call plan,
-     * 0 if it does not have one, or -1 if this build does not use them
+     * for diagnostics: the number of bytes in the function's libffi call
+     * plan, 0 if it does not have one, or undef if that is not known
+     * (no plans, or a libffi without ffi_call_plan_size)
      */
-#ifdef FFI_PL_PROBE_CALLPLAN
-    RETVAL = self->call_plan != NULL ? (IV) ffi_call_plan_size(self->call_plan) : 0;
+#if defined(FFI_PL_PROBE_CALLPLAN) && defined(FFI_PL_PROBE_CALLPLAN_SIZE)
+    RETVAL = newSVuv(self->call_plan != NULL ? (UV) ffi_call_plan_size(self->call_plan) : 0);
 #else
-    RETVAL = -1;
+    PERL_UNUSED_VAR(self);
+    RETVAL = newSV(0);
 #endif
   OUTPUT:
     RETVAL
@@ -325,8 +343,15 @@ _sub_ref(self, path_name)
 void
 DESTROY(self)
     ffi_pl_function *self
+  PREINIT:
+    SV *platypus;
   CODE:
-    SvREFCNT_dec(self->platypus_sv);
+    /*
+     * the CIF (and the plan, which needs the CIF) refer to types that the
+     * Platypus instance keeps, so they are freed before what may be the
+     * last reference to it is let go
+     */
+    platypus = (SV*) self->platypus_sv;
     if(!PL_dirty)
     {
 #ifdef FFI_PL_PROBE_CALLPLAN
@@ -336,6 +361,7 @@ DESTROY(self)
       FFI_PL_Safefree(self->ffi_cif.arg_types);
       FFI_PL_Safefree(self);
     }
+    SvREFCNT_dec(platypus);
 
 MODULE = FFI::Platypus PACKAGE = FFI::Platypus::Function::Wrapper
 

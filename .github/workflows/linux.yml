@@ -33,12 +33,20 @@ jobs:
           - tag: "5.40"
             env: FFI_PLATYPUS_PROBE_OVERRIDE=variadic=0
           - tag: "5.36-debug"
+          # libffi master has call plans: the tests fail if they are not used
           - tag: "5.40-ffimaster"
+            env: FFI_PLATYPUS_TEST_REQUIRE_CALL_PLAN=1
           - tag: "5.40-ffimaster"
-            env: FFI_PLATYPUS_DEBUG_NO_CALL_PLAN=1
+            env: FFI_PLATYPUS_TEST_REQUIRE_CALL_PLAN=1 FFI_PLATYPUS_DEBUG_NO_CALL_PLAN=1
           - tag: "5.40-longdouble"
           - tag: "5.40-quadmath"
           - tag: "5.40-threads"
+          # threads with call plans, from a libffi built by Alien::FFI.  It
+          # gets its own cache, so that the job above does not find this
+          # Alien::FFI and stop using the system libffi
+          - tag: "5.40-threads"
+            env: ALIEN_INSTALL_TYPE=share FFI_PLATYPUS_TEST_REQUIRE_CALL_PLAN=1
+            cache: "-alien-share"   # in the cache key, so that neither key is a prefix of the other
           - tag: "5.38"
           - tag: "5.36"
           - tag: "5.34"
@@ -80,9 +88,9 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.cip
-          key: ${{ runner.os }}-build-${{ steps.cache-key.outputs.key }}
+          key: ${{ runner.os }}-build${{ matrix.cip.cache }}-${{ steps.cache-key.outputs.key }}
           restore-keys: |
-            ${{ runner.os }}-build-${{ steps.cache-key.outputs.key }}
+            ${{ runner.os }}-build${{ matrix.cip.cache }}-${{ steps.cache-key.outputs.key }}
 
       - name: Start-Container
         run: |

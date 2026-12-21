@@ -58,9 +58,11 @@ Revision history for {{$dist->name}}
     function is created, where libffi has them (3.7 or later) and uses
     them to speed up calls (currently x86-64, other than Windows).  This
     is found by a probe when Platypus is built, and the build uses
-    ffi_call as before with an older libffi or on other platforms.  The
-    experimental FFI_PLATYPUS_DEBUG_NO_CALL_PLAN environment variable
-    turns plans off for functions created while it is set (gh#446)
+    ffi_call as before with an older libffi or on other platforms.
+    ffi_call_plan_size, which libffi 3.7.0 does not have, is probed for
+    separately and only used for diagnostics.  The experimental
+    FFI_PLATYPUS_DEBUG_NO_CALL_PLAN environment variable turns plans off
+    for functions created while it is set (gh#446)
 
 2.15_01   2026-12-18 04:12:30 -0700
   - Skip the walk over the arguments after the native call for

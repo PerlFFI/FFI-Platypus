@@ -17,6 +17,7 @@ my $probe = FFI::Platypus::ShareConfig->get('probe');
 my $built = $probe->{callplan} ? 1 : 0;
 my $off = $ENV{FFI_PLATYPUS_DEBUG_NO_CALL_PLAN} ? 1 : 0;
 note "built with call plans: $built";
+note "built with ffi_call_plan_size: @{[ $probe->{callplan_size} ? 1 : 0 ]}";
 note "call plans turned off: $off";
 
 # a function created with plans turned off
@@ -26,24 +27,42 @@ sub without_plan
   $ffi->function(@_);
 }
 
+# CI sets this for the builds that are meant to have plans, so that they
+# fail if plans are not found, rather than quietly test only ffi_call
+if($ENV{FFI_PLATYPUS_TEST_REQUIRE_CALL_PLAN})
+{
+  ok $built, 'built with call plans, as FFI_PLATYPUS_TEST_REQUIRE_CALL_PLAN requires';
+}
+
 subtest 'plan or not' => sub {
   my $f = $ffi->function( sint32_add => [ 'sint32', 'sint32' ] => 'sint32' );
-  if(!$built)
+  is $f->_has_call_plan, !$built ? -1 : $off ? 0 : 1, 'function made normally';
+
+  my $g = without_plan( sint32_add => [ 'sint32', 'sint32' ] => 'sint32' );
+  is $g->_has_call_plan, $built ? 0 : -1, 'no plan with FFI_PLATYPUS_DEBUG_NO_CALL_PLAN';
+  is $f->_has_call_plan, !$built ? -1 : $off ? 0 : 1, 'other functions keep theirs';
+};
+
+subtest 'plan size' => sub {
+  my $f = $ffi->function( sint32_add => [ 'sint32', 'sint32' ] => 'sint32' );
+  my $g = without_plan( sint32_add => [ 'sint32', 'sint32' ] => 'sint32' );
+  if($built && $probe->{callplan_size})
   {
-    is $f->_call_plan_size, -1, 'not built with call plans';
-  }
-  elsif($off)
-  {
-    is $f->_call_plan_size, 0, 'no plan, as they are turned off';
+    if($off)
+    {
+      is $f->_call_plan_size, 0, 'no plan';
+    }
+    else
+    {
+      cmp_ok $f->_call_plan_size, '>', 0, 'plan size';
+    }
+    is $g->_call_plan_size, 0, 'no plan';
   }
   else
   {
-    cmp_ok $f->_call_plan_size, '>', 0, 'has a plan';
+    is $f->_call_plan_size, undef, 'size not known';
+    is $g->_call_plan_size, undef, 'size not known';
   }
-
-  my $g = without_plan( sint32_add => [ 'sint32', 'sint32' ] => 'sint32' );
-  is $g->_call_plan_size, $built ? 0 : -1, 'no plan with FFI_PLATYPUS_DEBUG_NO_CALL_PLAN';
-  is $f->_call_plan_size, $built && !$off ? match qr/^[1-9]/ : $built ? 0 : -1, 'other functions keep theirs';
 };
 
 # each is: name, argument types, return type, arguments, expected result
