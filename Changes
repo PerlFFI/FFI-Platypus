@@ -1,146 +1,76 @@
 Revision history for {{$dist->name}}
 
 {{$NEXT}}
-  - The handlers of a custom type are no longer released in global
-    destruction, and a handler that is a code reference is kept as the
-    code itself, so that it is still there even if it is blessed.  An
-    attached function with a custom type, such as a native destructor
-    attached as DESTROY, called for an object destroyed in global
-    destruction could find its handlers gone, and its native code was
-    not called (with an error only under global warnings).  As a
-    result, a code reference handler is now always called directly,
-    even if it is blessed into a class that overloads &{}, whose
-    overload is no longer used.  Other callable handlers, such as a
-    blessed hash reference that overloads &{}, are kept as they are and
-    may still be gone in global destruction (gh#453).
+  - Attached functions with a custom type, such as a native destructor
+    attached as DESTROY, now work in global destruction.  Code reference
+    handlers are now called directly, so an overloaded &{} on a blessed
+    code reference is no longer used (gh#453).
   - Document using Platypus with Perl threads (ithreads): what a new
     thread can use, the resources that are kept when a thread exits
     while another is alive (including bundle finalizers that are never
     run), and recommended usage (gh#440).
-  - A thread can now define records when the record module was loaded,
-    and a record defined, by an interpreter that it was created from.
-    The functions that FFI::Platypus::Record::Meta attaches no longer
-    use a custom type, which only the thread that attached them may
-    call (gh#441).
-  - Class names of record and object types are no longer freed in
-    global destruction, as an attached function that uses one may still
-    be called by the DESTROY of an object that is destroyed later, such
-    as the metadata of a record (gh#441).
-  - The values returned by custom type perl_to_native handlers are now
-    held by the call that converted them rather than in a list shared by
-    the interpreter (@FFI::Platypus::keep, which is gone).  They were
-    kept forever if an exception unwound out of the call, and a custom
-    type that fills its native arguments itself and returns no value
-    released a value held by another call, such as an enclosing call
-    from a handler or closure (gh#424).
+  - A thread can now define records when FFI::Platypus::Record was
+    loaded, and a record defined, by its parent (gh#441).
+  - Attached functions with record or object types, such as the
+    metadata of a record, now work in global destruction (gh#441).
+  - Values returned by custom type perl_to_native handlers are no longer
+    leaked when a call dies, or released while an enclosing call still
+    uses them.  @FFI::Platypus::keep has been removed (gh#424).
 
 2.16_01   2026-12-20 19:35:48 -0700
-  - Make type, function and FFI::Platypus objects safe under ithreads.
-    A thread no longer gets copies of the type and function objects of
-    its parent, or frees the C structures or closes the libraries that
-    it inherited from it, which caused a double free and a corrupted
-    reference count (gh#417).  Types that are cached or aliased in the
-    parent are parsed again in the child, except for aliases, which
-    are reported as unavailable.  An attached function with custom
-    types croaks when called from another thread, including after the
-    thread that attached it has exited.  While another thread exists a
-    thread that is being destroyed leaves the libraries, class names,
-    record metadata and bundle finalizers that its attached functions use
-    alone, as a thread descended from it may still call them.  What they
-    use is allocated from perl's shared heap, as on Windows each thread
-    has its own heap which goes away with it (gh#439).  Ownership
-    is tracked with an id that is never reused.  None of this is built or
-    run on a perl without threads
-  - Put small native array arguments and copies of string arguments
-    on the stack (when alloca is available), up to 1024 bytes for
-    each call, instead of on the heap (gh#431).  Larger ones are
-    allocated on the heap.  Copies of string arguments were
-    previously put on the stack however large they were, which
-    crashed with a very large string.
-  - Free temporary argument buffers only after the return value has
-    been converted, when the return value is read through a pointer
-    that may point into one of them (gh#431)
-  - FFI::Platypus::Type::PointerSizeBuffer no longer reads freed memory
-    when the same scalar is passed for more than one buffer argument,
-    and no longer copies another call's buffer into the scalar after a
-    call that died part way through (gh#444).  An undefined or missing
-    argument is passed as NULL with a size of zero, without warnings,
-    and no longer dies with "Modification of a read-only value".
-  - Pointer and array arguments that are copied back to Perl after the
-    call are no longer copied back past the end of their native buffer
-    (writing stack or heap memory into the Perl array) if Perl code that
-    runs during the call grew the array or pointed its reference at a
-    larger array.  This can be overloading, magic or a tied element as
-    the arguments are converted, or a closure called by the native
-    function.  At most as many elements as the native buffer holds are
-    copied back (gh#432)
+  - Type, function and FFI::Platypus objects are now safe under
+    ithreads, fixing double frees when threads are created (gh#417,
+    gh#439).  Type aliases are not available in a new thread, and
+    attached functions with custom types croak when called from another
+    thread.  A perl without threads is not affected.
+  - Small array arguments and copies of string arguments are now put on
+    the stack, up to 1024 bytes per call.  A very large string argument
+    no longer crashes (gh#431).
+  - Fixed reading freed memory when a return value points into a
+    temporary argument buffer (gh#431)
+  - FFI::Platypus::Type::PointerSizeBuffer: fixed reading freed memory
+    when one scalar is passed for more than one buffer, and stale data
+    after a call dies.  An undefined or missing argument is now passed
+    as NULL with a size of zero (gh#444).
+  - Pointer and array arguments are no longer copied back past the end
+    of their native buffer if Perl code that runs during the call (such
+    as a closure or overloading) grows the array (gh#432)
   - With api 2, a reference to a hash, code or other non-scalar is now
     passed to a pointer argument as NULL with a warning, as with older
     api levels.  It was treated as an array, which crashed (gh#432)
-  - Read and write the elements of an ordinary array argument directly,
-    instead of with a call to av_fetch for each element, and convert
-    unsigned integer elements without a function call.  Tied and other
-    magical arrays, holes and elements past the end still go through
-    av_fetch, so behave as before (gh#432)
-  - An array passed as an argument is kept until the call is done, so
-    that Perl code that runs while it is converted or copied back (an
-    overloaded element, or a destructor run by replacing an element) no
-    longer frees it while it is in use if that code drops the last
-    reference to it.  Tied and other magical arrays are documented as not
-    supported for array arguments (gh#432)
-  - Call functions through a reusable libffi call plan, made when the
-    function is created, where libffi has them (3.7 or later) and uses
-    them to speed up calls (currently x86-64, other than Windows).  This
-    is found by a probe when Platypus is built, and the build uses
-    ffi_call as before with an older libffi or on other platforms.
-    ffi_call_plan_size, which libffi 3.7.0 does not have, is probed for
-    separately and only used for diagnostics.  The experimental
-    FFI_PLATYPUS_DEBUG_NO_CALL_PLAN environment variable turns plans off
-    for functions created while it is set (gh#446)
+  - Faster conversion of array arguments (gh#432)
+  - Fixed a crash if Perl code that runs during a call frees an array
+    argument.  Tied and other magical arrays are not supported as array
+    arguments (gh#432)
+  - Faster calls with libffi 3.7 or later on platforms where it
+    supports call plans (currently x86-64, other than Windows).  The
+    experimental FFI_PLATYPUS_DEBUG_NO_CALL_PLAN environment variable
+    turns this off (gh#446)
 
 2.15_01   2026-12-18 04:12:30 -0700
-  - Skip the walk over the arguments after the native call for
-    functions whose arguments need no post-call work (gh#429)
-  - Look up the native function pointer for a closure object in C
-    instead of calling into Perl, making calls that pass a closure
-    much faster
-  - Allocate the per-call argument buffer on the stack (when alloca
-    is available) instead of with two heap allocations, speeding up
-    calls to attached and non-attached functions
+  - Faster calls to functions whose arguments need no work after the
+    call (gh#429)
+  - Much faster calls that pass a closure
+  - Faster calls to attached and non-attached functions
   - The FFI::Platypus::API argument accessors are now only usable
-    while a custom type handler is running.  Previously, if a call
-    died part way through (in a custom type handler, or while
-    converting an argument), they could be left pointing at that
-    call's arguments; and a handler that made another FFI call
-    could no longer reach its own arguments afterwards
-  - Return integer and floating point values through the XSUB's
-    target SV instead of a new mortal SV on every call, speeding
-    up calls that return numbers
-  - Free the temporary heap allocations of a call (argument arrays,
-    and when alloca is not used the argument buffer and other
-    temporaries) when an exception unwinds out of the call, for
-    example from a custom type handler or from converting an
-    argument.  Previously these were leaked (gh#425)
-  - Build array return values in place instead of through a
-    temporary buffer, which could leak if converting the elements
-    failed, and which made returning arrays slower
+    while a custom type handler is running, and keep working in a
+    handler that makes another FFI call
+  - Faster calls that return numbers
+  - Fixed memory leaks when an exception unwinds out of a call, for
+    example from a custom type handler (gh#425)
+  - Faster calls that return arrays, and fixed a leak if converting
+    the elements fails
 
 2.14_01   2026-10-21 10:37:10 -0600
   - Added FAQ entry about crashes when loading more than one
     C++ library that statically links libstdc++ (gh#393)
-  - Fixed test suite failures under a hardened-runtime Perl (such as
-    Apple's system Perl on macOS) where dlopen refuses a relative
-    path, by resolving the test library path to an absolute path
-    (gh#409)
-  - Closures called from a thread that was not created by Perl
-    (for example a thread created by the C library) now abort with
-    a diagnostic pointing to the FAQ instead of crashing or silently
-    using the interpreter from two threads at once.  Added a FAQ
-    entry describing this limitation and the usual workaround
-    (gh#399, gh#416)
-  - Fixed double free during global destruction when a Perl thread
-    is created while a closure exists, since the closure's C data
-    was being cloned into the child thread (gh#416)
+  - Fixed test suite failures under a hardened-runtime Perl, such as
+    Apple's system Perl on macOS (gh#409)
+  - Closures called from a thread that was not created by Perl now
+    abort with a diagnostic instead of crashing.  See the new FAQ entry
+    for the usual workaround (gh#399, gh#416)
+  - Fixed a double free in global destruction when a Perl thread is
+    created while a closure exists (gh#416)
 
 2.12      2026-09-11 15:02:01 -0600
   - Added FFI::Platypus::Buffer::raw_scalar which allocates an

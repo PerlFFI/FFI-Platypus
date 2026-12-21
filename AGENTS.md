@@ -84,3 +84,43 @@ use overload
 
 Choose boolean semantics appropriate to the object rather than relying on
 an implicit numeric or string conversion.
+
+## Commits
+
+Prefer small, focused commits that each do one thing over commits that
+do several things at once. For example, keep a fix, an unrelated
+cleanup and a documentation change in separate commits, so that each
+can be reviewed (and if needed reverted) on its own.
+
+When addressing review comments on a pull request, apply the fixes in at
+least one commit per review point, and say in the reply to each point
+which commit addresses it. Points may share a commit only when they are
+so tightly coupled that separating them would be awkward, such as two
+comments asking for changes to the same lines; say so in the replies.
+
+## Changes file
+
+Entries in `Changes` do not need to be exhaustive. Keep each one short,
+1 to 5 lines at most, and focused on what a user of Platypus needs to
+know: what changed in behavior, what was fixed, and anything they may
+need to do about it. Leave the details (how it was fixed, internals,
+tests) to the documentation, and to the pull request and issue,
+referring to them in `(gh#xxx)` notation, for example `(gh#453)`.
+
+## Version notes in the documentation
+
+Mark documentation of new features with the version that introduces
+them, in the `[version x.xx]` notation already used in the POD:
+
+- A new method, function, option or module gets `[version x.xx]` as a
+  paragraph of its own directly after its heading (or `=item`), before
+  its usage and description. See `ignore_not_found` and `api` in
+  `lib/FFI/Platypus.pm`.
+- A paragraph that describes a new feature or behavior of an existing
+  method gets `[version x.xx]` as a paragraph of its own directly
+  before it. See the code reference wrapper of `function` in
+  `lib/FFI/Platypus.pm`.
+
+Use the version of the first stable (non-development) release that
+will include the change, usually the one after the `version` in
+`dist.ini`. If it is not clear which version that will be, ask.
