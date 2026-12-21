@@ -240,6 +240,10 @@ typedef struct _ffi_pl_function {
    */
   int has_argument_out;
   ffi_cif ffi_cif;
+#ifdef FFI_PL_PROBE_CALLPLAN
+  /* a reusable libffi call plan for ffi_cif, or NULL to use ffi_call */
+  ffi_call_plan *call_plan;
+#endif
   ffi_pl_type *return_type;
 #ifdef USE_ITHREADS
   UV owner;       /* id of the interpreter that created this function, see ffi_pl_interpreter_id */
@@ -247,6 +251,25 @@ typedef struct _ffi_pl_function {
 #endif
   ffi_pl_type *argument_types[0];
 } ffi_pl_function;
+
+/*
+ * Calls the function self with libffi: through its call plan if it has
+ * one, which on targets where libffi accelerates plans skips the work
+ * ffi_call repeats on every call to place the arguments, and otherwise
+ * with ffi_call.
+ */
+#ifdef FFI_PL_PROBE_CALLPLAN
+#define FFI_PL_CALL(self, rvalue, avalue)                                  \
+  STMT_START {                                                             \
+    if((self)->call_plan != NULL)                                          \
+      ffi_call_plan_invoke((self)->call_plan, (self)->address, rvalue, avalue); \
+    else                                                                   \
+      ffi_call(&(self)->ffi_cif, (self)->address, rvalue, avalue);         \
+  } STMT_END
+#else
+#define FFI_PL_CALL(self, rvalue, avalue)                                  \
+  ffi_call(&(self)->ffi_cif, (self)->address, rvalue, avalue)
+#endif
 
 /*
  * Under ithreads an attached function can be called from a child thread,
