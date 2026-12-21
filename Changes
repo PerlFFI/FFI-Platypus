@@ -1,6 +1,8 @@
 Revision history for {{$dist->name}}
 
 {{$NEXT}}
+
+2.16_01   2026-12-20 19:35:48 -0700
   - Make type, function and FFI::Platypus objects safe under ithreads.
     A thread no longer gets copies of the type and function objects of
     its parent, or frees the C structures or closes the libraries that
