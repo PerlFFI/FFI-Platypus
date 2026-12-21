@@ -97,7 +97,7 @@ foreach my $blessed (0, 1)
         $ffi->custom_type( gd_t => {
           native_type         => 'opaque',
           perl_to_native      => main::handler(sub { ${$_[0]} }),
-          perl_to_native_post => main::handler(sub { $main::post++ }),
+          perl_to_native_post => main::handler(sub { print "post $main::phase\n" }),
           native_to_perl      => main::handler(sub { defined $_[0] ? bless \(my $ptr = $_[0]), 'GdObj' : undef }),
         });
         $ffi->attach( [ new => '_new' ] => [ 'int' ] => 'gd_t' );
@@ -113,6 +113,7 @@ foreach my $blessed (0, 1)
         sub DESTROY
         {
           my($self) = @_;
+          local $main::phase = 'late';
           my $obj = GdObj::_new($self->{id});
           print "late @{[ $obj->id ]}\n";
         }
@@ -123,7 +124,8 @@ foreach my $blessed (0, 1)
       # about things that are not being tested here)
       $^W = 1;
       $| = 1;
-      our $post = 0;
+      # where the post handler is called from
+      our $phase = 'before';
 
       # one that is destroyed before the program exits
       {
@@ -136,13 +138,23 @@ foreach my $blessed (0, 1)
       my $lexical = GdObj::_new(6);
       our @late = map { GdLate->new($_) } 101..103;
       print "ok\n";
+      $phase = 'after';
 PERL
 
     is $exit, 0, 'exit status';
     is $err, '', 'no errors or warnings in global destruction';
     is [ sort grep { /^freed/ } split /\n/, $out ], [ sort map { "freed $_" } 0..6, 101..103 ], 'each native destructor ran once';
     is [ sort grep { /^late/ } split /\n/, $out ], [ map { "late $_" } 101..103 ], 'objects made and used in global destruction';
-    like $out, qr/^id 0\nfreed 0\n/, 'destroyed before the exit';
+
+    # the post handler runs after each call that takes a gd_t: id and
+    # free for object 0 before the exit, free for objects 1..6 after it,
+    # and id and free for each object that GdLate makes
+    my %post;
+    $post{$_}++ for grep { /^post/ } split /\n/, $out;
+    is \%post, { 'post before' => 2, 'post after' => 6, 'post late' => 6 }, 'post handler calls';
+
+    my @lines = grep { !/^post/ } split /\n/, $out;
+    is [ @lines[0,1] ], [ 'id 0', 'freed 0' ], 'destroyed before the exit';
     is [ grep { $_ eq 'ok' } split /\n/, $out ], [ 'ok' ], 'program ran to the end';
   };
 }

@@ -546,6 +546,12 @@ sub type
 
 Define a custom type.  See L<FFI::Platypus::Type#Custom-Types> for details.
 
+When a handler is a code reference, Platypus keeps and calls the
+subroutine that it refers to directly, even if the reference is blessed
+into a class that overloads C<&{}>: that overload is not used.  Other
+handlers, such as an object (that is not a code reference) that
+overloads C<&{}>, are called as they are.
+
 =cut
 
 sub custom_type
