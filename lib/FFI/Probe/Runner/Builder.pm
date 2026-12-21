@@ -391,6 +391,7 @@ typedef void * dlib;
 #elif defined _WIN32
 
 #define RTLD_LAZY 0
+#define RTLD_NOW 0
 typedef HMODULE dlib;
 
 dlib
@@ -453,7 +454,13 @@ main(int argc, char **argv)
   dlargv = malloc(sizeof(char*)*(argc-2));
   dlargv[0] = argv[0];
   filename = argv[1];
-  flags = !strcmp(argv[2], "-") ? RTLD_LAZY : atoi(argv[2]);
+  /*
+   * RTLD_NOW, so that a library that uses a function that does not
+   * exist fails to load, rather than the process being killed by the
+   * dynamic linker when the function is called, which on macOS also
+   * brings up the crash reporter (gh#400).
+   */
+  flags = !strcmp(argv[2], "-") ? RTLD_NOW : atoi(argv[2]);
   for(n=3; n<argc; n++)
     dlargv[n-2] = argv[n];
 

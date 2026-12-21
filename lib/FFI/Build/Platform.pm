@@ -257,8 +257,11 @@ sub cxxld
 
   if($self->osname eq 'darwin')
   {
+    # the C compiler in ld can be a full path, as in
+    # "env MACOSX_DEPLOYMENT_TARGET=10.3 /usr/bin/cc" (gh#400), but
+    # environment assignments and options are left as they are
     my @cxx = @{ $self->cxx };
-    return [map { /^(cc|clang|gcc)$/ ? @cxx : $_ } @{ $self->ld }];
+    return [map { !/=/ && !/^-/ && m{^(?:.*/)?(?:cc|clang|gcc)$} ? @cxx : $_ } @{ $self->ld }];
   }
   else
   {
