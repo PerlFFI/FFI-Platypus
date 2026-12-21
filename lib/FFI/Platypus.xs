@@ -16,7 +16,6 @@ typedef struct {
    *  2 attempted load, but errored
    */
   int loaded_math_longdouble;
-  AV* custom_keepers;
   /*
    * number of temporary heap allocations (see ffi_pl_heap_list in
    * ffi_platypus.h) and lists of them that have not yet been freed.
@@ -274,7 +273,6 @@ BOOT:
   MY_CXT_INIT;
   MY_CXT.current_argv           = NULL;
   MY_CXT.loaded_math_longdouble = 0;
-  MY_CXT.custom_keepers         = get_av("FFI::Platypus::keep", GV_ADD);
   MY_CXT.heap_live              = 0;
   MY_CXT.heap_lists_live        = 0;
   PERL_MATH_INT64_LOAD_OR_CROAK;
@@ -315,7 +313,6 @@ CLONE(...)
     MY_CXT.id_interpreter         = NULL;
     MY_CXT.exit_record            = NULL;
 #endif
-    MY_CXT.custom_keepers         = get_av("FFI::Platypus::keep", GV_ADD);
     MY_CXT.heap_live              = 0;
     MY_CXT.heap_lists_live        = 0;
 #ifdef USE_ITHREADS

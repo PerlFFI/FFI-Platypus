@@ -1,6 +1,13 @@
 Revision history for {{$dist->name}}
 
 {{$NEXT}}
+  - The values returned by custom type perl_to_native handlers are now
+    held by the call that converted them rather than in a list shared by
+    the interpreter (@FFI::Platypus::keep, which is gone).  They were
+    kept forever if an exception unwound out of the call, and a custom
+    type that fills its native arguments itself and returns no value
+    released a value held by another call, such as an enclosing call
+    from a handler or closure (gh#424).
 
 2.16_01   2026-12-20 19:35:48 -0700
   - Make type, function and FFI::Platypus objects safe under ithreads.
