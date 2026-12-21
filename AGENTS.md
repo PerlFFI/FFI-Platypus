@@ -30,6 +30,18 @@ or provided by `include/ppport.h`.
 If a change genuinely needs a newer Perl, stop and ask rather than raising
 the requirement.
 
+## Optional local CI reproduction with cip
+
+If `cip` is installed locally, agents may use it to reproduce Linux CI
+failures or to test against older versions of Perl that are not otherwise
+installed locally. Look for `cip` on the `PATH` or check for a local
+checkout in `~/dev/cip`.
+
+Use the relevant Linux CI configuration and Perl version when reproducing
+a failure, and report the configuration and test results in the PR.
+Using `cip` is optional; it is not a prerequisite for developing or
+contributing to Platypus.
+
 ## Required pre-PR Perl::Critic check
 
 Before opening a pull request or pushing a revision to an existing pull
