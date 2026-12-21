@@ -363,6 +363,8 @@
                   SV *arg2 = SvRV(arg);
                   if(SvTYPE(arg2) < SVt_PVAV && is_pointer)
                   {
+                    /* the value of a tied scalar, see ffi_pl_sv_fetched */
+                    arg2 = ffi_pl_sv_fetched(arg2);
                     switch(type_code & (FFI_PL_BASE_MASK|FFI_PL_SIZE_MASK))
                     {
                       case FFI_PL_TYPE_UINT8:
@@ -407,10 +409,7 @@
                         break;
                       case FFI_PL_TYPE_OPAQUE:
                         Newx_or_alloca(ptr, 1, void*);
-                        {
-                          SV *tmp = SvRV(arg);
-                          *((void**)ptr) = SvOK(tmp) ? INT2PTR(void *, SvIV(tmp)) : NULL;
-                        }
+                        *((void**)ptr) = SvOK(arg2) ? INT2PTR(void *, SvIV(arg2)) : NULL;
                         break;
 #ifdef FFI_PL_PROBE_LONGDOUBLE
                       case FFI_PL_TYPE_LONG_DOUBLE:
@@ -553,6 +552,7 @@
                         for(n=0; n<count; n++)
                         {
                           SV *sv = ffi_pl_av_elem(av, n);
+                          sv = ffi_pl_sv_fetched(sv);
                           ((void**)ptr)[n] = SvOK(sv) ? INT2PTR(void*, SvIV(sv)) : NULL;
                         }
                         break;
@@ -597,6 +597,7 @@
                         for(n=0; n<count; n++)
                         {
                           SV *sv = ffi_pl_av_elem(av, n);
+                          sv = ffi_pl_sv_fetched(sv);
                           if(SvOK(sv))
                           {
                             char *str;
@@ -834,6 +835,12 @@
 
 /*
  * ARGUMENT OUT - POINTER & ARRAY TYPES
+ *
+ * Values are set with ffi_pl_sv_set_mg (or followed by SvSETMAGIC), which
+ * runs set magic as an assignment would, so that STORE is called for a tied
+ * array, a tied element or a tied scalar (gh#448).  STORE can run any
+ * Perl code, which can change, resize or drop the array: it is held
+ * until the call is done, and each element is fetched afresh.
  */
 
               case FFI_PL_SHAPE_POINTER:
@@ -873,59 +880,59 @@
                         case FFI_PL_TYPE_UINT8:
                           for(n=0; n<count; n++)
                           {
-                            sv_setiv(ffi_pl_av_elem(av, n), ((uint8_t*)ptr)[n]); /* always fits, see sv_setuv */
+                            ffi_pl_sv_set_mg(sv_setiv, ffi_pl_av_elem(av, n), ((uint8_t*)ptr)[n]); /* always fits, see sv_setuv */
                           }
                           break;
                         case FFI_PL_TYPE_SINT8:
                           for(n=0; n<count; n++)
                           {
-                            sv_setiv(ffi_pl_av_elem(av, n), ((int8_t*)ptr)[n]);
+                            ffi_pl_sv_set_mg(sv_setiv, ffi_pl_av_elem(av, n), ((int8_t*)ptr)[n]);
                           }
                           break;
                         case FFI_PL_TYPE_UINT16:
                           for(n=0; n<count; n++)
                           {
-                            sv_setiv(ffi_pl_av_elem(av, n), ((uint16_t*)ptr)[n]); /* always fits, see sv_setuv */
+                            ffi_pl_sv_set_mg(sv_setiv, ffi_pl_av_elem(av, n), ((uint16_t*)ptr)[n]); /* always fits, see sv_setuv */
                           }
                           break;
                         case FFI_PL_TYPE_SINT16:
                           for(n=0; n<count; n++)
                           {
-                            sv_setiv(ffi_pl_av_elem(av, n), ((int16_t*)ptr)[n]);
+                            ffi_pl_sv_set_mg(sv_setiv, ffi_pl_av_elem(av, n), ((int16_t*)ptr)[n]);
                           }
                           break;
                         case FFI_PL_TYPE_UINT32:
                           for(n=0; n<count; n++)
                           {
 #if IVSIZE >= 8
-                            sv_setiv(ffi_pl_av_elem(av, n), ((uint32_t*)ptr)[n]); /* always fits, see sv_setuv */
+                            ffi_pl_sv_set_mg(sv_setiv, ffi_pl_av_elem(av, n), ((uint32_t*)ptr)[n]); /* always fits, see sv_setuv */
 #else
-                            sv_setuv(ffi_pl_av_elem(av, n), ((uint32_t*)ptr)[n]);
+                            ffi_pl_sv_set_mg(sv_setuv, ffi_pl_av_elem(av, n), ((uint32_t*)ptr)[n]);
 #endif
                           }
                           break;
                         case FFI_PL_TYPE_SINT32:
                           for(n=0; n<count; n++)
                           {
-                            sv_setiv(ffi_pl_av_elem(av, n), ((int32_t*)ptr)[n]);
+                            ffi_pl_sv_set_mg(sv_setiv, ffi_pl_av_elem(av, n), ((int32_t*)ptr)[n]);
                           }
                           break;
                         case FFI_PL_TYPE_UINT64:
                           for(n=0; n<count; n++)
                           {
-                            sv_setu64(ffi_pl_av_elem(av, n), ((uint64_t*)ptr)[n]);
+                            ffi_pl_sv_setu64_mg(ffi_pl_av_elem(av, n), ((uint64_t*)ptr)[n]);
                           }
                           break;
                         case FFI_PL_TYPE_SINT64:
                           for(n=0; n<count; n++)
                           {
-                            sv_seti64(ffi_pl_av_elem(av, n), ((int64_t*)ptr)[n]);
+                            ffi_pl_sv_seti64_mg(ffi_pl_av_elem(av, n), ((int64_t*)ptr)[n]);
                           }
                           break;
                         case FFI_PL_TYPE_FLOAT:
                           for(n=0; n<count; n++)
                           {
-                            sv_setnv(ffi_pl_av_elem(av, n), ((float*)ptr)[n]);
+                            ffi_pl_sv_set_mg(sv_setnv, ffi_pl_av_elem(av, n), ((float*)ptr)[n]);
                           }
                           break;
                         case FFI_PL_TYPE_OPAQUE:
@@ -934,25 +941,31 @@
                           {
                             if( ((void**)ptr)[n] == NULL)
                             {
-                              av_store(av, n, &PL_sv_undef);
+                              /*
+                               * set to undef rather than replaced with
+                               * &PL_sv_undef, which is read-only, and
+                               * which a tied array cannot store (gh#448)
+                               */
+                              ffi_pl_sv_set_mg(sv_setsv, ffi_pl_av_elem(av, n), &PL_sv_undef);
+                            }
+                            /*
+                             * for an array, or (with api 2) an array
+                             * reference passed as a pointer (gh#448)
+                             */
+                            else if((type_code & (FFI_PL_BASE_MASK|FFI_PL_SIZE_MASK)) == FFI_PL_TYPE_OPAQUE)
+                            {
+                              ffi_pl_sv_set_mg(sv_setiv, ffi_pl_av_elem(av, n), PTR2IV( ((void**)ptr)[n]) );
                             }
                             else
                             {
-                              switch(type_code) {
-                                case FFI_PL_TYPE_OPAQUE | FFI_PL_SHAPE_ARRAY:
-                                  sv_setnv(ffi_pl_av_elem(av, n), PTR2IV( ((void**)ptr)[n]) );
-                                  break;
-                                case FFI_PL_TYPE_STRING | FFI_PL_SHAPE_ARRAY:
-                                  sv_setpv(ffi_pl_av_elem(av, n), ((char**)ptr)[n] );
-                                  break;
-                              }
+                              ffi_pl_sv_set_mg(sv_setpv, ffi_pl_av_elem(av, n), ((char**)ptr)[n] );
                             }
                           }
                           break;
                         case FFI_PL_TYPE_DOUBLE:
                           for(n=0; n<count; n++)
                           {
-                            sv_setnv(ffi_pl_av_elem(av, n), ((double*)ptr)[n]);
+                            ffi_pl_sv_set_mg(sv_setnv, ffi_pl_av_elem(av, n), ((double*)ptr)[n]);
                           }
                           break;
 #ifdef FFI_PL_PROBE_LONGDOUBLE
@@ -962,6 +975,7 @@
                             SV *sv;
                             sv = ffi_pl_av_elem(av, n);
                             ffi_pl_long_double_to_perl(sv, &((long double*)ptr)[n]);
+                            SvSETMAGIC(sv);
                           }
                           break;
 #endif
@@ -972,6 +986,7 @@
                             SV *sv;
                             sv = ffi_pl_av_elem(av, n);
                             ffi_pl_complex_double_to_perl(sv, &((double*)ptr)[n*2]);
+                            SvSETMAGIC(sv);
                           }
                           break;
                         case FFI_PL_TYPE_COMPLEX_FLOAT:
@@ -980,6 +995,7 @@
                             SV *sv;
                             sv = ffi_pl_av_elem(av, n);
                             ffi_pl_complex_float_to_perl(sv, &((float*)ptr)[n*2]);
+                            SvSETMAGIC(sv);
                           }
                           break;
 #endif
@@ -990,52 +1006,55 @@
                       switch(type_code & (FFI_PL_BASE_MASK|FFI_PL_SIZE_MASK))
                       {
                         case FFI_PL_TYPE_UINT8:
-                          sv_setuv(arg2, *((uint8_t*)ptr));
+                          ffi_pl_sv_set_mg(sv_setuv, arg2, *((uint8_t*)ptr));
                           break;
                         case FFI_PL_TYPE_SINT8:
-                          sv_setiv(arg2, *((int8_t*)ptr));
+                          ffi_pl_sv_set_mg(sv_setiv, arg2, *((int8_t*)ptr));
                           break;
                         case FFI_PL_TYPE_UINT16:
-                          sv_setuv(arg2, *((uint16_t*)ptr));
+                          ffi_pl_sv_set_mg(sv_setuv, arg2, *((uint16_t*)ptr));
                           break;
                         case FFI_PL_TYPE_SINT16:
-                          sv_setiv(arg2, *((int16_t*)ptr));
+                          ffi_pl_sv_set_mg(sv_setiv, arg2, *((int16_t*)ptr));
                           break;
                         case FFI_PL_TYPE_UINT32:
-                          sv_setuv(arg2, *((uint32_t*)ptr));
+                          ffi_pl_sv_set_mg(sv_setuv, arg2, *((uint32_t*)ptr));
                           break;
                         case FFI_PL_TYPE_SINT32:
-                          sv_setiv(arg2, *((int32_t*)ptr));
+                          ffi_pl_sv_set_mg(sv_setiv, arg2, *((int32_t*)ptr));
                           break;
                         case FFI_PL_TYPE_UINT64:
-                          sv_setu64(arg2, *((uint64_t*)ptr));
+                          ffi_pl_sv_setu64_mg(arg2, *((uint64_t*)ptr));
                           break;
                         case FFI_PL_TYPE_SINT64:
-                          sv_seti64(arg2, *((int64_t*)ptr));
+                          ffi_pl_sv_seti64_mg(arg2, *((int64_t*)ptr));
                           break;
                         case FFI_PL_TYPE_FLOAT:
-                          sv_setnv(arg2, *((float*)ptr));
+                          ffi_pl_sv_set_mg(sv_setnv, arg2, *((float*)ptr));
                           break;
                         case FFI_PL_TYPE_OPAQUE:
                           if( *((void**)ptr) == NULL)
-                            sv_setsv(arg2, &PL_sv_undef);
+                            ffi_pl_sv_set_mg(sv_setsv, arg2, &PL_sv_undef);
                           else
-                            sv_setiv(arg2, PTR2IV(*((void**)ptr)));
+                            ffi_pl_sv_set_mg(sv_setiv, arg2, PTR2IV(*((void**)ptr)));
                           break;
                         case FFI_PL_TYPE_DOUBLE:
-                          sv_setnv(arg2, *((double*)ptr));
+                          ffi_pl_sv_set_mg(sv_setnv, arg2, *((double*)ptr));
                           break;
 #ifdef FFI_PL_PROBE_LONGDOUBLE
                         case FFI_PL_TYPE_LONG_DOUBLE:
                           ffi_pl_long_double_to_perl(arg2,(long double*)ptr);
+                          SvSETMAGIC(arg2);
                           break;
 #endif
 #ifdef FFI_PL_PROBE_COMPLEX
                         case FFI_PL_TYPE_COMPLEX_FLOAT:
                           ffi_pl_complex_float_to_perl(arg2, (float *)ptr);
+                          SvSETMAGIC(arg2);
                           break;
                         case FFI_PL_TYPE_COMPLEX_DOUBLE:
                           ffi_pl_complex_double_to_perl(arg2, (double *)ptr);
+                          SvSETMAGIC(arg2);
                           break;
 #endif
                         case FFI_PL_TYPE_STRING:
@@ -1043,11 +1062,11 @@
                             char **pv = ptr;
                             if(*pv == NULL)
                             {
-                              sv_setsv(arg2, &PL_sv_undef);
+                              ffi_pl_sv_set_mg(sv_setsv, arg2, &PL_sv_undef);
                             }
                             else
                             {
-                              sv_setpv(arg2, *pv);
+                              ffi_pl_sv_set_mg(sv_setpv, arg2, *pv);
                             }
                           }
                           break;
