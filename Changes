@@ -1,6 +1,8 @@
 Revision history for {{$dist->name}}
 
 {{$NEXT}}
+
+2.17      2026-12-21 10:37:20 -0700
   - FFI::Build on macOS now links C++ code with the C++ compiler when
     Perl's linker is configured as a full path, as with MacPorts' perl
     (gh#400).
