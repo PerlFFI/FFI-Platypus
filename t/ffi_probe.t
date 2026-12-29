@@ -41,7 +41,7 @@ my $runner = do {
       my $exe = eval {
         FFI::Probe::Runner::Builder->new( dir => FFI::Temp->newdir( CLEANUP => 1, TEMPLATE => 'test-probe-XXXXXX' ) )->build;
       };
-      ($exe, $exception);
+      ($exe, $@);
     };
     note $out;
     die $exception if $exception;
