@@ -2,9 +2,8 @@ use Test2::V0 -no_srand => 1;
 use FFI::Platypus;
 use FFI::Platypus::Record::Meta;
 use Data::Dumper qw( Dumper );
-use Capture::Tiny qw( capture );
-use File::Spec;
-use FFI::Temp;
+use lib 't/lib';
+use Test::Subprocess;
 
 my $ffi = FFI::Platypus->new;
 $ffi->lib(undef);
@@ -49,12 +48,8 @@ subtest 'global destruction' => sub {
 
   # Metadata that is still alive when the program exits is freed in
   # global destruction, which may destroy the types of the functions
-  # that free it first (gh#441).  The script is written to a file, since
-  # a multi-line -e does not survive the command line quoting on Windows.
-  my $tmp = FFI::Temp->newdir;
-  my $script = File::Spec->catfile($tmp, 'gd.pl');
-  open my $fh, '>', $script or die "unable to write $script: $!";
-  print $fh <<'PERL';
+  # that free it first (gh#441).
+  my $child = run_perl_code(<<'PERL');
     use strict;
     use warnings;
     use FFI::Platypus;
@@ -67,17 +62,12 @@ subtest 'global destruction' => sub {
     our @meta = map { FFI::Platypus::Record::Meta->new([ 'sint32', 'double' ]) } 1..3;
     print "ok\n";
 PERL
-  close $fh;
 
-  # perl's own warnings about the locale of the environment (as on some
-  # CI hosts) are not what this is looking for
-  local $ENV{PERL_BADLANG} = 0;
-  my($out, $err, $exit) = capture {
-    system $^X, (map { "-I$_" } grep { !ref } @INC), $script;
-  };
-  is $exit, 0, 'exit status';
-  is $out, "ok\n", 'output';
-  is $err, '', 'no errors in global destruction';
+  $child->launch_ok or return;
+  $child->status_is(0);
+  is $child->out, "ok\n", 'output';
+  is $child->err, '', 'no errors in global destruction';
+  $child->diag_if_failing;
 };
 
 done_testing;

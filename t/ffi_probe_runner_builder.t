@@ -3,6 +3,8 @@ use FFI::Temp;
 use Capture::Tiny qw( capture_merged );
 use FFI::Probe::Runner::Builder;
 use IPC::Cmd qw( can_run );
+use lib 't/lib';
+use Test::Subprocess;
 
 $FFI::Probe::Runner::Builder::VERBOSE = 1;
 
@@ -27,19 +29,17 @@ my($out1, $exe, $error) = capture_merged {
 };
 note $out1;
 
-is $error, '', 'no error';
+is $error, '', 'no error' or diag $out1;
 
 ok -f $exe, "executable exists";
 note "exe = $exe";
 
-my($out2, $ret) = capture_merged {
-  print "+ $exe verify self\n";
-  system $exe, 'verify', 'self';
-  $?;
-};
-
-note $out2;
-is $ret, 0, 'verify ok';
+my $child = run_subprocess($exe, 'verify', 'self');
+if($child->launch_ok)
+{
+  $child->status_is(0, 'verify ok');
+  $child->diag_if_failing;
+}
 
 if($^O eq 'linux' && can_run('ldd'))
 {
