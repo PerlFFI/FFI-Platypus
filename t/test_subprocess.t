@@ -1,0 +1,124 @@
+use Test2::V0 -no_srand => 1;
+use File::Spec;
+use FFI::Temp;
+use lib 't/lib';
+use Test::Subprocess;
+
+# Tests for the test helper t/lib/Test/Subprocess.pm (gh#462)
+
+# the results of the checks that are made in $code, without making them
+# part of this test.
+sub checks
+{
+  my($code) = @_;
+  my $events = intercept { $code->() };
+  my @facets = map { $_->facet_data } @$events;
+  my @ok   = map { $_->{assert}->{pass} ? 1 : 0 } grep { $_->{assert} } @facets;
+  my @diag = map { $_->{details} } grep { $_->{tag} eq 'DIAG' } map { @{ $_->{info} || [] } } @facets;
+  (\@ok, join("\n", @diag));
+}
+
+sub check_not_launched
+{
+  my($child) = @_;
+
+  ok !$child->launched, 'not launched';
+  like $child->outcome, qr/^could not be launched: \$!=.+ \(\d+\) \$\^E=.+ \(\d+\) \$\?=-?\d+$/, 'outcome';
+
+  my($ok, $diag) = checks(sub {
+    $child->launch_ok;
+    $child->status_is(0);
+    $child->status_is($child->status);
+    $child->status_isnt(0);
+  });
+  is $ok, [0,0,0,0], 'all checks fail, including for a nonzero status';
+  like $diag, qr/subprocess could not be launched/, 'diagnostic has the outcome';
+  like $diag, qr/^  \[an argument\]$/m, 'diagnostic has the arguments';
+  my $count = () = $diag =~ /subprocess could not be launched/g;
+  is $count, 1, 'reported once';
+}
+
+subtest 'failed launch' => sub {
+  # Perl runs a command that does not exist with the shell instead
+  skip_all 'not a failed launch on Windows' if $^O eq 'MSWin32';
+
+  my $dir = FFI::Temp->newdir;
+  my $child = run_subprocess(File::Spec->catfile("$dir", 'bogus'), 'an argument');
+  is $child->status, -1, 'status';
+  check_not_launched($child);
+};
+
+subtest 'failed launch as reported on Windows' => sub {
+  my $mock = mock 'Test::Subprocess' => (
+    override => [
+      _system => sub {
+        $! = 2;
+        warn qq{Can't spawn "$_[0]": $!};
+        $! = 0;
+        $? = 255 << 8;
+      },
+    ],
+  );
+
+  my $child = run_subprocess('bogus', 'an argument');
+  is $child->status, 255 << 8, 'status';
+  like $child->outcome, qr/\$!=.+ \(2\) /, 'errno is from when the launch failed';
+  like $child->err, qr/Can't spawn/, 'the warning is kept in stderr';
+  check_not_launched($child);
+};
+
+subtest 'unexpected exit' => sub {
+  # 255 is also what Windows has for a failed launch
+  foreach my $exit (3, 255)
+  {
+    my $child = run_perl_code(<<'PERL', $exit);
+      print "some output\n";
+      print STDERR "some error\n";
+      exit $ARGV[0];
+PERL
+    ok $child->launched, 'launched';
+    is $child->status, $exit << 8, 'status';
+    is $child->out, "some output\n", 'stdout';
+    is $child->err, "some error\n", 'stderr';
+
+    my($ok, $diag) = checks(sub {
+      $child->launch_ok;
+      $child->status_isnt(0);
+      $child->status_is(0);
+    });
+    is $ok, [1,1,0], 'only the exit status is wrong';
+    like $diag, qr/subprocess exited with $exit /, 'diagnostic has the exit status';
+    like $diag, qr/^stdout:\nsome output\nstderr:\nsome error$/m, 'diagnostic has the output';
+  }
+};
+
+subtest 'killed by a signal' => sub {
+  skip_all 'no signals on Windows' if $^O eq 'MSWin32';
+  my $child = run_perl_code('kill 9, $$; sleep 10;');
+  ok $child->launched, 'launched';
+  like $child->outcome, qr/^killed by signal 9/, 'outcome';
+  my($ok) = checks(sub { $child->status_is(0) });
+  is $ok, [0], 'not a success';
+};
+
+subtest 'unexpected output' => sub {
+  my $child = run_perl_code('print "some output\n"');
+
+  my($ok, $diag) = checks(sub {
+    $child->launch_ok;
+    $child->status_is(0);
+    $child->diag_if_failing;
+  });
+  is $ok, [1,1], 'checks pass';
+  is $diag, '', 'no diagnostic if passing';
+
+  ($ok, $diag) = checks(sub {
+    $child->status_is(0);
+    is $child->out, 'other output';
+    $child->diag_if_failing;
+  });
+  is $ok, [1,0], 'only the output is wrong';
+  like $diag, qr/subprocess exited with 0 .*^stdout:\nsome output$/ms, 'diagnostic if failing';
+};
+
+done_testing;
