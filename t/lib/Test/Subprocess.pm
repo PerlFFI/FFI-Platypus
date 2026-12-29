@@ -67,6 +67,7 @@ sub run_subprocess
     out      => $out,
     err      => $err,
     status   => $status,
+    warning  => $launch_warning,
     launched => ($status != -1 && !defined $launch_warning) ? 1 : 0,
     %error,
   }, __PACKAGE__;
@@ -100,8 +101,17 @@ sub outcome
 {
   my($self) = @_;
   my $status = $self->status;
-  return sprintf 'could not be launched: $!=%s (%d) $^E=%s (%d) $?=%d', @{$self}{qw( error errno os_error os_errno status )}
-    unless $self->launched;
+  unless($self->launched)
+  {
+    # Perl's own warning is the best evidence, if there is one: $! and $^E
+    # may have changed by the time that the warning handler is called.
+    # (elsewhere than on Windows the warning is usually from the forked
+    # process, and so is only in stderr)
+    my $warning = defined $self->{warning} ? $self->{warning} : '';
+    $warning =~ s/\s+\z//;
+    $warning .= ' ' if $warning ne '';
+    return sprintf 'could not be launched: %s$!=%s (%d) $^E=%s (%d) $?=%d', $warning, @{$self}{qw( error errno os_error os_errno status )};
+  }
   return sprintf 'killed by signal %d%s ($?=%d)', $status & 127, ($status & 128 ? ', core dumped' : ''), $status
     if $status & 127;
   sprintf 'exited with %d ($?=%d)', $status >> 8, $status;

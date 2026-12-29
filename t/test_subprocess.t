@@ -23,7 +23,7 @@ sub check_not_launched
   my($child) = @_;
 
   ok !$child->launched, 'not launched';
-  like $child->outcome, qr/^could not be launched: \$!=.+ \(\d+\) \$\^E=.* \(\d+\) \$\?=-?\d+$/, 'outcome';
+  like $child->outcome, qr/^could not be launched: .*\$!=.+ \(\d+\) \$\^E=.* \(\d+\) \$\?=-?\d+$/, 'outcome';
 
   my($ok, $diag) = checks(sub {
     $child->launch_ok;
@@ -42,6 +42,10 @@ subtest 'failed launch' => sub {
   my $dir = FFI::Temp->newdir;
   my $child = run_subprocess(File::Spec->catfile("$dir", 'bogus'), 'an argument');
   is $child->status, ($^O eq 'MSWin32' ? 255 << 8 : -1), 'status';
+  like $child->err, qr/Can't (?:spawn|exec) /, 'the warning is kept in stderr';
+  like $child->outcome, qr/^could not be launched: Can't spawn /, 'outcome has the warning' if $^O eq 'MSWin32';
+  # $! and $^E are not tested, since a real launch may not preserve them
+  note $child->outcome;
   check_not_launched($child);
 };
 
@@ -65,6 +69,7 @@ subtest 'failed launch as reported on Windows' => sub {
   my $child = run_subprocess('bogus', 'an argument');
   is $child->status, 255 << 8, 'status';
   like $child->outcome, qr/\$!=.+ \(2\) /, 'errno is from when the launch failed';
+  like $child->outcome, qr/^could not be launched: Can't spawn "bogus": /, 'outcome has the warning';
   like $child->err, qr/Can't spawn/, 'the warning is kept in stderr';
   check_not_launched($child);
 };
