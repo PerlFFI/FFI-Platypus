@@ -41,17 +41,27 @@ sub run_subprocess
   };
 
   my $launch_warning;
+  my $crashed;
 
   my($out, $err, $status) = capture {
-    # On Windows $? is 255 << 8 if the process could not be launched,
-    # which a process that exits with 255 also has, so the warning is
-    # what tells them apart.  Elsewhere $? is -1.
+    # If the process could not be launched $? is -1, except on Windows,
+    # where there is a warning and $? is 255 << 8.  Perl on Windows does
+    # exactly the same for a process that was launched, but has a negative
+    # exit status, as with abort or an unhandled exception.  Only a real
+    # failure sets $!, so it is cleared first to tell them apart.
     local $SIG{__WARN__} = sub {
       my($message) = @_;
       if($message =~ /^Can't (?:spawn|exec) /)
       {
-        $save_error->();
-        $launch_warning = $message;
+        if($! == 0)
+        {
+          $crashed = 1;
+        }
+        else
+        {
+          $save_error->();
+          $launch_warning = $message;
+        }
       }
       print STDERR $message;
     };
@@ -68,6 +78,7 @@ sub run_subprocess
     err      => $err,
     status   => $status,
     warning  => $launch_warning,
+    crashed  => $crashed,
     launched => ($status != -1 && !defined $launch_warning) ? 1 : 0,
     %error,
   }, __PACKAGE__;
@@ -112,6 +123,8 @@ sub outcome
     $warning .= ' ' if $warning ne '';
     return sprintf 'could not be launched: %s$!=%s (%d) $^E=%s (%d) $?=%d', $warning, @{$self}{qw( error errno os_error os_errno status )};
   }
+  return sprintf q{exited with a negative status, as with abort or an exception (perl warns that it can't spawn it, but it did run) ($?=%d)}, $status
+    if $self->{crashed};
   return sprintf 'killed by signal %d%s ($?=%d)', $status & 127, ($status & 128 ? ', core dumped' : ''), $status
     if $status & 127;
   sprintf 'exited with %d ($?=%d)', $status >> 8, $status;

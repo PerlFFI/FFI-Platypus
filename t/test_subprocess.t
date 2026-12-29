@@ -74,6 +74,45 @@ subtest 'failed launch as reported on Windows' => sub {
   check_not_launched($child);
 };
 
+# Perl on Windows also warns that it can't spawn a process that did run,
+# if it has a negative exit status.  This is what abort does, so it is
+# what the closure thread test gets.
+subtest 'negative exit status' => sub {
+  my $check = sub {
+    my($child) = @_;
+    ok $child->launched, 'launched';
+    is $child->status, 255 << 8, 'status';
+    my($ok) = checks(sub {
+      $child->launch_ok;
+      $child->status_isnt(0);
+      $child->status_is(0);
+    });
+    is $ok, [1,1,0], 'only the exit status is wrong';
+    note $child->outcome;
+  };
+
+  subtest 'real' => sub {
+    my $child = run_perl_code('use POSIX (); print STDERR "did run\n"; POSIX::_exit(-1)');
+    like $child->err, qr/^did run\n/, 'did run';
+    $check->($child);
+  };
+
+  subtest 'mock' => sub {
+    my $mock = mock 'Test::Subprocess' => (
+      override => [
+        _system => sub {
+          warn qq{Can't spawn "$_[0]": $!};
+          $? = 255 << 8;
+        },
+      ],
+    );
+    local $! = 2;
+    my $child = run_subprocess('bogus');
+    $check->($child);
+    like $child->outcome, qr/^exited with a negative status/, 'outcome';
+  };
+};
+
 subtest 'unexpected exit' => sub {
   # 255 is also what Windows has for a failed launch
   foreach my $exit (3, 255)
