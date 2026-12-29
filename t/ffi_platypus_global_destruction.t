@@ -1,9 +1,8 @@
 use Test2::V0 -no_srand => 1;
 use Cwd qw( abs_path );
-use Capture::Tiny qw( capture );
-use File::Spec;
 use FFI::CheckLib;
-use FFI::Temp;
+use lib 't/lib';
+use Test::Subprocess;
 
 # A native destructor attached as DESTROY, with an object(Class) argument,
 # is called for the objects that are still alive when the program exits,
@@ -13,30 +12,9 @@ use FFI::Temp;
 
 my $lib = find_lib lib => 'test', symbol => 'f0', libpath => abs_path('t/ffi');
 
-sub run_script
-{
-  my($code, @args) = @_;
-  # written to a file, since a multi-line -e does not survive the command
-  # line quoting on Windows
-  my $tmp = FFI::Temp->newdir;
-  my $script = File::Spec->catfile($tmp, 'gd.pl');
-  open my $fh, '>', $script or die "unable to write $script: $!";
-  print $fh $code;
-  close $fh;
-  # perl's own warnings about the locale of the environment (as on some
-  # CI hosts) are not what this is looking for
-  local $ENV{PERL_BADLANG} = 0;
-  my($out, $err, $exit) = capture {
-    system $^X, (map { "-I$_" } grep { !ref } @INC), $script, @args;
-  };
-  note "stdout: $out";
-  note "stderr: $err";
-  ($out, $err, $exit);
-}
-
 subtest 'attached DESTROY with an object argument' => sub {
 
-  my($out, $err, $exit) = run_script(<<'PERL', $lib);
+  my $child = run_perl_code(<<'PERL', $lib);
     use strict;
     use warnings;
     use FFI::Platypus;
@@ -67,11 +45,14 @@ subtest 'attached DESTROY with an object argument' => sub {
     print "ok\n";
 PERL
 
-  is $exit, 0, 'exit status';
+  $child->launch_ok or return;
+  my($out, $err) = ($child->out, $child->err);
+  $child->status_is(0);
   is $err, '', 'no errors or warnings in global destruction';
   is [ sort grep { /^freed/ } split /\n/, $out ], [ map { "freed $_" } 0..6 ], 'each native destructor ran once';
   like $out, qr/^id 0\nfreed 0\n/, 'destroyed before the exit';
   is [ grep { $_ eq 'ok' } split /\n/, $out ], [ 'ok' ], 'program ran to the end';
+  $child->diag_if_failing;
 };
 
 # The same with a custom type, whose Perl handlers may also have been
@@ -82,7 +63,7 @@ foreach my $blessed (0, 1)
 {
   subtest "attached DESTROY with a custom type argument (blessed handlers: $blessed)" => sub {
 
-    my($out, $err, $exit) = run_script(<<'PERL', $lib, $blessed);
+    my $child = run_perl_code(<<'PERL', $lib, $blessed);
       use strict;
       use warnings;
       use FFI::Platypus;
@@ -141,7 +122,9 @@ foreach my $blessed (0, 1)
       $phase = 'after';
 PERL
 
-    is $exit, 0, 'exit status';
+    $child->launch_ok or return;
+    my($out, $err) = ($child->out, $child->err);
+    $child->status_is(0);
     is $err, '', 'no errors or warnings in global destruction';
     is [ sort grep { /^freed/ } split /\n/, $out ], [ sort map { "freed $_" } 0..6, 101..103 ], 'each native destructor ran once';
     is [ sort grep { /^late/ } split /\n/, $out ], [ map { "late $_" } 101..103 ], 'objects made and used in global destruction';
@@ -156,6 +139,7 @@ PERL
     my @lines = grep { !/^post/ } split /\n/, $out;
     is [ @lines[0,1] ], [ 'id 0', 'freed 0' ], 'destroyed before the exit';
     is [ grep { $_ eq 'ok' } split /\n/, $out ], [ 'ok' ], 'program ran to the end';
+    $child->diag_if_failing;
   };
 }
 

@@ -3,10 +3,11 @@ use Config;
 use File::Temp qw( tempdir );
 use List::Util qw( any );
 use File::Path qw( rmtree );
-use File::Spec;
 use Capture::Tiny qw( capture );
 use FFI::Build;
 use FFI::Platypus::ShareConfig;
+use lib 't/lib';
+use Test::Subprocess;
 
 # gh#399: a closure called from a thread created by a C library should
 # abort with a diagnostic, rather than crash or (worse) appear to work.
@@ -29,8 +30,8 @@ my $lib = do {
     libs    => $^O eq 'MSWin32' ? [] : ['-lpthread'],
     verbose => 1,
   );
-  my($out, $err, $lib) = capture { eval { $build->build } };
-  note $out, $err;
+  my($out, $err, $lib, $error) = capture { my $lib = eval { $build->build }; ($lib, $@) };
+  note $out, $err, $error;
   rmtree "corpus/ffi_platypus_closure_thread/_build_$$";
   skip_all 'unable to build helper library' unless $lib;
   "$lib";
@@ -39,11 +40,7 @@ my $lib = do {
 sub run_child
 {
   my($func) = @_;
-  # write the child script to a file, since a multi-line -e does not
-  # survive the command line quoting on Windows.
-  my $script = File::Spec->catfile($tmp, 'child.pl');
-  open my $fh, '>', $script or die "unable to write $script: $!";
-  print $fh <<'PERL';
+  run_perl_code(<<'PERL', $lib, $func);
     use FFI::Platypus;
     my($lib, $func) = @ARGV;
     my $ffi = FFI::Platypus->new( api => 2, lib => $lib );
@@ -51,27 +48,23 @@ sub run_child
     my $ret = $ffi->function( $func => ['(int)->int', 'int'] => 'int' )->call($closure, 21);
     print "ret=$ret\n";
 PERL
-  close $fh;
-  my($out, $err, $exit) = capture {
-    system $^X, (map { "-I$_" } grep { !ref } @INC), $script, $lib, $func;
-  };
-  note "[$func] stdout: $out";
-  note "[$func] stderr: $err";
-  note "[$func] exit:   $exit";
-  ($out, $err, $exit);
 }
 
 subtest 'same thread works' => sub {
-  my($out, $err, $exit) = run_child('call_in_same_thread');
-  is $exit, 0, 'exit status';
-  like $out, qr/^ret=42$/m, 'closure was called';
+  my $child = run_child('call_in_same_thread');
+  $child->launch_ok or return;
+  $child->status_is(0);
+  like $child->out, qr/^ret=42$/m, 'closure was called';
+  $child->diag_if_failing;
 };
 
 subtest 'foreign thread aborts with a diagnostic' => sub {
-  my($out, $err, $exit) = run_child('call_in_foreign_thread');
-  isnt $exit, 0, 'non-zero exit status';
-  unlike $out, qr/ret=/, 'closure did not return';
-  like $err, qr/FFI::Platypus: a closure was called from a thread other than the Perl/, 'diagnostic';
+  my $child = run_child('call_in_foreign_thread');
+  $child->launch_ok or return;
+  $child->status_isnt(0);
+  unlike $child->out, qr/ret=/, 'closure did not return';
+  like $child->err, qr/FFI::Platypus: a closure was called from a thread other than the Perl/, 'diagnostic';
+  $child->diag_if_failing;
 };
 
 done_testing;

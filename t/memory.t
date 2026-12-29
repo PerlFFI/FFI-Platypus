@@ -1,7 +1,8 @@
 use Test2::V0 -no_srand => 1;
 use Config;
-use Capture::Tiny qw( capture_merged );
 use FFI::Temp;
+use lib 't/lib';
+use Test::Subprocess;
 
 # libexpat1-dev
 
@@ -46,19 +47,16 @@ foreach my $name (@list)
       "corpus/memory/$name",
     );
 
-    my($out, $exit) = capture_merged {
-      print "+ @command\n";
-      system @command;
-      $?;
-    };
+    my $child = run_subprocess(@command);
+    # not part of the expected failures below
+    $child->launch_ok or return;
 
     if($exfail{$name})
     {
       note "expected fail";
       {
         my $todo = todo 'expected fail';
-        is($exit, 0, 'valgrind') or do {
-          note "[output]\n$out";
+        $child->status_is(0, 'valgrind') or do {
           note "[log]\n", do { local $/; <$log> };
         };
       };
@@ -66,8 +64,7 @@ foreach my $name (@list)
     else
     {
       note "expected pass";
-      is($exit, 0, 'valgrind') or do {
-        diag "[output]\n$out";
+      $child->status_is(0, 'valgrind') or do {
         diag "[log]\n", do { local $/; <$log> };
       };
     }

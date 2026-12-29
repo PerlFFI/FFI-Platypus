@@ -24,7 +24,7 @@ subtest basic => sub {
       my $exe = eval {
         FFI::Probe::Runner::Builder->new( dir => $tempdir )->build;
       };
-      ($exe, $exception);
+      ($exe, $@);
     };
     note $out;
     die $exception if $exception;
