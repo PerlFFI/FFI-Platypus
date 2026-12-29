@@ -23,7 +23,7 @@ sub check_not_launched
   my($child) = @_;
 
   ok !$child->launched, 'not launched';
-  like $child->outcome, qr/^could not be launched: \$!=.+ \(\d+\) \$\^E=.+ \(\d+\) \$\?=-?\d+$/, 'outcome';
+  like $child->outcome, qr/^could not be launched: \$!=.+ \(\d+\) \$\^E=.* \(\d+\) \$\?=-?\d+$/, 'outcome';
 
   my($ok, $diag) = checks(sub {
     $child->launch_ok;
@@ -39,13 +39,15 @@ sub check_not_launched
 }
 
 subtest 'failed launch' => sub {
-  # Perl runs a command that does not exist with the shell instead
-  skip_all 'not a failed launch on Windows' if $^O eq 'MSWin32';
-
   my $dir = FFI::Temp->newdir;
   my $child = run_subprocess(File::Spec->catfile("$dir", 'bogus'), 'an argument');
-  is $child->status, -1, 'status';
+  is $child->status, ($^O eq 'MSWin32' ? 255 << 8 : -1), 'status';
   check_not_launched($child);
+};
+
+subtest 'shell is not used' => sub {
+  my $child = run_subprocess('exit 3');
+  ok !$child->launched, 'not launched';
 };
 
 subtest 'failed launch as reported on Windows' => sub {

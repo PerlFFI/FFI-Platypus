@@ -20,8 +20,10 @@ use File::Spec;
 
 our @EXPORT = qw( run_subprocess run_perl_code );
 
-# separate so that it can be mocked
-sub _system { system @_ }
+# Never uses the shell, which would hide a failed launch: without the
+# block Windows tries again with the shell if the command does not exist.
+# Separate so that it can be mocked.
+sub _system { system { $_[0] } @_ }
 
 # Run a command, returns an object with the results.
 sub run_subprocess
