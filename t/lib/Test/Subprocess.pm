@@ -1,4 +1,4 @@
-package 
+package
     Test::Subprocess;
 
 use strict;
