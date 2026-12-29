@@ -33,7 +33,7 @@ sub check_not_launched
   });
   is $ok, [0,0,0,0], 'all checks fail, including for a nonzero status';
   like $diag, qr/subprocess could not be launched/, 'diagnostic has the outcome';
-  like $diag, qr/^  \[an argument\]$/m, 'diagnostic has the arguments';
+  like $diag, qr/\n  \[an argument\]\n/, 'diagnostic has the arguments';
   my $count = () = $diag =~ /subprocess could not be launched/g;
   is $count, 1, 'reported once';
 }
@@ -134,7 +134,7 @@ PERL
     });
     is $ok, [1,1,0], 'only the exit status is wrong';
     like $diag, qr/subprocess exited with $exit /, 'diagnostic has the exit status';
-    like $diag, qr/^stdout:\nsome output\nstderr:\nsome error$/m, 'diagnostic has the output';
+    like $diag, qr/\nstdout:\nsome output\nstderr:\nsome error\n/, 'diagnostic has the output';
   }
 };
 
@@ -164,7 +164,7 @@ subtest 'unexpected output' => sub {
     $child->diag_if_failing;
   });
   is $ok, [1,0], 'only the output is wrong';
-  like $diag, qr/subprocess exited with 0 .*^stdout:\nsome output$/ms, 'diagnostic if failing';
+  like $diag, qr/subprocess exited with 0 .*\nstdout:\nsome output\n/s, 'diagnostic if failing';
 };
 
 done_testing;
