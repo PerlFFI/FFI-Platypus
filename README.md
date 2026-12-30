@@ -2808,6 +2808,30 @@ The build process also respects these environment variables:
     Writing MYMETA.yml and MYMETA.json
     ```
 
+- FFI\_PLATYPUS\_NO\_FAST\_CALL
+
+    \[version 2.21\]
+
+    Attached functions with some common signatures are called directly, and
+    not through `libffi`, see ["Performance Testing"](#performance-testing).  This uses a C
+    function pointer made from the Platypus types, which are enough to call
+    the function correctly, but do not say what its exact prototype in C is.
+    Tools that check for that when a function is called through a pointer
+    would complain, or abort, so all functions are called through `libffi`
+    if Platypus is built with Clang's `-fsanitize=undefined`,
+    `-fsanitize=function`, `-fsanitize=kcfi` or `-fsanitize=cfi`.  If you
+    use some other tool that checks this, set this environment variable when
+    you run `Makefile.PL`:
+
+    ```
+    % env FFI_PLATYPUS_NO_FAST_CALL=1 perl Makefile.PL
+    NO_FAST_CALL:
+      + all functions will be called through libffi.
+    Generating a Unix-style Makefile
+    Writing Makefile for FFI::Platypus
+    Writing MYMETA.yml and MYMETA.json
+    ```
+
 - V
 
     When building platypus may hide some of the excessive output when
@@ -2851,6 +2875,17 @@ through it.  To compare calls with and without plans on the same build,
 set the experimental `FFI_PLATYPUS_DEBUG_NO_CALL_PLAN` environment
 variable to a true value: functions created while it is set do not get
 a plan.  It is meant for testing and may change or go away.
+
+\[version 2.21\]
+
+Attached functions (and those called through a `sub_ref`) that have one
+of a few common, simple signatures, such as `sint32(opaque)`, are called
+directly instead of through `libffi`.  The signatures are listed in
+`include/ffi_platypus_fast_list.h`.  To compare this with the way that
+other functions are called, set the experimental
+`FFI_PLATYPUS_DEBUG_NO_FAST_CALL` environment variable to a true value
+before Platypus is loaded, and all functions are called through
+`libffi`.  It is meant for testing and may change or go away.
 
 ## System integrators
 

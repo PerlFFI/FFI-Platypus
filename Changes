@@ -1,6 +1,11 @@
 Revision history for {{$dist->name}}
 
 {{$NEXT}}
+  - Attached functions with some common, simple signatures, mostly those
+    that take an opaque pointer, are now called directly instead of
+    through libffi, which is faster.  Set the experimental
+    FFI_PLATYPUS_DEBUG_NO_FAST_CALL environment variable to turn this
+    off (gh#421).
 
 2.20      2026-12-30 06:41:59 -0700
   - Document the supported contact channels: GitHub and IRC.  Email is not

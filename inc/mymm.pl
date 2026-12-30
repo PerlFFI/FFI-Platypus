@@ -122,6 +122,13 @@ sub myWriteMakefile
     $build_config->set(config_no_alloca => 1);
     $diag{config}->{config_no_alloca} = 1;
   }
+  if($ENV{FFI_PLATYPUS_NO_FAST_CALL})
+  {
+    print "NO_FAST_CALL:\n";
+    print "  + all functions will be called through libffi.\n";
+    $build_config->set(config_no_fast_call => 1);
+    $diag{config}->{config_no_fast_call} = 1;
+  }
 
   delete $args{PM};
   $args{XSMULTI} = 1;

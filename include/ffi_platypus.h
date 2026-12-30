@@ -239,6 +239,8 @@ typedef struct _ffi_pl_function {
    * handlers and keepers); otherwise the argument-out loop is skipped
    */
   int has_argument_out;
+  /* the specialized XSUB to attach, or 0 for none, see ffi_platypus_fast.h */
+  int fast_call;
   ffi_cif ffi_cif;
 #ifdef FFI_PL_PROBE_CALLPLAN
   /* a reusable libffi call plan for ffi_cif, or NULL to use ffi_call */
