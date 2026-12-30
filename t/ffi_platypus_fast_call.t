@@ -201,6 +201,16 @@ subtest 'used or not' => sub {
   }
 };
 
+subtest 'casts' => sub {
+  # their C functions do not have the prototype that the types would suggest
+  foreach my $case ([ ['opaque'] => 'string' ], [ ['string'] => 'opaque' ], [ ['opaque'] => 'opaque' ], [ ['sint32'] => 'sint32' ], [ [] => 'opaque' ], [ [] => 'void' ])
+  {
+    my($args, $ret) = @$case;
+    my($fast) = both($ffi{2}, 0 => $args => $ret);
+    is $fast->_has_fast_call, 0, "not for $ret(@{[ join ',', @$args ]})";
+  }
+};
+
 subtest 'variadic' => sub {
   skip_all 'test requires variadic function support'
     unless FFI::Platypus::ShareConfig->get('probe')->{variadic};

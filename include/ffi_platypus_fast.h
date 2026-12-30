@@ -267,6 +267,14 @@ ffi_pl_fast_find(pTHX_ const ffi_pl_function *self, int is_variadic)
   if(is_variadic || self->ffi_cif.abi != FFI_DEFAULT_ABI)
     return 0;
 
+  /*
+   * cast and attach_cast call these with whatever types they are given, so
+   * the C prototype would usually be the wrong one, and on 32-bit platforms
+   * even its size differs
+   */
+  if(self->address == (void*) cast0 || self->address == (void*) cast1)
+    return 0;
+
   for(i=0; ffi_pl_fast_table[i].xsub != NULL; i++)
   {
     const ffi_pl_fast_entry *entry = &ffi_pl_fast_table[i];
