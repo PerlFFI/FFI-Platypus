@@ -317,6 +317,20 @@ XS(ffi_pl_sub_call_rv)
   }
 }
 
+#include "ffi_platypus_fast.h"
+
+/* the XSUB for a function that is attached, or has a sub_ref */
+static XSUBADDR_t
+ffi_pl_function_xsub(const ffi_pl_function *self)
+{
+  if(self->fast_call)
+    return ffi_pl_fast_table[self->fast_call-1].xsub;
+  if(self->return_type->type_code == FFI_PL_TYPE_RECORD_VALUE
+  || self->return_type->type_code == (FFI_PL_TYPE_RECORD_VALUE | FFI_PL_SHAPE_CUSTOM_PERL))
+    return ffi_pl_sub_call_rv;
+  return ffi_pl_sub_call;
+}
+
 MODULE = FFI::Platypus PACKAGE = FFI::Platypus
 
 BOOT:

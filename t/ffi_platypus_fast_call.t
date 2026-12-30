@@ -1,0 +1,323 @@
+use Test2::V0 -no_srand => 1;
+use Cwd qw( abs_path );
+use FFI::Platypus;
+use FFI::Platypus::API;
+use FFI::Platypus::ShareConfig;
+use FFI::CheckLib;
+
+# Attached functions with some common signatures use an XSUB made for the
+# signature, instead of the general one (gh#421).  The experimental
+# FFI_PLATYPUS_DEBUG_NO_FAST_CALL turns that off, so that the two can be
+# compared: they should give exactly the same results.
+
+my $libtest = find_lib lib => 'test', symbol => 'f0', libpath => abs_path('t/ffi');
+
+my $off = $ENV{FFI_PLATYPUS_DEBUG_NO_FAST_CALL} ? 1 : 0;
+note "fast calls turned off: $off";
+
+my %ffi = map { $_ => FFI::Platypus->new( api => $_, lib => [$libtest] ) } (0,1,2);
+
+my $recorded   = $ffi{2}->function( fast_call_recorded  => []        => 'string' );
+my $set_return = $ffi{2}->function( fast_call_return    => ['int']   => 'void'   );
+my $signature  = $ffi{2}->function( fast_call_signature => ['int']   => 'string' );
+
+my @signatures;
+while(defined(my $text = $signature->call(scalar @signatures)))
+{
+  my($ret, @args) = split / /, $text;
+  push @signatures, { text => "$ret(@{[ join ',', @args ]})", ret => $ret, args => \@args, symbol => join('_', 'fast_call', $ret, @args) };
+}
+
+# the same function created with, and without, fast calls
+sub both
+{
+  my($ffi, @args) = @_;
+  my $fast = do {
+    local $ENV{FFI_PLATYPUS_DEBUG_NO_FAST_CALL} = 0;
+    $ffi->function(@args);
+  };
+  my $general = do {
+    local $ENV{FFI_PLATYPUS_DEBUG_NO_FAST_CALL} = 1;
+    $ffi->function(@args);
+  };
+  ($fast, $general);
+}
+
+{
+  package
+    Tied;
+  our $count = 0;
+  sub TIESCALAR { my($class, $value) = @_; bless { value => $value }, $class }
+  sub FETCH { $count++; $_[0]->{value} }
+  sub STORE { die "unexpected STORE" }
+}
+
+{
+  package
+    Overloaded;
+  use overload
+    '0+'     => sub { die "overload died\n" if $_[0]->{die}; $_[0]->{value} },
+    '""'     => sub { die "overload died\n" if $_[0]->{die}; "str $_[0]->{value}" },
+    'bool'   => sub { 1 },
+    fallback => 1;
+  sub new { my($class, %args) = @_; bless { %args }, $class }
+}
+
+tie my $tied_number, 'Tied', 47;
+tie my $tied_undef,  'Tied', undef;
+
+my @integer = (
+  [ 'undef'       => undef ],
+  [ 'zero'        => 0 ],
+  [ 'positive'    => 42 ],
+  [ 'negative'    => -42 ],
+  [ '31 bits'     => 2147483647 ],
+  [ '32 bits'     => 4294967295 ],
+  [ '33 bits'     => 4294967296 + 7 ],
+  [ 'fraction'    => 2.75 ],
+  [ 'string'      => '12' ],
+  [ 'half number' => '12abc' ],
+  [ 'not number'  => 'abc' ],
+  [ 'empty'       => '' ],
+  [ 'tied'        => \$tied_number ],
+  [ 'tied undef'  => \$tied_undef ],
+  [ 'overloaded'  => Overloaded->new( value => 9 ) ],
+  [ 'dies'        => Overloaded->new( value => 9, die => 1 ) ],
+);
+
+my @string = (
+  [ 'undef'       => undef ],
+  [ 'empty'       => '' ],
+  [ 'text'        => 'some text' ],
+  [ 'embedded'    => "a\0b" ],
+  [ 'latin1'      => "caf\xe9" ],
+  [ 'wide'        => "\x{263a}" ],
+  [ 'number'      => 42 ],
+  [ 'fraction'    => 1.5 ],
+  [ 'tied'        => \$tied_number ],
+  [ 'tied undef'  => \$tied_undef ],
+  [ 'overloaded'  => Overloaded->new( value => 9 ) ],
+  [ 'dies'        => Overloaded->new( value => 9, die => 1 ) ],
+);
+
+# an ordinary argument for each type
+my %plain = (
+  sint32 => -3,
+  uint32 => 3,
+  uint64 => 5,
+  double => 0.5,
+  opaque => 4096,
+  string => 'plain',
+);
+
+# everything that can be seen of a call from Perl and from C
+sub observe
+{
+  my($code, $return, $context, @args) = @_;
+  $set_return->call($return);
+  $Tied::count = 0;
+  my @warnings;
+  my @result;
+  my $lived = do {
+    local $@;
+    local $SIG{__WARN__} = sub { push @warnings, $_[0] };
+    my $ok = eval {
+      # tied values are passed as references, so that they are not copied
+      my @alias = map { ref $_ eq 'SCALAR' ? $_ : \$_ } @args;
+      if($context eq 'list')
+      {
+        @result = call_aliased($code, @alias);
+      }
+      else
+      {
+        $result[0] = call_aliased($code, @alias);
+      }
+      1;
+    };
+    push @result, "died: $@" unless $ok;
+    $ok;
+  };
+  return {
+    result   => [ map { defined $_ ? "$_" : undef } @result ],
+    utf8     => [ map { utf8::is_utf8($_) ? 1 : 0 } @result ],
+    lived    => $lived,
+    recorded => $recorded->call,
+    warnings => \@warnings,
+    fetched  => $Tied::count,
+  };
+}
+
+# calls with the scalars themselves, not copies of them
+sub call_aliased
+{
+  my($code, @ref) = @_;
+  return @ref == 0 ? $code->()
+       : @ref == 1 ? $code->(${$ref[0]})
+       : @ref == 2 ? $code->(${$ref[0]}, ${$ref[1]})
+       : @ref == 3 ? $code->(${$ref[0]}, ${$ref[1]}, ${$ref[2]})
+       : @ref == 4 ? $code->(${$ref[0]}, ${$ref[1]}, ${$ref[2]}, ${$ref[3]})
+       :             $code->(${$ref[0]}, ${$ref[1]}, ${$ref[2]}, ${$ref[3]}, ${$ref[4]});
+}
+
+subtest 'list' => sub {
+  cmp_ok scalar(@signatures), '>', 0, 'there are some';
+  my %seen;
+  is [ grep { $seen{$_}++ } map { $_->{text} } @signatures ], [], 'no signature is there twice';
+};
+
+subtest 'used or not' => sub {
+  foreach my $sig (@signatures)
+  {
+    my($fast, $general) = both($ffi{2}, $sig->{symbol} => $sig->{args} => $sig->{ret});
+    is $fast->_has_fast_call, 1, $sig->{text};
+    is $general->_has_fast_call, 0, "$sig->{text} with FFI_PLATYPUS_DEBUG_NO_FAST_CALL";
+  }
+
+  my $f = $ffi{2}->function( fast_call_sint32_opaque => ['opaque'] => 'sint32' );
+  is $f->_has_fast_call, $off ? 0 : 1, 'function made normally';
+
+  my @not = (
+    [ 'other return type' => ['opaque'] => 'sint8' ],
+    [ 'pointer'           => ['opaque', 'sint32*'] => 'sint32' ],
+    [ 'array'             => ['opaque', 'sint32[2]'] => 'sint32' ],
+    [ 'closure'           => ['opaque', '()->void'] => 'sint32' ],
+    [ 'many arguments'    => [('opaque') x 9] => 'sint32' ],
+    [ 'custom argument'   => ['custom_t'] => 'sint32' ],
+    [ 'custom return'     => ['opaque'] => 'custom_t' ],
+    [ 'object argument'   => ['object(Foo)'] => 'sint32' ],
+    [ 'object return'     => ['opaque'] => 'object(Foo)' ],
+  );
+  my $ffi = FFI::Platypus->new( api => 2, lib => [$libtest] );
+  $ffi->custom_type( custom_t => { native_type => 'opaque', perl_to_native => sub { $_[0] }, native_to_perl => sub { $_[0] } } );
+  foreach my $case (@not)
+  {
+    my($name, $args, $ret) = @$case;
+    my($fast) = both($ffi, f0 => $args => $ret);
+    is $fast->_has_fast_call, 0, "not for $name";
+  }
+};
+
+subtest 'variadic' => sub {
+  skip_all 'test requires variadic function support'
+    unless FFI::Platypus::ShareConfig->get('probe')->{variadic};
+  # not called, as it is not really variadic
+  my $f = $ffi{2}->function( fast_call_sint32_opaque_string => ['opaque'] => ['string'] => 'sint32' );
+  is $f->_has_fast_call, 0, 'not for a variadic function';
+};
+
+subtest 'abi' => sub {
+  my %abis = %{ FFI::Platypus->abis };
+  foreach my $name (sort keys %abis)
+  {
+    my $ffi = FFI::Platypus->new( api => 2, lib => [$libtest] );
+    # not all of them can be used
+    my($f) = eval { $ffi->abi($name); both($ffi, fast_call_sint32_opaque => ['opaque'] => 'sint32') };
+    next unless $f;
+    is $f->_has_fast_call, $abis{$name} == $abis{default_abi} ? 1 : 0, $name;
+  }
+};
+
+foreach my $api (0,1,2)
+{
+  foreach my $sig (@signatures)
+  {
+    subtest "api $api $sig->{text}" => sub {
+      my @args = @{ $sig->{args} };
+      my @plain = map { $plain{$_} } @args;
+      my($fast, $general) = map { $_->sub_ref } both($ffi{$api}, $sig->{symbol} => \@args => $sig->{ret});
+
+      my $same = sub {
+        my($name, $return, $context, @values) = @_;
+        my $expected = observe($general, $return, $context, @values);
+        is observe($fast, $return, $context, @values), $expected, $name;
+        $expected;
+      };
+
+      foreach my $return (0..3)
+      {
+        my $got = $same->("return value $return in list context", $return, 'list', @plain);
+        ok $got->{lived}, 'lived';
+        isnt $got->{recorded}, '', 'called';
+        $same->("return value $return in scalar context", $return, 'scalar', @plain);
+      }
+
+      foreach my $i (0..$#args)
+      {
+        foreach my $case ($args[$i] eq 'string' ? @string : @integer)
+        {
+          my($name, $value) = @$case;
+          my @values = @plain;
+          $values[$i] = $value;
+          $same->("argument $i $name", 1, 'list', @values);
+        }
+      }
+
+      $same->("only $_ arguments", 1, 'list', @plain[0..$_-1]) for 0..$#args;
+      $same->('too many arguments', 1, 'list', @plain, 1);
+    };
+  }
+}
+
+subtest 'attach' => sub {
+  my $ffi = $ffi{2};
+  local $ENV{FFI_PLATYPUS_DEBUG_NO_FAST_CALL} = 0;
+
+  $ffi->attach( [ my_atoi => 'attached' ] => ['string'] => 'sint32' );
+  is attached('42'), 42, 'attached';
+
+  $ffi->attach( [ my_atoi => 'attached_proto' ] => ['string'] => 'sint32', '$' );
+  is prototype(\&attached_proto), '$', 'prototype';
+  is attached_proto('43'), 43, 'attached with a prototype';
+
+  $ffi->attach( [ my_atoi => 'attached_wrapper' ] => ['string'] => 'sint32', sub { my($xsub, $value) = @_; $xsub->($value) + 1 } );
+  is attached_wrapper('43'), 44, 'attached with a wrapper';
+
+  $ffi->attach_cast( attached_cast => 'opaque', 'string' );
+  my $buffer = 'hello';
+  is attached_cast($ffi->cast( string => 'opaque', $buffer )), 'hello', 'attach_cast';
+  is attached_cast(undef), undef, 'attach_cast undef';
+};
+
+subtest 'target of the return value' => sub {
+  # numbers are returned in a scalar that is used again by the next call
+  my($fast) = map { $_->sub_ref } both($ffi{2}, my_atoi => ['string'] => 'sint32');
+  my @values = map { $fast->($_) } 1..3;
+  is \@values, [1..3], 'not overwritten';
+};
+
+subtest 'called from a custom type handler' => sub {
+  # the arguments of the call that the handler is for are not visible to a
+  # closure called by the native function, but are again afterwards
+  my %result;
+  foreach my $name (qw( fast general ))
+  {
+    my $ffi = FFI::Platypus->new( api => 2, lib => [$libtest] );
+    my %f;
+    @f{qw( fast general )} = both($ffi, closure_call_closure2 => ['sint32'] => 'sint32');
+    is $f{$name}->_has_fast_call, $name eq 'fast' ? 1 : 0, $name;
+    my $call = $f{$name}->sub_ref;
+    my @seen;
+    my $closure = $ffi->closure(sub {
+      push @seen, eval { arguments_count() } || "closure: $@";
+      $_[0] + 1;
+    });
+    $ffi->function( closure_set_closure2 => [ '(sint32)->sint32' ] => 'void' )->call($closure);
+    $ffi->custom_type( calls_t => {
+      native_type    => 'sint32',
+      perl_to_native => sub {
+        push @seen, arguments_count();
+        my $value = $call->($_[0]);
+        push @seen, arguments_count();
+        $value;
+      },
+    });
+    push @seen, $ffi->function( sint32_add => [ 'calls_t', 'sint32' ] => 'sint32' )->call(5, 10);
+    s/ at .*//s for @seen;
+    $result{$name} = \@seen;
+    $ffi->function( closure_set_closure2 => [ '(sint32)->sint32' ] => 'void' )->call(undef);
+  }
+  is $result{fast}, [ 2, 'closure: Not in custom type handler', 2, 16 ], 'fast';
+  is $result{general}, $result{fast}, 'general';
+};
+
+done_testing;

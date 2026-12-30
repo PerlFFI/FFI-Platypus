@@ -212,6 +212,7 @@ new(class, platypus, address, abi, var_fixed_args, return_type, ...)
     if(ffi_pl_use_call_plan(aTHX))
       self->call_plan = ffi_call_plan_alloc(&self->ffi_cif);
 #endif
+    self->fast_call = ffi_pl_fast_find(aTHX_ self, var_fixed_args != -1);
     self->platypus_sv = SvREFCNT_inc_simple_NN(platypus);
 
     RETVAL = self;
@@ -249,6 +250,18 @@ _has_call_plan(self)
   OUTPUT:
     RETVAL
 
+int
+_has_fast_call(self)
+    ffi_pl_function *self
+  CODE:
+    /*
+     * for tests: 1 if a specialized XSUB is used where the function is
+     * attached or has a sub_ref, otherwise 0
+     */
+    RETVAL = self->fast_call != 0;
+  OUTPUT:
+    RETVAL
+
 SV *
 _call_plan_size(self)
     ffi_pl_function *self
@@ -275,21 +288,20 @@ _attach(self, perl_name, path_name, proto)
     ffi_pl_string proto
   PREINIT:
     CV* cv;
-    int is_ret_rv;
+    XSUBADDR_t xsub;
     ffi_pl_function *f;
   CODE:
     if(!(sv_isobject(self) && sv_derived_from(self, "FFI::Platypus::Function")))
       croak("self is not of type FFI::Platypus::Function");
 
     f = INT2PTR(ffi_pl_function*, SvIV((SV*) SvRV(self)));
-    is_ret_rv = (f->return_type->type_code == FFI_PL_TYPE_RECORD_VALUE) ||
-                (f->return_type->type_code == (FFI_PL_TYPE_RECORD_VALUE | FFI_PL_SHAPE_CUSTOM_PERL));
+    xsub = ffi_pl_function_xsub(f);
 
     if(path_name == NULL)
       path_name = "unknown";
 
     if(proto == NULL)
-      cv = newXS(perl_name, is_ret_rv ? ffi_pl_sub_call_rv : ffi_pl_sub_call, path_name);
+      cv = newXS(perl_name, xsub, path_name);
     else
     {
       /*
@@ -298,9 +310,9 @@ _attach(self, perl_name, path_name, proto)
        * remove this workaround (the ndef'd branch)
        */
 #ifdef newXS_flags
-      cv = newXSproto(perl_name, is_ret_rv ? ffi_pl_sub_call_rv : ffi_pl_sub_call, path_name, proto);
+      cv = newXSproto(perl_name, xsub, path_name, proto);
 #else
-      newXSproto(perl_name, is_ret_rv ? ffi_pl_sub_call_rv : ffi_pl_sub_call, path_name, proto);
+      newXSproto(perl_name, xsub, path_name, proto);
       cv = get_cv(perl_name,0);
 #endif
     }
@@ -319,15 +331,11 @@ _sub_ref(self, path_name)
   PREINIT:
     CV* cv;
     SV *ref;
-    int is_ret_rv;
     ffi_pl_function *f;
   CODE:
     f = INT2PTR(ffi_pl_function*, SvIV((SV*) SvRV(self)));
 
-    is_ret_rv = (f->return_type->type_code == FFI_PL_TYPE_RECORD_VALUE) ||
-                (f->return_type->type_code == (FFI_PL_TYPE_RECORD_VALUE | FFI_PL_SHAPE_CUSTOM_PERL));
-
-    cv = newXS(NULL, is_ret_rv ? ffi_pl_sub_call_rv : ffi_pl_sub_call, path_name);
+    cv = newXS(NULL, ffi_pl_function_xsub(f), path_name);
     CvXSUBANY(cv).any_ptr = (void *) INT2PTR(ffi_pl_function*, SvIV((SV*) SvRV(self)));
     /*
      * No coresponding decrement !!
