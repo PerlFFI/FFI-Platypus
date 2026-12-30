@@ -251,17 +251,22 @@ static const ffi_pl_fast_entry ffi_pl_fast_table[] = {
  * The experimental FFI_PLATYPUS_DEBUG_NO_FAST_CALL turns these off, so that
  * the two ways to make a call can be compared on the same build.  It is
  * read when a function is created, not on each call.
+ *
+ * It is looked up in %ENV, and not with PerlEnv_getenv, as a function can be
+ * created in a CLONE hook, while a new thread is still being made.  Using
+ * PerlEnv_getenv there crashed on Windows, where it belongs to the
+ * interpreter.
  */
 static int
 ffi_pl_fast_find(pTHX_ const ffi_pl_function *self, int is_variadic)
 {
-  const char *value = PerlEnv_getenv("FFI_PLATYPUS_DEBUG_NO_FAST_CALL");
+  static const char name[] = "FFI_PLATYPUS_DEBUG_NO_FAST_CALL";
+  HV *env = get_hv("ENV", 0);
+  SV **off = env != NULL ? hv_fetch(env, name, sizeof(name)-1, 0) : NULL;
   int count = self->ffi_cif.nargs;
   int i, n;
 
-  PERL_UNUSED_CONTEXT;
-
-  if(value != NULL && *value != '\0' && strNE(value, "0"))
+  if(off != NULL && SvTRUE(*off))
     return 0;
 
   if(is_variadic || self->ffi_cif.abi != FFI_DEFAULT_ABI)
