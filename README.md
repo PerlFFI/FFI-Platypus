@@ -2852,6 +2852,17 @@ set the experimental `FFI_PLATYPUS_DEBUG_NO_CALL_PLAN` environment
 variable to a true value: functions created while it is set do not get
 a plan.  It is meant for testing and may change or go away.
 
+\[version 2.21\]
+
+Attached functions (and those called through a `sub_ref`) that have one
+of a few common, simple signatures, such as `sint32(opaque)`, are called
+directly instead of through `libffi`.  The signatures are listed in
+`include/ffi_platypus_fast_list.h`.  To compare this with the way that
+other functions are called, set the experimental
+`FFI_PLATYPUS_DEBUG_NO_FAST_CALL` environment variable to a true value:
+functions created while it is set are called through `libffi`.  It is
+meant for testing and may change or go away.
+
 ## System integrators
 
 This distribution uses [Alien::FFI](https://metacpan.org/pod/Alien::FFI) in fallback mode, meaning if
