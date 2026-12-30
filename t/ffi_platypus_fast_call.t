@@ -4,6 +4,7 @@ use FFI::Platypus;
 use FFI::Platypus::API;
 use FFI::Platypus::ShareConfig;
 use FFI::CheckLib;
+use Config;
 
 # Attached functions with some common signatures use an XSUB made for the
 # signature, instead of the general one (gh#421).  The experimental
@@ -97,6 +98,32 @@ my @integer = (
   [ 'dies'        => Overloaded->new( value => 9, die => 1 ) ],
 );
 
+# values that need all 64 bits, made without using floating point, and the
+# value that C should get in hexadecimal.  A uint64 is a Math::Int64 object
+# if that is what this build of Platypus uses, instead of 64 bit integers.
+my @uint64;
+if($Config{uvsize} >= 8)
+{
+  push @uint64,
+    [ '2^63'   => 1 << 63, '8000000000000000' ],
+    [ '2^64-1' => ~0,      'ffffffffffffffff' ];
+}
+if(ref $ffi{2}->function( fast_call_uint64_opaque => ['opaque'] => 'uint64' )->call(undef))
+{
+  require Math::Int64;
+  push @uint64,
+    [ '2^63 object'   => Math::Int64::string_to_uint64('9223372036854775808'),  '8000000000000000' ],
+    [ '2^64-1 object' => Math::Int64::string_to_uint64('18446744073709551615'), 'ffffffffffffffff' ];
+}
+
+# the bytes of a number, as fast_call_recorded gives them
+sub native_bytes
+{
+  my($hex) = @_;
+  my $little_endian = unpack 'C', pack 'L', 1;
+  $little_endian ? join('', reverse $hex =~ /../g) : $hex;
+}
+
 my @string = (
   [ 'undef'       => undef ],
   [ 'empty'       => '' ],
@@ -175,6 +202,11 @@ subtest 'list' => sub {
   cmp_ok scalar(@signatures), '>', 0, 'there are some';
   my %seen;
   is [ grep { $seen{$_}++ } map { $_->{text} } @signatures ], [], 'no signature is there twice';
+};
+
+subtest 'full width uint64' => sub {
+  cmp_ok scalar(@uint64), '>', 0, 'there are values to test';
+  cmp_ok scalar(grep { $_ eq 'uint64' } map { @{ $_->{args} } } @signatures), '>', 0, 'there are arguments to test';
 };
 
 subtest 'used or not' => sub {
@@ -271,6 +303,15 @@ foreach my $api (0,1,2)
           my @values = @plain;
           $values[$i] = $value;
           $same->("argument $i $name", 1, 'list', @values);
+        }
+        next unless $args[$i] eq 'uint64';
+        foreach my $case (@uint64)
+        {
+          my($name, $value, $hex) = @$case;
+          my @values = @plain;
+          $values[$i] = $value;
+          my $got = $same->("argument $i $name", 1, 'list', @values);
+          is [ split /;/, $got->{recorded} ]->[$i], native_bytes($hex), "argument $i $name is exact";
         }
       }
 
