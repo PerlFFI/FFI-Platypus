@@ -32,6 +32,10 @@ jobs:
             env: FFI_PLATYPUS_NO_EXTRA_TYPES=1
           - tag: "5.40"
             env: FFI_PLATYPUS_PROBE_OVERRIDE=variadic=0
+          # call everything through libffi, as attached functions with
+          # common signatures normally are not
+          - tag: "5.40"
+            env: FFI_PLATYPUS_DEBUG_NO_FAST_CALL=1
           - tag: "5.36-debug"
           - tag: "5.40-ffimaster"
           # call plans, from a libffi built by Alien::FFI, used and turned
