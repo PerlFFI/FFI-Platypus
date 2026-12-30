@@ -1,6 +1,8 @@
 Revision history for {{$dist->name}}
 
 {{$NEXT}}
+
+2.19      2026-12-30 06:15:08 -0700
   - Work around a bug in the DragonFly BSD runtime linker that could
     abort the process if threads opened and closed the same library at
     the same time (gh#464).

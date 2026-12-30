@@ -93,7 +93,7 @@ my %WriteMakefileArgs = (
     "Test2::API"    => "1.302015",
     "Test2::V0"     => "0.000121"
   },
-  "VERSION" => "2.18_01",
+  "VERSION" => "2.19",
   "test"    => {
     "TESTS" => "t/*.t"
   }
