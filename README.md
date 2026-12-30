@@ -3003,7 +3003,7 @@ for [FFI::Platypus](https://metacpan.org/pod/FFI::Platypus).
 
 # AUTHOR
 
-Author: Graham Ollis <plicease@cpan.org>
+Author: Graham Ollis <notread@plicease.invalid>
 
 Contributors:
 
