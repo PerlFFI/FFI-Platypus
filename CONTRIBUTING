@@ -5,6 +5,9 @@ CONTRIBUTING
 
     https://github.com/PerlFFI/FFI-Platypus/pulls
 
+    Please do not use a public pull request to report a security
+    vulnerability; see "SECURITY" instead.
+
     This project is developed using Dist::Zilla. The project's git
     repository also comes with the Makefile.PL file necessary for building,
     testing (and even installing if necessary) without Dist::Zilla. Please
