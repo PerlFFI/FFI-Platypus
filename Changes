@@ -1,6 +1,9 @@
 Revision history for {{$dist->name}}
 
 {{$NEXT}}
+  - Work around a bug in the DragonFly BSD runtime linker that could
+    abort the process if threads opened and closed the same library at
+    the same time (gh#464).
 
 2.18_01   2026-12-29 11:41:33 -0700
   - Improve sub test diagnostics on Windows (gh#462, gh#463)

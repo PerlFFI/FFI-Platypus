@@ -223,6 +223,58 @@ ffi_pl_use_call_plan(pTHX)
 }
 #endif
 
+/*
+ * On DragonFly BSD dlclose lets go of the runtime linker's lock while it runs
+ * the fini functions of a library that is about to be unloaded.  If another
+ * thread opens the same library in the meantime the runtime linker fails an
+ * assertion, and aborts the process (gh#464).  So there only one thread at a
+ * time may open or close a library.  The lock is recursive, because the
+ * library's own init and fini functions can end up back here.
+ */
+#if defined(__DragonFly__) && defined(USE_ITHREADS)
+#include <pthread.h>
+
+static pthread_mutex_t ffi_pl_dl_mutex;
+static pthread_once_t ffi_pl_dl_once = PTHREAD_ONCE_INIT;
+/* the error from creating the lock, which only the first caller tries to do */
+static int ffi_pl_dl_mutex_error = 0;
+
+static void
+ffi_pl_dl_mutex_init(void)
+{
+  pthread_mutexattr_t attr;
+  int error = pthread_mutexattr_init(&attr);
+  if(error == 0)
+  {
+    error = pthread_mutexattr_settype(&attr, PTHREAD_MUTEX_RECURSIVE);
+    if(error == 0)
+      error = pthread_mutex_init(&ffi_pl_dl_mutex, &attr);
+    pthread_mutexattr_destroy(&attr);
+  }
+  ffi_pl_dl_mutex_error = error;
+}
+
+/* pthread functions return the error, and do not have to set errno */
+static void
+ffi_pl_dl_lock(pTHX)
+{
+  int error = pthread_once(&ffi_pl_dl_once, ffi_pl_dl_mutex_init);
+  if(error == 0)
+    error = ffi_pl_dl_mutex_error;
+  if(error != 0)
+    croak("unable to create the lock for opening and closing libraries (error %d)", error);
+  error = pthread_mutex_lock(&ffi_pl_dl_mutex);
+  if(error != 0)
+    croak("unable to lock for opening or closing a library (error %d)", error);
+}
+
+#define FFI_PL_DL_LOCK   ffi_pl_dl_lock(aTHX)
+#define FFI_PL_DL_UNLOCK pthread_mutex_unlock(&ffi_pl_dl_mutex)
+#else
+#define FFI_PL_DL_LOCK   NOOP
+#define FFI_PL_DL_UNLOCK NOOP
+#endif
+
 XS(ffi_pl_sub_call)
 {
   ffi_pl_function *self;
