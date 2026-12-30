@@ -13,13 +13,21 @@ use FFI::CheckLib;
 my $libtest = find_lib lib => 'test', symbol => 'f0', libpath => abs_path('t/ffi');
 
 my $off = $ENV{FFI_PLATYPUS_DEBUG_NO_FAST_CALL} ? 1 : 0;
-note "fast calls turned off: $off";
 
 my %ffi = map { $_ => FFI::Platypus->new( api => $_, lib => [$libtest] ) } (0,1,2);
 
 my $recorded   = $ffi{2}->function( fast_call_recorded  => []        => 'string' );
 my $set_return = $ffi{2}->function( fast_call_return    => ['int']   => 'void'   );
 my $signature  = $ffi{2}->function( fast_call_signature => ['int']   => 'string' );
+
+# what _has_fast_call gives if they are used, or not.  Some builds, such as
+# those with -fsanitize=function, do not have them: then everything is
+# called through libffi, and the results are still compared.
+my $built = $recorded->_has_fast_call != -1;
+my $yes   = $built ? 1 : -1;
+my $no    = $built ? 0 : -1;
+note "this build has fast calls: @{[ $built ? 1 : 0 ]}";
+note "fast calls turned off: $off";
 
 my @signatures;
 while(defined(my $text = $signature->call(scalar @signatures)))
@@ -43,7 +51,7 @@ sub both
 # (before the first use of both, which sets this without the environment variable)
 is(
   $ffi{2}->function( my_atoi => ['string'] => 'sint32' )->_has_fast_call,
-  $off ? 0 : 1,
+  $off ? $no : $yes,
   'FFI_PLATYPUS_DEBUG_NO_FAST_CALL is used',
 );
 
@@ -173,12 +181,12 @@ subtest 'used or not' => sub {
   foreach my $sig (@signatures)
   {
     my($fast, $general) = both($ffi{2}, $sig->{symbol} => $sig->{args} => $sig->{ret});
-    is $fast->_has_fast_call, 1, $sig->{text};
-    is $general->_has_fast_call, 0, "$sig->{text} with fast calls turned off";
+    is $fast->_has_fast_call, $yes, $sig->{text};
+    is $general->_has_fast_call, $no, "$sig->{text} with fast calls turned off";
   }
 
   my $f = $ffi{2}->function( fast_call_sint32_opaque => ['opaque'] => 'sint32' );
-  is $f->_has_fast_call, $off ? 0 : 1, 'function made normally';
+  is $f->_has_fast_call, $off ? $no : $yes, 'function made normally';
 
   my @not = (
     [ 'other return type' => ['opaque'] => 'sint8' ],
@@ -197,7 +205,7 @@ subtest 'used or not' => sub {
   {
     my($name, $args, $ret) = @$case;
     my($fast) = both($ffi, f0 => $args => $ret);
-    is $fast->_has_fast_call, 0, "not for $name";
+    is $fast->_has_fast_call, $no, "not for $name";
   }
 };
 
@@ -207,7 +215,7 @@ subtest 'casts' => sub {
   {
     my($args, $ret) = @$case;
     my($fast) = both($ffi{2}, 0 => $args => $ret);
-    is $fast->_has_fast_call, 0, "not for $ret(@{[ join ',', @$args ]})";
+    is $fast->_has_fast_call, $no, "not for $ret(@{[ join ',', @$args ]})";
   }
 };
 
@@ -216,7 +224,7 @@ subtest 'variadic' => sub {
     unless FFI::Platypus::ShareConfig->get('probe')->{variadic};
   # not called, as it is not really variadic
   my $f = $ffi{2}->function( fast_call_sint32_opaque_string => ['opaque'] => ['string'] => 'sint32' );
-  is $f->_has_fast_call, 0, 'not for a variadic function';
+  is $f->_has_fast_call, $no, 'not for a variadic function';
 };
 
 subtest 'abi' => sub {
@@ -227,7 +235,7 @@ subtest 'abi' => sub {
     # not all of them can be used
     my($f) = eval { $ffi->abi($name); both($ffi, fast_call_sint32_opaque => ['opaque'] => 'sint32') };
     next unless $f;
-    is $f->_has_fast_call, $abis{$name} == $abis{default_abi} ? 1 : 0, $name;
+    is $f->_has_fast_call, $abis{$name} == $abis{default_abi} ? $yes : $no, $name;
   }
 };
 
@@ -308,7 +316,7 @@ subtest 'called from a custom type handler' => sub {
     my $ffi = FFI::Platypus->new( api => 2, lib => [$libtest] );
     my %f;
     @f{qw( fast general )} = both($ffi, closure_call_closure2 => ['sint32'] => 'sint32');
-    is $f{$name}->_has_fast_call, $name eq 'fast' ? 1 : 0, $name;
+    is $f{$name}->_has_fast_call, $name eq 'fast' ? $yes : $no, $name;
     my $call = $f{$name}->sub_ref;
     my @seen;
     my $closure = $ffi->closure(sub {

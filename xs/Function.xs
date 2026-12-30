@@ -212,7 +212,11 @@ new(class, platypus, address, abi, var_fixed_args, return_type, ...)
     if(ffi_pl_use_call_plan(aTHX))
       self->call_plan = ffi_call_plan_alloc(&self->ffi_cif);
 #endif
+#ifdef FFI_PL_NO_FAST_CALL
+    self->fast_call = 0;
+#else
     self->fast_call = ffi_pl_fast_find(aTHX_ self, var_fixed_args != -1);
+#endif
     self->platypus_sv = SvREFCNT_inc_simple_NN(platypus);
 
     RETVAL = self;
@@ -256,9 +260,14 @@ _has_fast_call(self)
   CODE:
     /*
      * for tests: 1 if a specialized XSUB is used where the function is
-     * attached or has a sub_ref, otherwise 0
+     * attached or has a sub_ref, 0 if it is not, or -1 if this build does
+     * not have them
      */
+#ifdef FFI_PL_NO_FAST_CALL
+    RETVAL = -1;
+#else
     RETVAL = self->fast_call != 0;
+#endif
   OUTPUT:
     RETVAL
 

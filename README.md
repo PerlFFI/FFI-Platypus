@@ -2808,6 +2808,30 @@ The build process also respects these environment variables:
     Writing MYMETA.yml and MYMETA.json
     ```
 
+- FFI\_PLATYPUS\_NO\_FAST\_CALL
+
+    \[version 2.21\]
+
+    Attached functions with some common signatures are called directly, and
+    not through `libffi`, see ["Performance Testing"](#performance-testing).  This uses a C
+    function pointer made from the Platypus types, which are enough to call
+    the function correctly, but do not say what its exact prototype in C is.
+    Tools that check for that when a function is called through a pointer
+    would complain, or abort, so all functions are called through `libffi`
+    if Platypus is built with Clang's `-fsanitize=undefined`,
+    `-fsanitize=function`, `-fsanitize=kcfi` or `-fsanitize=cfi`.  If you
+    use some other tool that checks this, set this environment variable when
+    you run `Makefile.PL`:
+
+    ```
+    % env FFI_PLATYPUS_NO_FAST_CALL=1 perl Makefile.PL
+    NO_FAST_CALL:
+      + all functions will be called through libffi.
+    Generating a Unix-style Makefile
+    Writing Makefile for FFI::Platypus
+    Writing MYMETA.yml and MYMETA.json
+    ```
+
 - V
 
     When building platypus may hide some of the excessive output when

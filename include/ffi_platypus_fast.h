@@ -21,6 +21,25 @@
 #ifndef FFI_PLATYPUS_FAST_H
 #define FFI_PLATYPUS_FAST_H
 
+/*
+ * The FFI types say how a function is called, but not what its prototype
+ * in C is: an opaque could be a pointer to anything.  That makes no
+ * difference to the ABI, but some instrumentation of indirect calls checks
+ * that the prototype is the same, and reports an error or aborts if it is
+ * not.  libffi does not have that problem, so builds with such
+ * instrumentation do not have fast calls.  Clang says so here for
+ * -fsanitize=function (which old versions only report as some kind of
+ * -fsanitize=undefined) and -fsanitize=kcfi, but not for -fsanitize=cfi, so
+ * inc/My/Config.pm looks for that and defines FFI_PL_NO_FAST_CALL.
+ */
+#if !defined(FFI_PL_NO_FAST_CALL) && defined(__has_feature)
+#if __has_feature(undefined_behavior_sanitizer) || __has_feature(kcfi)
+#define FFI_PL_NO_FAST_CALL 1
+#endif
+#endif
+
+#ifndef FFI_PL_NO_FAST_CALL
+
 /* the C type for each type */
 
 #define FFI_PL_FAST_CTYPE_void   void
@@ -291,5 +310,7 @@ ffi_pl_fast_find(pTHX_ const ffi_pl_function *self, int is_variadic)
 
   return 0;
 }
+
+#endif
 
 #endif

@@ -324,8 +324,10 @@ XS(ffi_pl_sub_call_rv)
 static XSUBADDR_t
 ffi_pl_function_xsub(const ffi_pl_function *self)
 {
+#ifndef FFI_PL_NO_FAST_CALL
   if(self->fast_call)
     return ffi_pl_fast_table[self->fast_call-1].xsub;
+#endif
   if(self->return_type->type_code == FFI_PL_TYPE_RECORD_VALUE
   || self->return_type->type_code == (FFI_PL_TYPE_RECORD_VALUE | FFI_PL_SHAPE_CUSTOM_PERL))
     return ffi_pl_sub_call_rv;

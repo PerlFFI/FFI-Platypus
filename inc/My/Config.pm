@@ -222,6 +222,15 @@ sub configure
     $ch->define_var( HAVE_IV_IS_64 => 1 );
   }
 
+  # clang does not define anything for -fsanitize=cfi, see
+  # include/ffi_platypus_fast.h
+  my $eumm = $self->build_config->get('eumm') || {};
+  if($self->build_config->get('config_no_fast_call')
+  || grep { /^-fsanitize=(.*,)?cfi/ } map { @{ $eumm->{$_} || [] } } qw( cc ccflags optimize ))
+  {
+    $ch->define_var( FFI_PL_NO_FAST_CALL => 1 );
+  }
+
   my %type_map;
   my %align;
 
