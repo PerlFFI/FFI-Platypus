@@ -4,14 +4,32 @@ SUPPORT
     Perl that are supported by the Perl toolchain. As of this writing that
     means 5.16 and better.
 
-    IRC: #native on irc.perl.org
+    The supported ways to contact the project are:
 
-    (click for instant chat room login)
-    <http://chat.mibbit.com/#native@irc.perl.org>
+    GitHub issues
 
-    If something does not work the way you think it should, or if you have
-    a feature request, please open an issue on this project's GitHub Issue
-    tracker:
+      For bug reports, questions and feature requests:
 
-    https://github.com/perlFFI/FFI-Platypus/issues
+      https://github.com/PerlFFI/FFI-Platypus/issues
+
+    GitHub pull requests
+
+      For proposed changes (see "CONTRIBUTING"):
+
+      https://github.com/PerlFFI/FFI-Platypus/pulls
+
+    IRC
+
+      For general discussion: #native on irc.perl.org
+
+    GitHub private vulnerability reporting
+
+      For suspected security vulnerabilities (see "SECURITY"). Please do
+      not use public issues, pull requests or IRC for these:
+
+      https://github.com/PerlFFI/FFI-Platypus/security/advisories/new
+
+    Email is not a supported contact method. The author email address is
+    intentionally nonfunctional: it is not monitored and cannot receive
+    mail.
 

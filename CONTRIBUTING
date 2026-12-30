@@ -5,6 +5,9 @@ CONTRIBUTING
 
     https://github.com/PerlFFI/FFI-Platypus/pulls
 
+    Please do not use a public pull request to report a security
+    vulnerability; see "SECURITY" instead.
+
     This project is developed using Dist::Zilla. The project's git
     repository also comes with the Makefile.PL file necessary for building,
     testing (and even installing if necessary) without Dist::Zilla. Please
@@ -113,6 +116,17 @@ CONTRIBUTING
 
     https://github.com/Perl5-FFI/FFI-Performance
 
+    [version 2.17]
+
+    Where the libffi that Platypus is built with has reusable call plans
+    (ffi_call_plan_alloc and friends, added in libffi 3.7), and libffi uses
+    them to speed up calls (currently only on x86-64, other than Windows),
+    each function gets a plan when it is created, and is called through it.
+    To compare calls with and without plans on the same build, set the
+    experimental FFI_PLATYPUS_DEBUG_NO_CALL_PLAN environment variable to a
+    true value: functions created while it is set do not get a plan. It is
+    meant for testing and may change or go away.
+
  System integrators
 
     This distribution uses Alien::FFI in fallback mode, meaning if the
@@ -121,4 +135,10 @@ CONTRIBUTING
     in a larger system (for example a Linux distribution) you only need to
     make sure to declare pkg-config or pkgconf and the development package
     for libffi as prereqs for this module.
+
+    [version 2.17]
+
+    On x86-64 (other than Windows), function calls are faster with a libffi
+    that has reusable call plans (3.7 or later), which Platypus uses if it
+    finds them when it is built.
 

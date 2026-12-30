@@ -14,7 +14,7 @@ require "./inc/mymm.pl";
 
 my %WriteMakefileArgs = (
   "ABSTRACT"       => "Write Perl bindings to non-Perl libraries with FFI. No XS required.",
-  "AUTHOR"         => "Graham Ollis <plicease\@cpan.org>",
+  "AUTHOR"         => "Graham Ollis <notread\@plicease.invalid>",
   "BUILD_REQUIRES" => {
     "Alien::FFI"         => "0.20",
     "ExtUtils::CBuilder" => 0

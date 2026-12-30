@@ -2540,15 +2540,37 @@ The intent of the C<FFI-Platypus> team is to support the same versions of
 Perl that are supported by the Perl toolchain.  As of this writing that
 means 5.16 and better.
 
-IRC: #native on irc.perl.org
+The supported ways to contact the project are:
 
-L<(click for instant chat room login)|http://chat.mibbit.com/#native@irc.perl.org>
+=over 4
 
-If something does not work the way you think it should, or if you have a
-feature request, please open an issue on this project's GitHub Issue
-tracker:
+=item GitHub issues
 
-L<https://github.com/perlFFI/FFI-Platypus/issues>
+For bug reports, questions and feature requests:
+
+L<https://github.com/PerlFFI/FFI-Platypus/issues>
+
+=item GitHub pull requests
+
+For proposed changes (see L</CONTRIBUTING>):
+
+L<https://github.com/PerlFFI/FFI-Platypus/pulls>
+
+=item IRC
+
+For general discussion: #native on irc.perl.org
+
+=item GitHub private vulnerability reporting
+
+For suspected security vulnerabilities (see L</SECURITY>).  Please
+do not use public issues, pull requests or IRC for these:
+
+L<https://github.com/PerlFFI/FFI-Platypus/security/advisories/new>
+
+=back
+
+Email is not a supported contact method.  The author email address is
+intentionally nonfunctional: it is not monitored and cannot receive mail.
 
 =head1 SECURITY
 
@@ -2577,6 +2599,9 @@ If you have implemented a new feature or fixed a bug then you may make a
 pull request on this project's GitHub repository:
 
 L<https://github.com/PerlFFI/FFI-Platypus/pulls>
+
+Please do not use a public pull request to report a security
+vulnerability; see L</SECURITY> instead.
 
 This project is developed using L<Dist::Zilla>.  The project's git
 repository also comes with the C<Makefile.PL> file necessary

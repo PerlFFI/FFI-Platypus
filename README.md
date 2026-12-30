@@ -2667,15 +2667,33 @@ The intent of the `FFI-Platypus` team is to support the same versions of
 Perl that are supported by the Perl toolchain.  As of this writing that
 means 5.16 and better.
 
-IRC: #native on irc.perl.org
+The supported ways to contact the project are:
 
-[(click for instant chat room login)](http://chat.mibbit.com/#native@irc.perl.org)
+- GitHub issues
 
-If something does not work the way you think it should, or if you have a
-feature request, please open an issue on this project's GitHub Issue
-tracker:
+    For bug reports, questions and feature requests:
 
-[https://github.com/perlFFI/FFI-Platypus/issues](https://github.com/perlFFI/FFI-Platypus/issues)
+    [https://github.com/PerlFFI/FFI-Platypus/issues](https://github.com/PerlFFI/FFI-Platypus/issues)
+
+- GitHub pull requests
+
+    For proposed changes (see ["CONTRIBUTING"](#contributing)):
+
+    [https://github.com/PerlFFI/FFI-Platypus/pulls](https://github.com/PerlFFI/FFI-Platypus/pulls)
+
+- IRC
+
+    For general discussion: #native on irc.perl.org
+
+- GitHub private vulnerability reporting
+
+    For suspected security vulnerabilities (see ["SECURITY"](#security)).  Please
+    do not use public issues, pull requests or IRC for these:
+
+    [https://github.com/PerlFFI/FFI-Platypus/security/advisories/new](https://github.com/PerlFFI/FFI-Platypus/security/advisories/new)
+
+Email is not a supported contact method.  The author email address is
+intentionally nonfunctional: it is not monitored and cannot receive mail.
 
 # SECURITY
 
@@ -2704,6 +2722,9 @@ If you have implemented a new feature or fixed a bug then you may make a
 pull request on this project's GitHub repository:
 
 [https://github.com/PerlFFI/FFI-Platypus/pulls](https://github.com/PerlFFI/FFI-Platypus/pulls)
+
+Please do not use a public pull request to report a security
+vulnerability; see ["SECURITY"](#security) instead.
 
 This project is developed using [Dist::Zilla](https://metacpan.org/pod/Dist::Zilla).  The project's git
 repository also comes with the `Makefile.PL` file necessary
@@ -3003,7 +3024,7 @@ for [FFI::Platypus](https://metacpan.org/pod/FFI::Platypus).
 
 # AUTHOR
 
-Author: Graham Ollis <plicease@cpan.org>
+Author: Graham Ollis <notread@plicease.invalid>
 
 Contributors:
 
