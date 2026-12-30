@@ -2685,8 +2685,6 @@ The supported ways to contact the project are:
 
     For general discussion: #native on irc.perl.org
 
-    [(click for instant chat room login)](http://chat.mibbit.com/#native@irc.perl.org)
-
 - GitHub private vulnerability reporting
 
     For suspected security vulnerabilities (see ["SECURITY"](#security)).  Please

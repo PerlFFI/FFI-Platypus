@@ -2560,8 +2560,6 @@ L<https://github.com/PerlFFI/FFI-Platypus/pulls>
 
 For general discussion: #native on irc.perl.org
 
-L<(click for instant chat room login)|http://chat.mibbit.com/#native@irc.perl.org>
-
 =item GitHub private vulnerability reporting
 
 For suspected security vulnerabilities (see L</SECURITY>).  Please
