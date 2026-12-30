@@ -1,6 +1,8 @@
 Revision history for {{$dist->name}}
 
 {{$NEXT}}
+
+2.20      2026-12-30 06:41:59 -0700
   - Document the supported contact channels: GitHub and IRC.  Email is not
     supported, and the author email address is now intentionally
     nonfunctional (gh#461, gh#466).
