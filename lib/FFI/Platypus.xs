@@ -223,6 +223,40 @@ ffi_pl_use_call_plan(pTHX)
 }
 #endif
 
+/*
+ * On DragonFly BSD dlclose lets go of the runtime linker's lock while it runs
+ * the fini functions of a library that is about to be unloaded.  If another
+ * thread opens the same library in the meantime the runtime linker fails an
+ * assertion, and aborts the process (gh#464).  So there only one thread at a
+ * time may open or close a library.  The lock is recursive, because the
+ * library's own init and fini functions can end up back here.
+ */
+#if defined(__DragonFly__) && defined(USE_ITHREADS)
+#include <pthread.h>
+
+static pthread_mutex_t ffi_pl_dl_mutex;
+static pthread_once_t ffi_pl_dl_once = PTHREAD_ONCE_INIT;
+
+static void
+ffi_pl_dl_mutex_init(void)
+{
+  pthread_mutexattr_t attr;
+  pthread_mutexattr_init(&attr);
+  pthread_mutexattr_settype(&attr, PTHREAD_MUTEX_RECURSIVE);
+  pthread_mutex_init(&ffi_pl_dl_mutex, &attr);
+  pthread_mutexattr_destroy(&attr);
+}
+
+#define FFI_PL_DL_LOCK STMT_START {                       \
+    pthread_once(&ffi_pl_dl_once, ffi_pl_dl_mutex_init);  \
+    pthread_mutex_lock(&ffi_pl_dl_mutex);                 \
+  } STMT_END
+#define FFI_PL_DL_UNLOCK pthread_mutex_unlock(&ffi_pl_dl_mutex)
+#else
+#define FFI_PL_DL_LOCK   NOOP
+#define FFI_PL_DL_UNLOCK NOOP
+#endif
+
 XS(ffi_pl_sub_call)
 {
   ffi_pl_function *self;

@@ -37,7 +37,9 @@ dlopen(filename, flags);
   INIT:
     void *ptr;
   CODE:
+    FFI_PL_DL_LOCK;
     ptr = dlopen(filename, flags);
+    FFI_PL_DL_UNLOCK;
     if(ptr == NULL)
     {
       XSRETURN_EMPTY;
@@ -76,7 +78,11 @@ dlclose(handle);
     void *handle
   CODE:
     if(!PL_dirty)
+    {
+      FFI_PL_DL_LOCK;
       RETVAL = dlclose(handle);
+      FFI_PL_DL_UNLOCK;
+    }
     else
       RETVAL = 0;
   OUTPUT:
