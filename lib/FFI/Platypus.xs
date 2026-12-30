@@ -236,21 +236,39 @@ ffi_pl_use_call_plan(pTHX)
 
 static pthread_mutex_t ffi_pl_dl_mutex;
 static pthread_once_t ffi_pl_dl_once = PTHREAD_ONCE_INIT;
+/* the error from creating the lock, which only the first caller tries to do */
+static int ffi_pl_dl_mutex_error = 0;
 
 static void
 ffi_pl_dl_mutex_init(void)
 {
   pthread_mutexattr_t attr;
-  pthread_mutexattr_init(&attr);
-  pthread_mutexattr_settype(&attr, PTHREAD_MUTEX_RECURSIVE);
-  pthread_mutex_init(&ffi_pl_dl_mutex, &attr);
-  pthread_mutexattr_destroy(&attr);
+  int error = pthread_mutexattr_init(&attr);
+  if(error == 0)
+  {
+    error = pthread_mutexattr_settype(&attr, PTHREAD_MUTEX_RECURSIVE);
+    if(error == 0)
+      error = pthread_mutex_init(&ffi_pl_dl_mutex, &attr);
+    pthread_mutexattr_destroy(&attr);
+  }
+  ffi_pl_dl_mutex_error = error;
 }
 
-#define FFI_PL_DL_LOCK STMT_START {                       \
-    pthread_once(&ffi_pl_dl_once, ffi_pl_dl_mutex_init);  \
-    pthread_mutex_lock(&ffi_pl_dl_mutex);                 \
-  } STMT_END
+/* pthread functions return the error, and do not have to set errno */
+static void
+ffi_pl_dl_lock(pTHX)
+{
+  int error = pthread_once(&ffi_pl_dl_once, ffi_pl_dl_mutex_init);
+  if(error == 0)
+    error = ffi_pl_dl_mutex_error;
+  if(error != 0)
+    croak("unable to create the lock for opening and closing libraries (error %d)", error);
+  error = pthread_mutex_lock(&ffi_pl_dl_mutex);
+  if(error != 0)
+    croak("unable to lock for opening or closing a library (error %d)", error);
+}
+
+#define FFI_PL_DL_LOCK   ffi_pl_dl_lock(aTHX)
 #define FFI_PL_DL_UNLOCK pthread_mutex_unlock(&ffi_pl_dl_mutex)
 #else
 #define FFI_PL_DL_LOCK   NOOP
