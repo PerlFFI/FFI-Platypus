@@ -23,6 +23,7 @@ typedef struct {
    */
   IV heap_live;
   IV heap_lists_live;
+  int no_fast_call;  /* see ffi_pl_fast_find */
 #ifdef USE_ITHREADS
   void *exit_record;  /* see ffi_pl_interpreter_enter */
   void *id_interpreter; /* the interpreter that id is the id of, see ffi_pl_interpreter_id */
@@ -336,11 +337,14 @@ MODULE = FFI::Platypus PACKAGE = FFI::Platypus
 BOOT:
 {
   HV *stash;
+  const char *no_fast_call;
   MY_CXT_INIT;
   MY_CXT.current_argv           = NULL;
   MY_CXT.loaded_math_longdouble = 0;
   MY_CXT.heap_live              = 0;
   MY_CXT.heap_lists_live        = 0;
+  no_fast_call = PerlEnv_getenv("FFI_PLATYPUS_DEBUG_NO_FAST_CALL");
+  MY_CXT.no_fast_call           = no_fast_call != NULL && *no_fast_call != '\0' && strNE(no_fast_call, "0");
   PERL_MATH_INT64_LOAD_OR_CROAK;
 #ifdef USE_ITHREADS
   ffi_pl_interpreter_enter(aTHX);
@@ -350,6 +354,15 @@ BOOT:
   newCONSTSUB(stash, "_cast0", newSVuv(PTR2UV(cast0)));
   newCONSTSUB(stash, "_cast1", newSVuv(PTR2UV(cast1)));
 }
+
+void
+_use_fast_call(on)
+    int on
+  PREINIT:
+    dMY_CXT;
+  CODE:
+    /* for tests: whether functions created from now on can use fast calls */
+    MY_CXT.no_fast_call = !on;
 
 #ifdef USE_ITHREADS
 

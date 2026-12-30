@@ -2859,9 +2859,9 @@ of a few common, simple signatures, such as `sint32(opaque)`, are called
 directly instead of through `libffi`.  The signatures are listed in
 `include/ffi_platypus_fast_list.h`.  To compare this with the way that
 other functions are called, set the experimental
-`FFI_PLATYPUS_DEBUG_NO_FAST_CALL` environment variable to a true value:
-functions created while it is set are called through `libffi`.  It is
-meant for testing and may change or go away.
+`FFI_PLATYPUS_DEBUG_NO_FAST_CALL` environment variable to a true value
+before Platypus is loaded, and all functions are called through
+`libffi`.  It is meant for testing and may change or go away.
 
 ## System integrators
 

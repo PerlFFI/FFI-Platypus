@@ -32,16 +32,20 @@ while(defined(my $text = $signature->call(scalar @signatures)))
 sub both
 {
   my($ffi, @args) = @_;
-  my $fast = do {
-    local $ENV{FFI_PLATYPUS_DEBUG_NO_FAST_CALL} = 0;
-    $ffi->function(@args);
-  };
-  my $general = do {
-    local $ENV{FFI_PLATYPUS_DEBUG_NO_FAST_CALL} = 1;
-    $ffi->function(@args);
-  };
+  FFI::Platypus::_use_fast_call(1);
+  my $fast = $ffi->function(@args);
+  FFI::Platypus::_use_fast_call(0);
+  my $general = $ffi->function(@args);
+  FFI::Platypus::_use_fast_call(!$off);
   ($fast, $general);
 }
+
+# (before the first use of both, which sets this without the environment variable)
+is(
+  $ffi{2}->function( my_atoi => ['string'] => 'sint32' )->_has_fast_call,
+  $off ? 0 : 1,
+  'FFI_PLATYPUS_DEBUG_NO_FAST_CALL is used',
+);
 
 {
   package
@@ -170,7 +174,7 @@ subtest 'used or not' => sub {
   {
     my($fast, $general) = both($ffi{2}, $sig->{symbol} => $sig->{args} => $sig->{ret});
     is $fast->_has_fast_call, 1, $sig->{text};
-    is $general->_has_fast_call, 0, "$sig->{text} with FFI_PLATYPUS_DEBUG_NO_FAST_CALL";
+    is $general->_has_fast_call, 0, "$sig->{text} with fast calls turned off";
   }
 
   my $f = $ffi{2}->function( fast_call_sint32_opaque => ['opaque'] => 'sint32' );
@@ -260,7 +264,7 @@ foreach my $api (0,1,2)
 
 subtest 'attach' => sub {
   my $ffi = $ffi{2};
-  local $ENV{FFI_PLATYPUS_DEBUG_NO_FAST_CALL} = 0;
+  FFI::Platypus::_use_fast_call(1);
 
   $ffi->attach( [ my_atoi => 'attached' ] => ['string'] => 'sint32' );
   is attached('42'), 42, 'attached';
